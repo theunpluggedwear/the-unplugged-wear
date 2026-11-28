@@ -243,3 +243,32 @@ export function moveWithinArray<T>(array: T[], index: number, direction: -1 | 1)
   [copy[index], copy[target]] = [copy[target]!, copy[index]!];
   return copy;
 }
+
+export function findMenuProblems(items: NavItemShape[]): string[] {
+  const problems: string[] = [];
+  items.forEach((item, index) => {
+    const where = item.label.trim() || `Menu item ${index + 1}`;
+    if (!item.label.trim()) problems.push(`${where}: menu name is required`);
+    if (!item.href.trim()) problems.push(`${where}: menu link is required`);
+    (item.columns ?? []).forEach((column, columnIndex) => {
+      const columnWhere = column.title.trim() || `${where} → column ${columnIndex + 1}`;
+      if (!column.title.trim()) problems.push(`${columnWhere}: column heading is required`);
+      column.links.forEach((link, linkIndex) => {
+        const linkWhere = link.label.trim() || `${columnWhere} → link ${linkIndex + 1}`;
+        if (!link.label.trim()) problems.push(`${linkWhere}: link text is required`);
+        if (!link.href.trim()) problems.push(`${linkWhere}: destination is required`);
+      });
+    });
+    (item.features ?? []).forEach((feature, featureIndex) => {
+      const hasSource = Boolean(feature.productSlug?.trim() || feature.image?.trim());
+      if (!feature.title?.trim() && !hasSource) {
+        problems.push(`${where} → feature ${featureIndex + 1}: title or product is required`);
+      }
+    });
+    if (item.shopAll) {
+      if (!item.shopAll.label.trim()) problems.push(`${where}: shop-all text is required`);
+      if (!item.shopAll.href.trim()) problems.push(`${where}: shop-all link is required`);
+    }
+  });
+  return problems;
+}

@@ -10,19 +10,28 @@ export interface TreeGuideProps {
   hasVisibleChildren: boolean;
   expanded: boolean;
   label: string;
+  kind: 'item' | 'column' | 'link' | 'feature' | 'shopAll';
   onToggle: () => void;
 }
 
 const vars = {
-  '--tree-step': '20px',
-  '--chevron-size': '20px',
-  '--row-gap': '8px',
-  '--tree-elbow': '14px',
+  '--tree-step': '24px',
+  '--chevron-size': '18px',
+  '--row-gap': '0px',
+  '--tree-elbow': '24px',
 } as React.CSSProperties;
 
-const treeX = (level: number): React.CSSProperties => ({
+const railX = (level: number): React.CSSProperties => ({
   left: `calc(var(--tree-step) * ${level} + var(--chevron-size) / 2)`,
 });
+
+const dotColor: Record<TreeGuideProps['kind'], string> = {
+  item: 'var(--tuw-action-primary, #7539FF)',
+  column: 'var(--tuw-text-info, #175CD3)',
+  link: 'var(--tuw-text-secondary, #5D6772)',
+  feature: 'var(--tuw-text-warning, #856300)',
+  shopAll: 'var(--tuw-text-success, #187343)',
+};
 
 export default function TreeGuide({
   depth,
@@ -31,9 +40,10 @@ export default function TreeGuide({
   hasVisibleChildren,
   expanded,
   label,
+  kind,
   onToggle,
 }: TreeGuideProps) {
-  const guideWidth = `calc(var(--tree-step) * ${depth} + var(--chevron-size))`;
+  const guideWidth = `calc(var(--tree-step) * ${depth} + var(--chevron-size) + 14px)`;
 
   return (
     <>
@@ -52,15 +62,16 @@ export default function TreeGuide({
       >
         {Array.from({ length: depth }, (_, level) =>
           ancestorHasNextSibling[level] ? (
-            <span key={level} className="tuw-tree-line tuw-tree-line-through" style={treeX(level)} />
+            <span key={level} className="tuw-tree-line tuw-tree-line-through" style={railX(level)} />
           ) : null,
         )}
-        {depth > 0 ? (
-          <span className="tuw-tree-elbow" style={treeX(depth - 1)} />
-        ) : null}
+        {depth > 0 ? <span className="tuw-tree-elbow" style={railX(depth - 1)} /> : null}
         {hasVisibleChildren && expanded ? (
-          <span className="tuw-tree-line tuw-tree-line-parent" style={treeX(depth)} />
+          <span className="tuw-tree-line tuw-tree-line-parent" style={railX(depth)} />
         ) : null}
+        <span className="tuw-tree-node" style={railX(depth)}>
+          <span style={{ backgroundColor: dotColor[kind] }} />
+        </span>
       </div>
 
       {hasChildren ? (
@@ -71,7 +82,7 @@ export default function TreeGuide({
           aria-expanded={expanded}
           style={{
             ...vars,
-            marginLeft: `calc(var(--tree-step) * ${depth})`,
+            marginLeft: `calc(var(--tree-step) * ${depth} + 12px)`,
             width: 'var(--chevron-size)',
             height: 'var(--chevron-size)',
             flexShrink: 0,
@@ -82,6 +93,7 @@ export default function TreeGuide({
             alignItems: 'center',
             justifyContent: 'center',
             padding: 0,
+            color: 'var(--tuw-text-secondary, #5D6772)',
           }}
         >
           {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -91,7 +103,8 @@ export default function TreeGuide({
           style={{
             ...vars,
             display: 'inline-block',
-            width: guideWidth,
+            marginLeft: `calc(var(--tree-step) * ${depth} + 12px)`,
+            width: 'var(--chevron-size)',
             flexShrink: 0,
           }}
         />

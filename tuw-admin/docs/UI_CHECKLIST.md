@@ -423,3 +423,11 @@ Two distinct code bugs were found and fixed; no speculative changes were made to
 - [x] The static avatar `<div>` is now a `ProfileMenu` button with `aria-haspopup="menu"` / `aria-expanded`. Click opens a token-styled popover with exactly two items: **Settings** (`/settings` → `/settings/general`) and **Log out** (`logoutAction({})` → `/login`, same pattern as the sidebar). Verified open, Escape close, outside-click close, Settings navigation and successful logout in the browser.
 - [x] No dark/light toggle was added: the admin has no real theme provider or dark palette (only visual-only sidebar buttons), so per owner decision no fake toggle or new theme was created.
 - [x] Gates: typecheck, full `pnpm test` (admin 154, website 93, heart 259), both builds, comment ratchet 3128/3186.
+
+### Store Navigation table overhaul (2026-11-29)
+
+- [x] Table reduced from five columns to four (**Node / Destination / Capacity / Actions**). The click-to-edit button with caption/hint text is replaced by always-visible `Input` fields with `aria-label` and placeholders — no text above or below the field. Browser QA measured the first input at 184px (1440) and ≥136px at 1024/768/360; the table scrolls inside its own wrapper so the document never overflows horizontally.
+- [x] `TreeGuide` now draws 2px parent rails, elbow connectors, a colored node dot per row and a child-count pill on parents ("3 cols · 2 tiles · shop all" / "4 links"). Verified 93 node dots, 144 rails and 87 elbows across 93 rows. Collapse Men 93→77 rows, expand back to 93; search "hoodies" kept ancestors and reported 4 matches.
+- [x] Add/remove column and inline edit verified without changing saved data. QA also found and fixed a real blocker: `findMenuProblems()` required a feature `title` even when `productSlug` supplies the image/title, so the seeded menu could not be saved. Moved validation to `navigation-matrix.ts`, accepted product/image-backed tiles, added a unit test, and confirmed Save succeeds with the seeded six-item menu (DB still 6 items / 10 features).
+- [x] Storefront re-checked after revalidation: Men/Women/Kids/Objects/Shop/About still live, journal cards present.
+- [x] Gates: typecheck, full `pnpm test` (admin 155, website 93, heart 259), both builds, comment ratchet 3128/3186.
