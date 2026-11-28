@@ -416,3 +416,10 @@ Two distinct code bugs were found and fixed; no speculative changes were made to
 - [x] Browser QA at `127.0.0.1:3007`: all six panels open with live product counts, feature tiles showing image/title/price (e.g. Men ₹3,899/₹2,299, Kids ₹1,799, About editorial caption) and shop-all links. Admin `/content/navigation` shows 6/20 items and 93 editable rows; filters, feature tiles and shop-all metadata preserved.
 - [x] Homepage `home-featured` (`latest`, 3) renders Everyday Pullover Hoodie, Oversized Classic Tee and Everyday Joggers; admin `Content → Home` shows the same config. Migration 043 also seeds three deterministic published journal posts (choosing-our-blanks, printing-on-demand, a-weekend-in-linen) with their own category/author rows, so the homepage shows 3 journal cards and admin `Content → Journal` lists all three as published.
 - [x] Gates: typecheck, full `pnpm test` (admin 154, website 93, heart 259), both builds, comment ratchet 3128/3186. Local build needed the unpooled URL because a stale pooled backend still had a throwaway `tuw_test_*` `search_path`; CI is unaffected.
+
+### Header profile menu and icon gutter (2026-11-29)
+
+- [x] `.topBarRight` gap reduced from 20px to 12px and the avatar's extra 8px left padding removed; browser measurement at 1536px shows search→bell = 12px and bell→avatar = 12px. No media-query overrides, so the gutter stays equal at 1440/1024/768/360.
+- [x] The static avatar `<div>` is now a `ProfileMenu` button with `aria-haspopup="menu"` / `aria-expanded`. Click opens a token-styled popover with exactly two items: **Settings** (`/settings` → `/settings/general`) and **Log out** (`logoutAction({})` → `/login`, same pattern as the sidebar). Verified open, Escape close, outside-click close, Settings navigation and successful logout in the browser.
+- [x] No dark/light toggle was added: the admin has no real theme provider or dark palette (only visual-only sidebar buttons), so per owner decision no fake toggle or new theme was created.
+- [x] Gates: typecheck, full `pnpm test` (admin 154, website 93, heart 259), both builds, comment ratchet 3128/3186.

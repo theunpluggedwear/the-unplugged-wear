@@ -846,7 +846,7 @@
   z-index: 60;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 
 .actionIcons {
@@ -1141,13 +1141,70 @@
   border: 2px solid #FFFFFF;
 }
 
-.userProfile {
+.profileMenuRoot {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-left: 8px;
+}
+
+.profileMenuTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
   user-select: none;
+}
+
+.profileMenuTrigger:focus-visible {
+  outline: 2px solid var(--tuw-action-primary, #7539FF);
+  outline-offset: 3px;
+}
+
+.profilePopover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  width: 200px;
+  padding: 6px;
+  background-color: var(--tuw-bg-surface, #FFFFFF);
+  border: 1px solid var(--tuw-border-subtle, #E5E7EB);
+  border-radius: var(--tuw-radius-control, 8px);
+  box-shadow: 0 12px 30px rgba(18, 10, 36, 0.14);
+  z-index: 60;
+}
+
+.profileMenuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tuw-text-primary, #262626);
+  font-family: var(--font-main);
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profileMenuItem:hover,
+.profileMenuItem:focus-visible {
+  background-color: var(--tuw-bg-selected, #F8F5FF);
+  color: var(--tuw-action-primary, #7539FF);
+}
+
+.profileLogout:hover,
+.profileLogout:focus-visible {
+  background-color: var(--tuw-bg-error, #FEF4F4);
+  color: var(--tuw-text-error, #C91818);
 }
 
 .avatarCodeWrapper {

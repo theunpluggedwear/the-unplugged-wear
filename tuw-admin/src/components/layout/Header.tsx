@@ -9,6 +9,7 @@ import { getCurrentStaffAction } from '@/server/session-actions';
 import { SearchModal } from '@/components/search';
 import { useNotifications, useStaffAlerts, NotificationPanel } from '@/components/notifications';
 import { usePopoverAnimation } from '@/hooks/usePopoverAnimation';
+import ProfileMenu from '@/components/layout/ProfileMenu';
 import { cn } from '@/lib/cn';
 import { getActiveGroupForPath, visibleNavGroups, type AdminNavGroup } from '@/lib/admin-nav';
 import { navMenuReducer, initialNavMenu } from '@/lib/nav-menu-machine';
@@ -298,30 +299,7 @@ export default function Header({ mobileMenuOpen, onToggleMobileMenu, permissions
             </div>
           </div>
 
-          <div className="userProfile" title={`Logged in as ${displayName} (${role})`} aria-label={`Logged in as ${displayName} (${role})`}>
-            <div className="avatarCodeWrapper">
-              <svg
-                width="40"
-                height="40"
-                viewBox="0 0 162 163"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="koboyoProfileSvg"
-                aria-label={`${displayName} profile`}
-              >
-                <defs>
-                  <linearGradient id="koboyoAvatarGrad" x1="0" y1="0" x2="162" y2="163" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="var(--tuw-action-primary)" />
-                    <stop offset="100%" stopColor="var(--tuw-action-primary)" />
-                  </linearGradient>
-                </defs>
-                <circle cx="81" cy="81.5" r="80" fill="var(--tuw-bg-canvas)" />
-                <text x="81" y="96" textAnchor="middle" fontSize="52" fontWeight="600" fill="var(--tuw-action-primary)">
-                  {displayName.slice(0, 1).toUpperCase()}
-                </text>
-              </svg>
-            </div>
-          </div>
+          <ProfileMenu displayName={displayName} role={role} />
         </div>
       </header>
 
