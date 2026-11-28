@@ -431,3 +431,10 @@ Two distinct code bugs were found and fixed; no speculative changes were made to
 - [x] Add/remove column and inline edit verified without changing saved data. QA also found and fixed a real blocker: `findMenuProblems()` required a feature `title` even when `productSlug` supplies the image/title, so the seeded menu could not be saved. Moved validation to `navigation-matrix.ts`, accepted product/image-backed tiles, added a unit test, and confirmed Save succeeds with the seeded six-item menu (DB still 6 items / 10 features).
 - [x] Storefront re-checked after revalidation: Men/Women/Kids/Objects/Shop/About still live, journal cards present.
 - [x] Gates: typecheck, full `pnpm test` (admin 155, website 93, heart 259), both builds, comment ratchet 3128/3186.
+
+### Store Navigation styling rollback (2026-11-29)
+
+- [x] Restored the pre-overhaul row look exactly: 10px `--radius-nav` rounded white cards, 1px grey border, 8px row gaps (`border-spacing: 0 8px`), 1px `#DDDDDD` rails/elbows with the old elbow radius, and no node dots. Browser computed styles confirmed `radius=10px`, `line=1px rgb(221,221,221)`, 0 tree nodes.
+- [x] Node column keeps structure left-aligned (chevron, kind badge, child-count pill) with the always-visible name input right-aligned in the same cell. Input widths 194px at 1440 and ≥144px at 1024/768/360; document has no horizontal overflow (the table scrolls in its wrapper).
+- [x] Removed the purple row-selection highlight. Focus now uses the neutral grey inset edge (`#D6D6D6`) and rails stay `#DDDDDD`/`#C4C4C4`; verified by computed styles after focusing a row input.
+- [x] Re-verified collapse Men 93→77/expand 93 and search "hoodies" (12 rows, 4 matches with ancestors). Gates: typecheck, full `pnpm test` (admin 155, website 93, heart 259), both builds, comment ratchet 3128/3186.

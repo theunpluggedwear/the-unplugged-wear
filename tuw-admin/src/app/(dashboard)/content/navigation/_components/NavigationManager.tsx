@@ -368,22 +368,23 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
           />
         ) : (
           <div style={{ overflowX: 'auto' }}>
-          <Table style={{ borderCollapse: 'collapse', borderSpacing: 0, minWidth: 1200, width: '100%' }}>
-            <TableHeader style={{ background: 'var(--tuw-bg-selected, #F8F5FF)' }}>
+          <Table style={{ borderCollapse: 'separate', borderSpacing: '0 8px', minWidth: 1200, width: '100%' }}>
+            <TableHeader style={{ background: 'transparent', borderBottom: 'none' }}>
               <TableRow hoverable={false}>
-                <TableHead style={{ width: '38%' }}>Node</TableHead>
-                <TableHead style={{ width: '26%' }}>Destination</TableHead>
-                <TableHead style={{ width: '13%' }}>Capacity</TableHead>
-                <TableHead style={{ width: '23%' }}>Actions</TableHead>
+                <TableHead style={{ width: '38%', background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>Node</TableHead>
+                <TableHead style={{ width: '26%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Destination</TableHead>
+                <TableHead style={{ width: '13%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Capacity</TableHead>
+                <TableHead style={{ width: '23%', background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {guided.map((row) => {
                 const summary = childSummary(row, items);
                 return (
-                  <TableRow key={row.id} className="tuw-nav-matrix-row" style={{ background: row.depth === 1 ? 'var(--tuw-bg-canvas, #F7F8F9)' : undefined }}>
-                    <TableCell style={{ position: 'relative', padding: '8px 12px 8px 16px' }}>
+                  <TableRow key={row.id} className="tuw-nav-matrix-row">
+                    <TableCell style={{ position: 'relative', padding: '10px 12px 10px 16px', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                         <TreeGuide
                           depth={row.depth}
                           ancestorHasNextSibling={row.ancestorHasNextSibling}
@@ -391,7 +392,6 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                           hasVisibleChildren={result.rows.some((candidate) => candidate.parentId === row.id)}
                           expanded={!collapsed.has(row.id)}
                           label={row.label || KIND_LABEL[row.kind]}
-                          kind={row.kind}
                           onToggle={() => setCollapsed((current) => {
                             const next = new Set(current);
                             if (next.has(row.id)) next.delete(row.id);
@@ -403,7 +403,8 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                           {KIND_LABEL[row.kind]}
                         </Badge>
                         {summary ? <Badge variant="neutral" size="sm">{summary}</Badge> : null}
-                        <div style={{ flex: '1 1 160px', minWidth: 140 }}>
+                        </div>
+                        <div style={{ marginLeft: 'auto', flex: '0 1 240px', minWidth: 140 }}>
                           <EditableField
                             id={`menu-${row.id}-label`}
                             value={row.label}
@@ -436,7 +437,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                         <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
                       )}
                     </TableCell>
-                    <TableCell style={{ padding: '8px 12px' }}>
+                    <TableCell style={{ padding: '10px 12px', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>
                       {renderActions(row)}
                     </TableCell>
                   </TableRow>
