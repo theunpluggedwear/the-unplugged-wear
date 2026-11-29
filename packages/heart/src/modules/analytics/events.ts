@@ -166,7 +166,7 @@ export async function recordAnalyticsEvents(actor: EventActor, batch: AnalyticsE
     const result = await db.execute<{ n: number }>(sql`
       WITH written AS (
         INSERT INTO cart_events (id, cart_id, user_id, event_type, payload, ts)
-        SELECT x.id::uuid, x."cartId"::uuid, ${actor.userId}::uuid, x."eventType", x.payload::jsonb, x.ts::timestamptz
+        SELECT x.id::uuid, x."cartId"::uuid, ${actor.userId}::uuid, x."eventType", COALESCE(x.payload::jsonb, '{}'::jsonb), x.ts::timestamptz
         FROM jsonb_to_recordset(${JSON.stringify(stamped(carts))}::jsonb)
           AS x(id text, "cartId" text, "eventType" text, payload jsonb, ts text)
         ON CONFLICT (id, ts) DO NOTHING RETURNING id)

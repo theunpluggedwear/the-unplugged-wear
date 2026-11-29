@@ -3,6 +3,7 @@ import { recordAnalyticsEvents } from '@tuw/heart/modules/analytics';
 import { hitRateLimit } from '@tuw/heart/platform/ratelimit';
 import { AppError } from '@tuw/heart/platform/errors';
 import { session } from '@/server/session';
+import { getStorefrontSettings } from '@/server/settings';
 import { eventSchema } from './schema';
 
 export async function POST(req: NextRequest) {
@@ -10,6 +11,11 @@ export async function POST(req: NextRequest) {
     const parsed = eventSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: 'Invalid event payload.', details: parsed.error.issues.slice(0, 5) }, { status: 400 });
+    }
+
+    const settings = await getStorefrontSettings();
+    if (!settings.analyticsEnabled) {
+      return NextResponse.json({ ok: true, recorded: { pageViews: 0, productViews: 0, cartEvents: 0, searches: 0 } });
     }
 
     const context = await session.resolveContext();

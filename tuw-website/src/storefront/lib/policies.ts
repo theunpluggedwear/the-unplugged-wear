@@ -187,7 +187,7 @@ export function getPolicies(figures: PolicyFigures): Policy[] {
           id: 'tracking-tools',
           title: 'Cookies and tracking',
           paragraphs: [
-            'We use only the storage needed to keep your bag, wishlist and sign-in working. We don’t use third-party advertising trackers.',
+            'We use only the storage needed to keep your bag, wishlist and sign-in working. When first-party store analytics is enabled, we record page, product and bag events in our own database. We don’t use third-party advertising trackers.',
           ],
         },
         {

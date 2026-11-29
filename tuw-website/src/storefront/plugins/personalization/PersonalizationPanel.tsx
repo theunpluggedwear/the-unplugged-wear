@@ -108,7 +108,7 @@ export default function PersonalizationPanel({
     addingRef.current = false;
     dispatch({ type: 'APPROVED', lineId });
     onAdded?.();
-    setIsCartDrawerOpen(true);
+    setIsCartDrawerOpen(true, true);
   };
 
   return (

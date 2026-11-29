@@ -1,9 +1,25 @@
 import 'server-only';
 import { sql } from 'drizzle-orm';
+import { cacheLife, cacheTag } from 'next/cache.js';
 import { getDb, withTransaction, type Transaction } from '../../platform/db/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { AppError } from '../../platform/errors/index.ts';
 import { getEmailSender } from '../../integrations/email/index.ts';
+
+export const REPORT_TAGS = {
+  dashboardKpis: 'report:dashboard-kpis',
+  dashboardSales: 'report:dashboard-sales',
+  dashboardProducts: 'report:dashboard-products',
+  dashboardInventory: 'report:dashboard-inventory',
+  dashboardRecent: 'report:dashboard-recent',
+  reportKpis: 'report:kpis',
+  reportDemand: 'report:demand',
+  reportTraffic: 'report:traffic',
+  reportTopProducts: 'report:top-products',
+  abandonedStats: 'report:abandoned-stats',
+  abandonedList: 'report:abandoned-list',
+  all: 'report:all',
+} as const;
 
 export interface AbandonedCartRow {
   id: string;
@@ -501,4 +517,101 @@ export async function rollupDaily(): Promise<number> {
     )
     SELECT count(*)::int AS n FROM rolled`);
   return rows[0]?.n ?? 0;
+}
+
+export async function cachedListAbandonedCarts(): Promise<AbandonedCartRow[]> {
+  'use cache';
+  cacheTag(REPORT_TAGS.abandonedList, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return listAbandonedCarts();
+}
+
+export async function cachedGetDashboardKpis(range?: DateRangeFilter): Promise<DashboardKpis> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardKpis, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardKpis(range);
+}
+
+export async function cachedGetDashboardSales(range?: DateRangeFilter): Promise<DashboardSummary['trend']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardSales, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardSales(range);
+}
+
+export async function cachedGetDashboardProducts(range?: DateRangeFilter): Promise<DashboardSummary['topProducts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardProducts, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardProducts(range);
+}
+
+export async function cachedGetDashboardInventory(): Promise<DashboardSummary['inventoryAlerts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardInventory, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardInventory();
+}
+
+export async function cachedGetDashboardRecent(range?: DateRangeFilter): Promise<DashboardSummary['recentOrders']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardRecent, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardRecent(range);
+}
+
+export async function cachedGetDashboardSummary(range?: DateRangeFilter): Promise<DashboardSummary> {
+  'use cache';
+  cacheTag(
+    REPORT_TAGS.dashboardKpis, REPORT_TAGS.dashboardSales, REPORT_TAGS.dashboardProducts,
+    REPORT_TAGS.dashboardInventory, REPORT_TAGS.dashboardRecent, REPORT_TAGS.all,
+  );
+  cacheLife('minutes');
+  return getDashboardSummary(range);
+}
+
+export async function cachedGetReportKpis(): Promise<ReportKpis> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportKpis, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportKpis();
+}
+
+export async function cachedGetReportSearchDemand(): Promise<ReportDemand> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportDemand, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportSearchDemand();
+}
+
+export async function cachedGetReportTopProducts(): Promise<ReportSummary['topProducts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportTopProducts, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportTopProducts();
+}
+
+export async function cachedGetReportTraffic(): Promise<ReportTraffic> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportTraffic, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportTraffic();
+}
+
+export async function cachedGetReportSummary(): Promise<ReportSummary> {
+  'use cache';
+  cacheTag(
+    REPORT_TAGS.reportKpis, REPORT_TAGS.reportDemand, REPORT_TAGS.reportTraffic,
+    REPORT_TAGS.reportTopProducts, REPORT_TAGS.all,
+  );
+  cacheLife('minutes');
+  return getReportSummary();
+}
+
+export async function cachedGetAbandonedStats(): Promise<{ atRisk: number; recoverableValue: number; recoveryRate: number }> {
+  'use cache';
+  cacheTag(REPORT_TAGS.abandonedStats, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getAbandonedStats();
 }

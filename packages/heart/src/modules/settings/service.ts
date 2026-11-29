@@ -65,6 +65,7 @@ export interface PublicSettings {
   exchangeWindowDays: number;
   giftCardValidityMonths: number;
   personalizationEnabled: boolean;
+  analyticsEnabled: boolean;
 }
 
 export function toPublic(v: SettingsValues): PublicSettings {
@@ -85,6 +86,7 @@ export function toPublic(v: SettingsValues): PublicSettings {
     exchangeWindowDays: v['exchange.window_days'],
     giftCardValidityMonths: v['gift_card.validity_months'],
     personalizationEnabled: v['features.personalization'],
+    analyticsEnabled: v['analytics.enabled'],
   };
 }
 

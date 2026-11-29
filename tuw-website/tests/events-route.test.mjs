@@ -83,6 +83,14 @@ describe('/api/events route invariants', () => {
     assert.ok(route.indexOf('eventSchema.safeParse') < route.indexOf('hitRateLimit('));
   });
 
+  test('checks the analytics opt-in before session or rate-limit writes', () => {
+    const gate = route.indexOf('await getStorefrontSettings()');
+    assert.ok(gate > -1);
+    assert.ok(gate < route.indexOf('session.resolveContext()'));
+    assert.ok(gate < route.indexOf('hitRateLimit('));
+    assert.ok(route.includes('!settings.analyticsEnabled'));
+  });
+
   test('keeps the 300/10min per-IP and 100/10min per-session limits', () => {
     assert.ok(route.includes("hitRateLimit('analytics.ingest'"));
     assert.ok(route.includes('{ key: ip, max: 300, windowSeconds: 600 }'));

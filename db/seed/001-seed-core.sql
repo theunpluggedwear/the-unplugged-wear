@@ -256,7 +256,8 @@ INSERT INTO store_settings (key, value) VALUES
   ('invoice.seller_gstin',       'null'::jsonb),
   ('notifications.order_email',  to_jsonb('orders@theunpluggedwear.com'::text)),
   ('fulfillment.auto_submit',    to_jsonb(true)),
-  ('features.personalization',   to_jsonb(false))
+  ('features.personalization',   to_jsonb(false)),
+  ('analytics.enabled',          to_jsonb(false))
 ON CONFLICT (key) DO NOTHING;
 
 -- ------------------------------------------ 8. discount_codes (3 rows)

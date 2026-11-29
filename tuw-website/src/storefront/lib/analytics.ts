@@ -10,8 +10,23 @@ export * from './analytics-core.ts';
 
 const AnalyticsContext = createContext<AnalyticsApi | null>(null);
 
+const noAnalytics: AnalyticsApi = {
+  clientId: '',
+  enqueue: () => undefined,
+  flush: () => undefined,
+  start: () => undefined,
+  stop: () => undefined,
+  reset: () => undefined,
+  setCartId: () => undefined,
+  emitPageView: () => undefined,
+  emitProductView: () => undefined,
+  emitCartEvent: () => undefined,
+  emitSearch: () => undefined,
+  pendingCount: 0,
+};
+
 export function useAnalytics(): AnalyticsApi {
-  return useContext(AnalyticsContext) ?? beacon;
+  return useContext(AnalyticsContext) ?? noAnalytics;
 }
 
 function deviceHint(): Record<string, unknown> {
@@ -34,15 +49,17 @@ function AnalyticsPageViews() {
   return null;
 }
 
-export function AnalyticsProvider({ children, cartId = null }: { children: ReactNode; cartId?: string | null }) {
-  const api = useMemo(() => beacon, []);
+export function AnalyticsProvider({ children, cartId = null, enabled = false }: { children: ReactNode; cartId?: string | null; enabled?: boolean }) {
+  const api = useMemo(() => enabled ? beacon : noAnalytics, [enabled]);
   useEffect(() => {
+    if (!enabled) return;
     api.start();
     return () => api.stop();
-  }, [api]);
+  }, [api, enabled]);
   useEffect(() => {
-    api.setCartId(cartId);
-  }, [api, cartId]);
+    if (enabled) api.setCartId(cartId);
+    else api.reset();
+  }, [api, cartId, enabled]);
   return createElement(
     AnalyticsContext.Provider,
     { value: api },

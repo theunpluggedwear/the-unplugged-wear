@@ -13,6 +13,7 @@ import type { CartItem } from './types';
 // the optimistic version, and a refusal reloads the truth.
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: { message: string } };
+type BagResult = { cartId: string | null; lines: CartLine[] };
 
 const toItem = (l: CartLine): CartItem => ({
   id: l.id,
@@ -90,12 +91,9 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
 
   // On load, and again whenever sign-in or sign-out refreshes the session.
   useEffect(() => { void refreshBag(); }, [opts.session, refreshBag]);
-  useEffect(() => {
-    if (cart.length > 0 && cartId === null) void refreshBag();
-  }, [cart.length, cartId, refreshBag]);
 
   /** Optimistic change now, server call in turn; the server's lines win. */
-  const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<CartLine[]>>, failTitle: string) => {
+  const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<BagResult>>, failTitle: string) => {
     setCart(optimistic);
     pending.current.push(optimistic);
     const settle = () => { pending.current = pending.current.filter((op) => op !== optimistic); };
@@ -104,7 +102,8 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
       if (result.ok) {
         // The server's lines win, with changes still waiting in the queue
         // replayed on top, so an older reply never undoes a newer click.
-        const server = result.data.map(toItem);
+        const server = result.data.lines.map(toItem);
+        setCartId(result.data.cartId ?? null);
         setCart(pending.current.reduce((lines, op) => op(lines), server));
       } else {
         onError.current(failTitle, result.error.message);
@@ -116,7 +115,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     return next;
   }, [refreshBag]);
 
-  const send = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<CartLine[]>>, failTitle: string) =>
+  const send = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<BagResult>>, failTitle: string) =>
     runQueue(optimistic, call, failTitle).then((result) => result.ok), [runQueue]);
 
   const addToCart = useCallback((item: Omit<CartItem, 'id'>) => {
@@ -224,7 +223,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
       'Could not add to bag',
     );
     if (!result.ok) return null;
-    return result.data.find((l) => l.previewImageUrl === item.previewImageUrl && l.personalization?.monogram === item.monogram)?.id ?? null;
+    return result.data.lines.find((l) => l.previewImageUrl === item.previewImageUrl && l.personalization?.monogram === item.monogram)?.id ?? null;
   }, [runQueue]);
 
   const approvePreviewFor = useCallback((lineId: string) => send(

@@ -454,3 +454,12 @@ Two distinct code bugs were found and fixed; no speculative changes were made to
 - [ ] Browser QA did not observe cart events being posted in either guest or signed-in sessions (cart emitters are implemented and unit-tested; likely cart-UUID availability timing). Follow up before treating cart analytics as live-verified.
 - [x] Tracker reconciliation: admin summary recomputed to 475/442/8/25, 18 stale demo-era verifications removed, both trackers pointed at `feat/dharmil-admin`/`1116d9a` with `next_up: TL-WEB-BE-36`.
 - [x] Pre-existing clock-skew flake in `orders.int.test.ts` (DB ~1.2–1.8s ahead of local; 1s cancel window) widened to 1 hour so the full gate is deterministic.
+
+### Analytics opt-in, cart events and report cache tags (2026-11-29)
+
+- [x] `analytics.enabled` added to the settings registry (`general`, public, boolean, default false), seed and forward migration `044-analytics-consent.sql`. Admin General settings has a “Storefront analytics” switch; saving a public key revalidates the storefront `settings` tag immediately.
+- [x] Client gate: `AnalyticsProvider` receives `analyticsEnabled`; disabled means a no-op `AnalyticsApi` via context (including outside-provider default), no `start()`/`setCartId()`, and a lazy client ID — browser QA with the switch off showed **zero** `/api/events` POSTs and no `tuw_analytics_client_id` in localStorage. A direct POST while off returned `recorded: 0` with no analytics/rate-limit rows.
+- [x] Server defense: `POST /api/events` reads the setting after schema validation but before session/rate-limit/DB writes. With the switch on, browser QA confirmed 200 POSTs for `item_added`, user-initiated `cart_viewed` (auto-open after add no longer emits) and `qty_changed`; settings were returned to off and all QA analytics rows were deleted.
+- [x] Cart events fixed: mutations return `{ cartId, lines }`, `bag.ts` adopts the returned id (removing the bag-blanking race), and held events auto-flush when the id arrives. Browser QA found and fixed a `cart_viewed` 500 caused by explicit `NULL` payload on a `NOT NULL` column; `COALESCE(..., '{}')` plus a regression test now covers it.
+- [x] Report tags: exported `REPORT_TAGS`, cached wrappers with `cacheLife('minutes')`/`cacheTag`, permission checks still per-request in `admin.ts`, cron `revalidateTag(tag,'max')`, `updateTag` after remind. Production build confirmed `'use cache'` works from the transpiled heart package.
+- [x] Docs: `DOC/backend/10-Analytics.md` honesty rule and storefront privacy copy now describe first-party opt-in analytics.

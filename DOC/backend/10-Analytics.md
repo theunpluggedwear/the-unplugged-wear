@@ -172,10 +172,13 @@ part of the analytics release, not an afterthought.
 
 ## Honesty rule (UI law, recorded here so it binds)
 
-Until event collection ships, every analytics surface renders an **empty
-state** ("tracking connects at launch") — never demo numbers without the
-demo label. The current dashboard's demo-computed KPIs keep their labels
-until the events flow, then swap sources without layout changes.
+Collection is opt-in via the public `analytics.enabled` setting in the
+`general` group (default `false`). When it is off, the storefront sends no
+events and `POST /api/events` performs no writes — no session, no rate-limit
+rows, no analytics rows. Until staff enables it and events flow, every
+analytics surface renders an **empty state** ("no events recorded yet") —
+never demo numbers without the demo label. Dashboard and report KPIs read
+live aggregates with their labels stating which revenue definition they use.
 
 ## Styling events (module-owned)
 

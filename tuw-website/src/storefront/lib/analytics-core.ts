@@ -83,7 +83,7 @@ export function createAnalyticsBeacon(options: BeaconOptions = {}) {
   const batchSize = Math.max(1, options.batchSize ?? MAX_BATCH_SIZE);
   const intervalMs = Math.max(1, options.flushIntervalMs ?? FLUSH_INTERVAL_MS);
   const send = options.transport ?? defaultTransport(endpoint);
-  const clientId = getClientId();
+  let resolvedClientId: string | null | undefined;
   const pending: Queued[] = [];
   const heldCart: Omit<CartEvent, 'cartId'>[] = [];
   const seen = new Set<string>();
@@ -133,11 +133,15 @@ export function createAnalyticsBeacon(options: BeaconOptions = {}) {
 
   function setCartId(id: string | null): void {
     cartId = isUuid(id) ? id : null;
-    if (!cartId) return;
+    if (!cartId) {
+      heldCart.length = 0;
+      return;
+    }
     while (heldCart.length > 0) {
       const event = heldCart.shift()!;
       enqueue({ kind: 'cartEvents', event: { ...event, cartId } });
     }
+    flush();
   }
 
   function emitPageView(
@@ -169,6 +173,7 @@ export function createAnalyticsBeacon(options: BeaconOptions = {}) {
     const event = { id: newId(), eventType, ...(payload ? { payload } : {}) };
     if (!cartId) {
       if (heldCart.length < batchSize) heldCart.push(event);
+      else console.warn(`[analytics] Dropped cart event '${event.eventType}': no cart id and ${batchSize} events already held.`);
       return;
     }
     enqueue({ kind: 'cartEvents', event: { ...event, cartId } });
@@ -216,7 +221,10 @@ export function createAnalyticsBeacon(options: BeaconOptions = {}) {
   }
 
   return {
-    clientId,
+    get clientId() {
+      if (resolvedClientId === undefined) resolvedClientId = getClientId();
+      return resolvedClientId;
+    },
     enqueue,
     flush,
     start,

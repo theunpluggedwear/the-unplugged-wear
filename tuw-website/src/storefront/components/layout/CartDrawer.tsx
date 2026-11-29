@@ -67,7 +67,7 @@ function useDisplayedLines(cart: CartItem[]): DisplayedLine[] {
 }
 
 export default function CartDrawer() {
-  const isCartDrawerOpen = useCartDrawer();
+  const { open: isCartDrawerOpen, trackView } = useCartDrawer();
   const { emitCartEvent } = useAnalytics();
   const {
     cart,
@@ -84,9 +84,9 @@ export default function CartDrawer() {
 
   const wasOpen = useRef(false);
   useEffect(() => {
-    if (isCartDrawerOpen && !wasOpen.current) emitCartEvent('cart_viewed');
+    if (isCartDrawerOpen && trackView && !wasOpen.current) emitCartEvent('cart_viewed');
     wasOpen.current = isCartDrawerOpen;
-  }, [isCartDrawerOpen, emitCartEvent]);
+  }, [isCartDrawerOpen, trackView, emitCartEvent]);
   const total = cartSubtotal - discountAmount + shippingFee;
   const lines = useDisplayedLines(cart);
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);

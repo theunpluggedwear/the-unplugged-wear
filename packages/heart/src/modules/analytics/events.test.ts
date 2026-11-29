@@ -55,17 +55,20 @@ test('camelCase product, cart and search keys are persisted', { skip: !hasTestDa
     await getDb().execute(sql`INSERT INTO carts (id, session_id) VALUES (${cartId}, 'qa-cart-session')`);
     const result = await recordAnalyticsEvents(actor, {
       productViews: [{ id: '01900000-0000-7000-8000-000000000013', productId }],
-      cartEvents: [{ id: '01900000-0000-7000-8000-000000000014', cartId, eventType: 'item_added', payload: { qty: 1 } }],
+      cartEvents: [
+        { id: '01900000-0000-7000-8000-000000000014', cartId, eventType: 'item_added', payload: { qty: 1 } },
+        { id: '01900000-0000-7000-8000-000000000016', cartId, eventType: 'cart_viewed' },
+      ],
       searches: [{ id: '01900000-0000-7000-8000-000000000015', term: 'qa', hits: 2, resultsClicked: 1 }],
     });
     assert.equal(result.productViews, 1);
-    assert.equal(result.cartEvents, 1);
+    assert.equal(result.cartEvents, 2);
     assert.equal(result.searches, 1);
     const productRows = await getDb().execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM product_views WHERE product_id = ${productId}::uuid`);
-    const cartRows = await getDb().execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM cart_events WHERE cart_id = ${cartId}::uuid AND event_type = 'item_added'`);
+    const cartRows = await getDb().execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM cart_events WHERE cart_id = ${cartId}::uuid AND event_type IN ('item_added', 'cart_viewed')`);
     const searchRows = await getDb().execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM search_terms WHERE results_clicked = 1`);
     assert.equal(productRows.rows[0]?.n, 1);
-    assert.equal(cartRows.rows[0]?.n, 1);
+    assert.equal(cartRows.rows[0]?.n, 2);
     assert.equal(searchRows.rows[0]?.n, 1);
   } finally {
     await dbTest.drop();

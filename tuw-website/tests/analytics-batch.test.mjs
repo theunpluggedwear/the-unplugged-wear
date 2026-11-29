@@ -80,6 +80,62 @@ describe('analytics beacon batching', () => {
     assert.equal(batches[0].cartEvents[0].eventType, 'item_removed');
   });
 
+  test('held cart events are sent as soon as a real cart id arrives', () => {
+    const { beacon, batches } = recordingBeacon();
+    beacon.emitCartEvent('item_added', { productId: PRODUCT_ID, qty: 1 });
+    assert.equal(batches.length, 0);
+    assert.equal(beacon.pendingCount, 1);
+    beacon.setCartId(CART_ID);
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].cartEvents.length, 1);
+    assert.equal(batches[0].cartEvents[0].cartId, CART_ID);
+    assert.equal(beacon.pendingCount, 0);
+  });
+
+  test('a missing or invalid cart id clears held events instead of replaying them later', () => {
+    const { beacon, batches } = recordingBeacon();
+    beacon.emitCartEvent('item_added', { productId: PRODUCT_ID, qty: 1 });
+    assert.equal(beacon.pendingCount, 1);
+    beacon.setCartId(null);
+    assert.equal(beacon.pendingCount, 0);
+    beacon.emitCartEvent('item_removed', { qty: 0 });
+    beacon.setCartId('not-a-uuid');
+    assert.equal(beacon.pendingCount, 0);
+    beacon.setCartId(CART_ID);
+    assert.equal(batches.length, 0);
+    assert.equal(beacon.pendingCount, 0);
+  });
+
+  test('warns when the held-event cap drops a cart event', () => {
+    const originalWarn = console.warn;
+    const warnings = [];
+    console.warn = (...args) => warnings.push(args.join(' '));
+    try {
+      const { beacon, batches } = recordingBeacon({ batchSize: 2 });
+      beacon.emitCartEvent('item_added', { productId: PRODUCT_ID, qty: 1 });
+      beacon.emitCartEvent('item_removed', { qty: 0 });
+      beacon.emitCartEvent('qty_changed', { qty: 3 });
+      assert.equal(warnings.length, 1);
+      assert.match(warnings[0], /Dropped cart event 'qty_changed'/);
+      assert.match(warnings[0], /already held/);
+      beacon.setCartId(CART_ID);
+      assert.equal(batches.length, 1);
+      assert.equal(batches[0].cartEvents.length, 2);
+      assert.equal(batches[0].cartEvents.some((event) => event.eventType === 'qty_changed'), false);
+    } finally {
+      console.warn = originalWarn;
+    }
+  });
+
+  test('a valid id does not replay held events twice across repeated setCartId calls', () => {
+    const { beacon, batches } = recordingBeacon();
+    beacon.emitCartEvent('cart_viewed');
+    beacon.setCartId(CART_ID);
+    beacon.setCartId(CART_ID);
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].cartEvents.length, 1);
+  });
+
   test('flushes on the interval and on pagehide, and removes the listener on stop', async () => {
     const originalWindow = globalThis.window;
     const listeners = new Map();

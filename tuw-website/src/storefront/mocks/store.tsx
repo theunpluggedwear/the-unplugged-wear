@@ -76,7 +76,7 @@ interface StoreContextType {
   removePromoCode: () => void;
   /** Stable setter; the open flag lives in its own subscription so opening the
    * drawer does not re-render every useStore consumer. */
-  setIsCartDrawerOpen: (open: boolean) => void;
+  setIsCartDrawerOpen: (open: boolean, trackView?: boolean) => void;
 
   /** Bag hydration state, exposed so list pages can show loading/error instead
    * of a misleading empty bag. */
@@ -101,16 +101,16 @@ const linePaise = (item: CartItem) => item.priceMinorINR ?? item.priceINR * 100;
 
 // The cart drawer is UI-only state. Keeping it outside the data context means
 // opening/closing it re-renders just the drawer, not every bag/catalog consumer.
-let cartDrawerOpen = false;
+let drawerState: { open: boolean; trackView: boolean } = { open: false, trackView: false };
 const drawerListeners = new Set<() => void>();
 const subscribeDrawer = (listener: () => void) => {
   drawerListeners.add(listener);
   return () => { drawerListeners.delete(listener); };
 };
-const drawerSnapshot = () => cartDrawerOpen;
-const setIsCartDrawerOpen = (open: boolean) => {
-  if (cartDrawerOpen === open) return;
-  cartDrawerOpen = open;
+const drawerSnapshot = () => drawerState;
+const setIsCartDrawerOpen = (open: boolean, trackView = false) => {
+  if (drawerState.open === open) return;
+  drawerState = { open, trackView: open && trackView };
   drawerListeners.forEach((listener) => listener());
 };
 export function useCartDrawer() {
@@ -153,7 +153,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
   const addToCart = useCallback((item: Omit<CartItem, 'id'>) => {
     void bag.addToCart(item);
     // Opening the bag drawer is the confirmation; a toast on top of it would cover the checkout button.
-    setIsCartDrawerOpen(true);
+    setIsCartDrawerOpen(true, false);
   }, [bag.addToCart]);
 
   const buyNow = useCallback(async (item: Omit<CartItem, 'id'>) => {

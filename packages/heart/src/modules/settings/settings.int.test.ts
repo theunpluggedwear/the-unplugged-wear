@@ -36,7 +36,19 @@ test('seed and registry agree: every seeded key is known and valid, every key is
   assert.equal(pub.shipping.freeThresholdPaise, 300000);
   assert.equal(pub.shipping.standardFeePaise, 15000);
   assert.equal(pub.currency, 'INR');
+  assert.equal(pub.analyticsEnabled, false, 'analytics consent is opt-in, off in a fresh seed');
   assert.equal(JSON.stringify(pub).includes('seller'), false, 'staff-only keys never reach the storefront shape');
+});
+
+test('analytics consent: off by default, public after an admin saves it', { skip }, async () => {
+  assert.equal((await s.getPublicSettings()).analyticsEnabled, false);
+  assert.equal(s.fallbackPublicSettings().analyticsEnabled, false);
+  const saved = await s.updateSettings('general', { 'analytics.enabled': true }, adminId);
+  assert.equal(saved.values['analytics.enabled'], true);
+  assert.equal(await s.getSetting('analytics.enabled'), true);
+  assert.equal((await s.getPublicSettings()).analyticsEnabled, true);
+  const stored = (await rows()).find((r) => r.key === 'analytics.enabled')!.value;
+  assert.equal(stored, true, 'stored as a jsonb boolean');
 });
 
 test('money: rupees in, paise out, stored as a decimal string — hostile amounts refused', { skip }, async () => {
