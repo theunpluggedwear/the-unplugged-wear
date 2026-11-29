@@ -82,11 +82,12 @@ describe('seed integrity', () => {
     assert.equal(rowCount(insertFor('navigation_settings')), 1);
 
     const storeSettings = insertFor('store_settings');
-    // 23 keys = the settings registry (packages/heart/src/modules/settings/keys.ts).
-    assert.equal((storeSettings.match(/^\s*\('/gm) ?? []).length, 23);
+    // 24 keys = the settings registry (packages/heart/src/modules/settings/keys.ts).
+    assert.equal((storeSettings.match(/^\s*\('/gm) ?? []).length, 24);
     for (const key of [
       'store.name',
       'brand.color',
+      'analytics.enabled',
       'shipping.free_threshold',
       'shipping.express_fee',
       'exchange.window_days',

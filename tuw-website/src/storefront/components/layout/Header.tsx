@@ -621,7 +621,7 @@ export default function Header() {
               {/* 4. Cart */}
               <button
                 type="button"
-                onClick={() => setIsCartDrawerOpen(true)}
+                onClick={() => setIsCartDrawerOpen(true, true)}
                 aria-label="Open shopping cart"
                 className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-store-text-primary hover:text-black hover:bg-black/5 active:scale-95 transition-all cursor-pointer"
               >

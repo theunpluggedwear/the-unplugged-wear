@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { Heart, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { Product } from '@storefront/lib/types';
 import { useStore } from '@storefront/mocks/store';
+import { useAnalytics } from '@storefront/lib/analytics';
 import ImageWithFallback from '@storefront/components/ui/ImageWithFallback';
 
 export interface ProductCardProps {
@@ -37,6 +38,7 @@ export default function ProductCard({
   collectionName,
 }: ProductCardProps) {
   const { isInWishlist, toggleWishlist, addToCart } = useStore();
+  const { emitCartEvent } = useAnalytics();
 
   const [selectedColor, setSelectedColor] = useState<string>(
     product.colors[0]?.value || ''
@@ -96,6 +98,7 @@ export default function ProductCard({
       quantity: 1,
       image: activeImage,
     });
+    emitCartEvent('item_added', { productId: product.productId ?? product.id, qty: 1 });
 
     setQuickAddFeedback(size);
     if (feedbackTimer.current) clearTimeout(feedbackTimer.current);

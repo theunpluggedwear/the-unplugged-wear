@@ -1,9 +1,25 @@
 import 'server-only';
 import { sql } from 'drizzle-orm';
+import { cacheLife, cacheTag } from 'next/cache.js';
 import { getDb, withTransaction, type Transaction } from '../../platform/db/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { AppError } from '../../platform/errors/index.ts';
 import { getEmailSender } from '../../integrations/email/index.ts';
+
+export const REPORT_TAGS = {
+  dashboardKpis: 'report:dashboard-kpis',
+  dashboardSales: 'report:dashboard-sales',
+  dashboardProducts: 'report:dashboard-products',
+  dashboardInventory: 'report:dashboard-inventory',
+  dashboardRecent: 'report:dashboard-recent',
+  reportKpis: 'report:kpis',
+  reportDemand: 'report:demand',
+  reportTraffic: 'report:traffic',
+  reportTopProducts: 'report:top-products',
+  abandonedStats: 'report:abandoned-stats',
+  abandonedList: 'report:abandoned-list',
+  all: 'report:all',
+} as const;
 
 export interface AbandonedCartRow {
   id: string;
@@ -20,11 +36,31 @@ export type DashboardOrderStatus =
   | 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered'
   | 'cancelled' | 'failed' | 'refunded';
 
+export interface RevenueMetricDefinition {
+  key: 'netCapturedRevenue' | 'paidOrderValue';
+  label: string;
+  description: string;
+}
+
+export const DASHBOARD_REVENUE_METRIC: RevenueMetricDefinition = {
+  key: 'netCapturedRevenue',
+  label: 'Net captured revenue',
+  description: 'Captured payments minus refunds within the selected range.',
+};
+
+export const REPORT_REVENUE_METRIC: RevenueMetricDefinition = {
+  key: 'paidOrderValue',
+  label: 'Paid order value',
+  description: 'Gross grand_total of paid orders; refunds are not deducted.',
+};
+
 export interface DashboardSummary {
   revenueToday: number;
   ordersToday: number;
   averageOrder: number;
   conversionRate: number;
+  netCapturedRevenue: number;
+  revenueMetric: RevenueMetricDefinition;
   deltas: { revenue: number; orders: number; averageOrder: number; conversion: number };
   kpiSeries: { revenue: number[]; orders: number[]; averageOrder: number[]; conversion: number[] };
   trend: Array<{ day: string; value: number; previous: number }>;
@@ -41,6 +77,11 @@ export interface DashboardSummary {
   recentOrders: Array<{ orderNumber: string; customerName: string; total: number; status: DashboardOrderStatus }>;
 }
 
+export interface ReportTraffic {
+  exitPages: Array<{ page: string; exits: number }>;
+  referrers: Array<{ referrer: string; views: number }>;
+}
+
 export interface ReportSummary {
   revenue: number;
   orders: number;
@@ -48,6 +89,10 @@ export interface ReportSummary {
   refunds: number;
   searches: number;
   zeroResults: number;
+  paidOrderValue: number;
+  revenueMetric: RevenueMetricDefinition;
+  exitPages: ReportTraffic['exitPages'];
+  referrers: ReportTraffic['referrers'];
   topProducts: Array<{ name: string; views: number }>;
 }
 
@@ -58,6 +103,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function percentDelta(current: number, previous: number): number {
   if (!Number.isFinite(previous) || previous === 0) return 0;
   return ((current - previous) / previous) * 100;
+}
+
+export function conversionRateFor(conversions: number, sessions: number): number {
+  return sessions > 0 ? (conversions / sessions) * 100 : 0;
 }
 
 export interface DailyKpiRow {
@@ -199,6 +248,9 @@ function dashboardWindows(range?: DateRangeFilter) {
   const dailyWindow = from && to
     ? sql`AND date >= ${from} AND date <= ${to}`
     : from ? sql`AND date >= ${from}` : to ? sql`AND date <= ${to}` : sql``;
+  const sessionWindow = from && to
+    ? sql`AND started_at >= ${from} AND started_at <= ${to}`
+    : from ? sql`AND started_at >= ${from}` : to ? sql`AND started_at <= ${to}` : sql``;
   const prevPaymentWindow = prev.from && prev.to
     ? sql`AND paid_at >= ${prev.from} AND paid_at <= ${prev.to}` : sql``;
   const prevRefundWindow = prev.from && prev.to
@@ -207,19 +259,23 @@ function dashboardWindows(range?: DateRangeFilter) {
     ? sql`AND created_at >= ${prev.from} AND created_at <= ${prev.to}` : sql``;
   const prevDailyWindow = prev.from && prev.to
     ? sql`AND date >= ${prev.from} AND date <= ${prev.to}` : sql``;
+  const prevSessionWindow = prev.from && prev.to
+    ? sql`AND started_at >= ${prev.from} AND started_at <= ${prev.to}` : sql``;
   return {
     paymentWindow, refundWindow, orderWindow, joinedOrderWindow, dailyWindow,
+    sessionWindow, prevSessionWindow,
     prevPaymentWindow, prevRefundWindow, prevOrderWindow, prevDailyWindow, trendLimit,
   };
 }
 
 export type DashboardKpis = Pick<DashboardSummary,
-  'revenueToday' | 'ordersToday' | 'averageOrder' | 'conversionRate' | 'deltas' | 'kpiSeries'>;
+  'revenueToday' | 'ordersToday' | 'averageOrder' | 'conversionRate'
+  | 'netCapturedRevenue' | 'revenueMetric' | 'deltas' | 'kpiSeries'>;
 
 export async function getDashboardKpis(range?: DateRangeFilter): Promise<DashboardKpis> {
   const db = getDb();
   const w = dashboardWindows(range);
-  const [kpi, prevKpi, kpiRows, sessions, conversions, prevConversions] = await Promise.all([
+  const [kpi, prevKpi, kpiRows, sessions, prevSessions, conversions, prevConversions] = await Promise.all([
     db.execute<{ revenue: string; orders: string }>(sql`
       SELECT
         COALESCE((SELECT sum(amount) FROM payments WHERE status IN ('captured','refunded') ${w.paymentWindow}), 0)
@@ -233,7 +289,10 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
     db.execute<DailyKpiRow>(sql`
       SELECT revenue, conversions, unique_visitors, page_views
       FROM daily_stats WHERE true ${w.dailyWindow} ORDER BY date DESC ${w.trendLimit}`),
-    db.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM analytics_sessions`),
+    db.execute<{ n: number }>(sql`
+      SELECT count(*)::int AS n FROM analytics_sessions WHERE true ${w.sessionWindow}`),
+    db.execute<{ n: number }>(sql`
+      SELECT count(*)::int AS n FROM analytics_sessions WHERE true ${w.prevSessionWindow}`),
     db.execute<{ n: number }>(sql`SELECT COALESCE(sum(conversions), 0)::int AS n FROM daily_stats WHERE true ${w.dailyWindow}`),
     db.execute<{ n: number }>(sql`SELECT COALESCE(sum(conversions), 0)::int AS n FROM daily_stats WHERE true ${w.prevDailyWindow}`),
   ]);
@@ -241,7 +300,9 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
   const orders = num(kpi.rows[0]?.orders);
   const averageOrder = orders > 0 ? revenue / orders : 0;
   const sessionCount = sessions.rows[0]?.n ?? 0;
-  const conversionRate = sessionCount > 0 ? (num(conversions.rows[0]?.n) / sessionCount) * 100 : 0;
+  const prevSessionCount = prevSessions.rows[0]?.n ?? 0;
+  const conversionRate = conversionRateFor(num(conversions.rows[0]?.n), sessionCount);
+  const prevConversionRate = conversionRateFor(num(prevConversions.rows[0]?.n), prevSessionCount);
   const prevRevenue = num(prevKpi.rows[0]?.revenue);
   const prevOrders = num(prevKpi.rows[0]?.orders);
   return {
@@ -249,11 +310,13 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
     ordersToday: orders,
     averageOrder,
     conversionRate,
+    netCapturedRevenue: revenue,
+    revenueMetric: DASHBOARD_REVENUE_METRIC,
     deltas: {
       revenue: percentDelta(revenue, prevRevenue),
       orders: percentDelta(orders, prevOrders),
       averageOrder: percentDelta(averageOrder, prevOrders > 0 ? prevRevenue / prevOrders : 0),
-      conversion: percentDelta(conversionRate, sessionCount > 0 ? (num(prevConversions.rows[0]?.n) / sessionCount) * 100 : 0),
+      conversion: percentDelta(conversionRate, prevConversionRate),
     },
     kpiSeries: toKpiSeries(kpiRows.rows),
   };
@@ -348,7 +411,8 @@ export async function getDashboardSummary(range?: DateRangeFilter): Promise<Dash
   return { ...kpis, trend, topProducts, inventoryAlerts, recentOrders };
 }
 
-export type ReportKpis = Pick<ReportSummary, 'revenue' | 'orders' | 'aov' | 'refunds'>;
+export type ReportKpis = Pick<ReportSummary,
+  'revenue' | 'orders' | 'aov' | 'refunds' | 'paidOrderValue' | 'revenueMetric'>;
 export type ReportDemand = Pick<ReportSummary, 'searches' | 'zeroResults'>;
 
 export async function getReportKpis(): Promise<ReportKpis> {
@@ -361,7 +425,14 @@ export async function getReportKpis(): Promise<ReportKpis> {
   ]);
   const revenue = num(sales.rows[0]?.revenue);
   const orders = num(sales.rows[0]?.orders);
-  return { revenue, orders, aov: orders > 0 ? revenue / orders : 0, refunds: num(refunds.rows[0]?.amount) };
+  return {
+    revenue,
+    orders,
+    aov: orders > 0 ? revenue / orders : 0,
+    refunds: num(refunds.rows[0]?.amount),
+    paidOrderValue: revenue,
+    revenueMetric: REPORT_REVENUE_METRIC,
+  };
 }
 
 export async function getReportSearchDemand(): Promise<ReportDemand> {
@@ -378,11 +449,33 @@ export async function getReportTopProducts(): Promise<ReportSummary['topProducts
   return rows.map((r) => ({ name: r.name, views: num(r.views) }));
 }
 
-export async function getReportSummary(): Promise<ReportSummary> {
-  const [kpis, demand, topProducts] = await Promise.all([
-    getReportKpis(), getReportSearchDemand(), getReportTopProducts(),
+export async function getReportTraffic(): Promise<ReportTraffic> {
+  const db = getDb();
+  const [exits, referrers] = await Promise.all([
+    db.execute<{ page: string; exits: string }>(sql`
+      SELECT page, sum(n) AS exits
+      FROM (
+        SELECT e.key AS page, e.value::text::int AS n
+        FROM daily_stats ds, jsonb_each(ds.exits_by_page) AS e(key, value)
+        WHERE ds.exits_by_page <> '{}'::jsonb
+      ) rolled
+      GROUP BY page ORDER BY exits DESC LIMIT 10`),
+    db.execute<{ referrer: string; views: string }>(sql`
+      SELECT referrer, count(*) AS views FROM page_views
+      WHERE referrer IS NOT NULL AND referrer <> ''
+      GROUP BY referrer ORDER BY views DESC LIMIT 10`),
   ]);
-  return { ...kpis, ...demand, topProducts };
+  return {
+    exitPages: exits.rows.map((r) => ({ page: r.page, exits: num(r.exits) })),
+    referrers: referrers.rows.map((r) => ({ referrer: r.referrer, views: num(r.views) })),
+  };
+}
+
+export async function getReportSummary(): Promise<ReportSummary> {
+  const [kpis, demand, traffic, topProducts] = await Promise.all([
+    getReportKpis(), getReportSearchDemand(), getReportTraffic(), getReportTopProducts(),
+  ]);
+  return { ...kpis, ...demand, ...traffic, topProducts };
 }
 
 export async function getAbandonedStats(): Promise<{
@@ -407,17 +500,118 @@ export async function getAbandonedStats(): Promise<{
 export async function rollupDaily(): Promise<number> {
   const { rows } = await getDb().execute<{ n: number }>(sql`
     WITH rolled AS (
-      INSERT INTO daily_stats (id, date, page_views, unique_visitors, conversions, revenue)
+      INSERT INTO daily_stats (id, date, page_views, unique_visitors, exits_by_page, conversions, revenue)
       SELECT ${uuidv7()}::uuid, current_date,
         (SELECT count(*) FROM page_views WHERE ts::date = current_date),
         (SELECT count(DISTINCT session_id) FROM page_views WHERE ts::date = current_date),
+        (SELECT COALESCE(jsonb_object_agg(page, n), '{}'::jsonb)
+          FROM (SELECT page, count(*)::int AS n FROM page_views
+                WHERE exited AND ts::date = current_date GROUP BY page) exits),
         (SELECT count(*) FROM orders WHERE payment_status = 'paid' AND created_at::date = current_date),
         (SELECT COALESCE(sum(amount), 0) FROM payments WHERE status = 'captured' AND paid_at::date = current_date)
       ON CONFLICT (date) DO UPDATE SET
         page_views = EXCLUDED.page_views, unique_visitors = EXCLUDED.unique_visitors,
+        exits_by_page = EXCLUDED.exits_by_page,
         conversions = EXCLUDED.conversions, revenue = EXCLUDED.revenue
       RETURNING date
     )
     SELECT count(*)::int AS n FROM rolled`);
   return rows[0]?.n ?? 0;
+}
+
+export async function cachedListAbandonedCarts(): Promise<AbandonedCartRow[]> {
+  'use cache';
+  cacheTag(REPORT_TAGS.abandonedList, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return listAbandonedCarts();
+}
+
+export async function cachedGetDashboardKpis(range?: DateRangeFilter): Promise<DashboardKpis> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardKpis, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardKpis(range);
+}
+
+export async function cachedGetDashboardSales(range?: DateRangeFilter): Promise<DashboardSummary['trend']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardSales, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardSales(range);
+}
+
+export async function cachedGetDashboardProducts(range?: DateRangeFilter): Promise<DashboardSummary['topProducts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardProducts, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardProducts(range);
+}
+
+export async function cachedGetDashboardInventory(): Promise<DashboardSummary['inventoryAlerts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardInventory, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardInventory();
+}
+
+export async function cachedGetDashboardRecent(range?: DateRangeFilter): Promise<DashboardSummary['recentOrders']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.dashboardRecent, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getDashboardRecent(range);
+}
+
+export async function cachedGetDashboardSummary(range?: DateRangeFilter): Promise<DashboardSummary> {
+  'use cache';
+  cacheTag(
+    REPORT_TAGS.dashboardKpis, REPORT_TAGS.dashboardSales, REPORT_TAGS.dashboardProducts,
+    REPORT_TAGS.dashboardInventory, REPORT_TAGS.dashboardRecent, REPORT_TAGS.all,
+  );
+  cacheLife('minutes');
+  return getDashboardSummary(range);
+}
+
+export async function cachedGetReportKpis(): Promise<ReportKpis> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportKpis, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportKpis();
+}
+
+export async function cachedGetReportSearchDemand(): Promise<ReportDemand> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportDemand, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportSearchDemand();
+}
+
+export async function cachedGetReportTopProducts(): Promise<ReportSummary['topProducts']> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportTopProducts, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportTopProducts();
+}
+
+export async function cachedGetReportTraffic(): Promise<ReportTraffic> {
+  'use cache';
+  cacheTag(REPORT_TAGS.reportTraffic, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getReportTraffic();
+}
+
+export async function cachedGetReportSummary(): Promise<ReportSummary> {
+  'use cache';
+  cacheTag(
+    REPORT_TAGS.reportKpis, REPORT_TAGS.reportDemand, REPORT_TAGS.reportTraffic,
+    REPORT_TAGS.reportTopProducts, REPORT_TAGS.all,
+  );
+  cacheLife('minutes');
+  return getReportSummary();
+}
+
+export async function cachedGetAbandonedStats(): Promise<{ atRisk: number; recoverableValue: number; recoveryRate: number }> {
+  'use cache';
+  cacheTag(REPORT_TAGS.abandonedStats, REPORT_TAGS.all);
+  cacheLife('minutes');
+  return getAbandonedStats();
 }

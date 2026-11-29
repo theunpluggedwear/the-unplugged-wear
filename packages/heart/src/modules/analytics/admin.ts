@@ -16,62 +16,67 @@ async function requirePermission(actorId: string, permission: string): Promise<v
 
 export async function adminGetDashboard(actorId: string, range?: svc.DateRangeFilter) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardSummary(range);
+  return svc.cachedGetDashboardSummary(range);
 }
 
 export async function adminGetDashboardKpis(actorId: string, range?: svc.DateRangeFilter) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardKpis(range);
+  return svc.cachedGetDashboardKpis(range);
 }
 
 export async function adminGetDashboardSales(actorId: string, range?: svc.DateRangeFilter) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardSales(range);
+  return svc.cachedGetDashboardSales(range);
 }
 
 export async function adminGetDashboardProducts(actorId: string, range?: svc.DateRangeFilter) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardProducts(range);
+  return svc.cachedGetDashboardProducts(range);
 }
 
 export async function adminGetDashboardInventory(actorId: string) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardInventory();
+  return svc.cachedGetDashboardInventory();
 }
 
 export async function adminGetDashboardRecent(actorId: string, range?: svc.DateRangeFilter) {
   await requirePermission(actorId, 'order.view');
-  return svc.getDashboardRecent(range);
+  return svc.cachedGetDashboardRecent(range);
 }
 
 export async function adminGetReport(actorId: string) {
   await requirePermission(actorId, 'report.view');
-  return svc.getReportSummary();
+  return svc.cachedGetReportSummary();
 }
 
 export async function adminGetReportKpis(actorId: string) {
   await requirePermission(actorId, 'report.view');
-  return svc.getReportKpis();
+  return svc.cachedGetReportKpis();
 }
 
 export async function adminGetReportDemand(actorId: string) {
   await requirePermission(actorId, 'report.view');
-  return svc.getReportSearchDemand();
+  return svc.cachedGetReportSearchDemand();
 }
 
 export async function adminGetReportTopProducts(actorId: string) {
   await requirePermission(actorId, 'report.view');
-  return svc.getReportTopProducts();
+  return svc.cachedGetReportTopProducts();
+}
+
+export async function adminGetReportTraffic(actorId: string) {
+  await requirePermission(actorId, 'report.view');
+  return svc.cachedGetReportTraffic();
 }
 
 export async function adminListAbandoned(actorId: string) {
   await requirePermission(actorId, 'order.view');
-  return svc.listAbandonedCarts();
+  return svc.cachedListAbandonedCarts();
 }
 
 export async function adminGetAbandonedStats(actorId: string) {
   await requirePermission(actorId, 'order.view');
-  return svc.getAbandonedStats();
+  return svc.cachedGetAbandonedStats();
 }
 
 export async function adminRemindAbandoned(id: string, actorId: string) {

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NAV_CAPS,
+  findMenuProblems,
   getAtPath,
   moveWithinArray,
   patchAtPath,
@@ -42,6 +43,13 @@ const desktop = [
     shopAll: { label: 'Shop all men', href: '/shop?audience=men', filter: { audience: 'men' } },
   },
 ];
+
+test('findMenuProblems accepts product-backed tiles without a title', () => {
+  assert.deepEqual(findMenuProblems(desktop), []);
+  const untitled = [{ label: 'Men', href: '/shop', features: [{}] }];
+  assert.deepEqual(findMenuProblems(untitled), ['Men → feature 1: title or product is required']);
+  assert.ok(findMenuProblems([{ label: '', href: '', columns: [{ title: '', links: [{ label: '', href: '' }] }] }]).length >= 4);
+});
 
 test('toRows builds a three-level tree with capacities and parent links', () => {
   const rows = toRows(mobile);

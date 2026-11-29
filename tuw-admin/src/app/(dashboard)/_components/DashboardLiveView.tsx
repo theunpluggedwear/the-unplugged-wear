@@ -70,7 +70,7 @@ function KpiCards({ data }: { data: Promise<DashboardKpis> }) {
   return (
     <section className={styles.kpiGrid} aria-label="Key Performance Indicators">
       <MetricCard
-        label="Revenue"
+        label={summary.revenueMetric.label}
         value={formatINR(summary.revenueToday)}
         delta={revenue.text}
         deltaTone={revenue.tone}

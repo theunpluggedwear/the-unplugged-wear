@@ -13,6 +13,7 @@ import type { CartItem } from './types';
 // the optimistic version, and a refusal reloads the truth.
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: { message: string } };
+type BagResult = { cartId: string | null; lines: CartLine[] };
 
 const toItem = (l: CartLine): CartItem => ({
   id: l.id,
@@ -45,6 +46,7 @@ const sameLine = (a: CartItem, b: Omit<CartItem, 'id'>) =>
 
 export function useBag(opts: { session: unknown; onError: (title: string, message: string) => void }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartId, setCartId] = useState<string | null>(null);
   const cartRef = useRef<CartItem[]>([]);
   useEffect(() => { cartRef.current = cart; }, [cart]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -79,6 +81,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
         return;
       }
       setCart(result.data.lines.map(toItem));
+      setCartId(result.data.cartId ?? null);
       applyWishlist(result.data.wishlist);
       dispatchLoad({ type: 'SUCCESS', data: { signedIn: result.data.signedIn } });
     } catch (cause) {
@@ -90,7 +93,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
   useEffect(() => { void refreshBag(); }, [opts.session, refreshBag]);
 
   /** Optimistic change now, server call in turn; the server's lines win. */
-  const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<CartLine[]>>, failTitle: string) => {
+  const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<BagResult>>, failTitle: string) => {
     setCart(optimistic);
     pending.current.push(optimistic);
     const settle = () => { pending.current = pending.current.filter((op) => op !== optimistic); };
@@ -99,7 +102,8 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
       if (result.ok) {
         // The server's lines win, with changes still waiting in the queue
         // replayed on top, so an older reply never undoes a newer click.
-        const server = result.data.map(toItem);
+        const server = result.data.lines.map(toItem);
+        setCartId(result.data.cartId ?? null);
         setCart(pending.current.reduce((lines, op) => op(lines), server));
       } else {
         onError.current(failTitle, result.error.message);
@@ -111,7 +115,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     return next;
   }, [refreshBag]);
 
-  const send = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<CartLine[]>>, failTitle: string) =>
+  const send = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<BagResult>>, failTitle: string) =>
     runQueue(optimistic, call, failTitle).then((result) => result.ok), [runQueue]);
 
   const addToCart = useCallback((item: Omit<CartItem, 'id'>) => {
@@ -219,7 +223,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
       'Could not add to bag',
     );
     if (!result.ok) return null;
-    return result.data.find((l) => l.previewImageUrl === item.previewImageUrl && l.personalization?.monogram === item.monogram)?.id ?? null;
+    return result.data.lines.find((l) => l.previewImageUrl === item.previewImageUrl && l.personalization?.monogram === item.monogram)?.id ?? null;
   }, [runQueue]);
 
   const approvePreviewFor = useCallback((lineId: string) => send(
@@ -228,5 +232,5 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     'Could not approve the preview',
   ), [send]);
 
-  return { cart, wishlist, signedIn, ready, error, refreshBag, addToCart, addPersonalisedToCart, approvePreviewFor, updateQuantity, updateCartItemVariant, removeLine, clearCart, setSaved, isWishlistSaved };
+  return { cart, cartId, wishlist, signedIn, ready, error, refreshBag, addToCart, addPersonalisedToCart, approvePreviewFor, updateQuantity, updateCartItemVariant, removeLine, clearCart, setSaved, isWishlistSaved };
 }

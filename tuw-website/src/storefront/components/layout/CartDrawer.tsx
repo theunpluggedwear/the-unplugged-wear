@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShoppingBag, ShieldCheck, Check } from 'lucide-react';
 import { useCartDrawer, useStore } from '@storefront/mocks/store';
+import { useAnalytics } from '@storefront/lib/analytics';
 import Drawer from '@storefront/components/ui/Drawer';
 import Button from '@storefront/components/ui/Button';
 import BagLine from '@storefront/components/commerce/BagLine';
@@ -66,7 +67,8 @@ function useDisplayedLines(cart: CartItem[]): DisplayedLine[] {
 }
 
 export default function CartDrawer() {
-  const isCartDrawerOpen = useCartDrawer();
+  const { open: isCartDrawerOpen, trackView } = useCartDrawer();
+  const { emitCartEvent } = useAnalytics();
   const {
     cart,
     bagReady,
@@ -80,6 +82,11 @@ export default function CartDrawer() {
     discountAmount,
   } = useStore();
 
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (isCartDrawerOpen && trackView && !wasOpen.current) emitCartEvent('cart_viewed');
+    wasOpen.current = isCartDrawerOpen;
+  }, [isCartDrawerOpen, trackView, emitCartEvent]);
   const total = cartSubtotal - discountAmount + shippingFee;
   const lines = useDisplayedLines(cart);
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);

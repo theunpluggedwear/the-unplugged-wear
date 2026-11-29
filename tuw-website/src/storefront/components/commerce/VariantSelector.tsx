@@ -14,6 +14,7 @@ import VariantPillSelector from './VariantPillSelector';
 import RadioOptionSelector from './RadioOptionSelector';
 import NotifyMe from './NotifyMe';
 import { useLiveSizes } from '@storefront/lib/live-stock';
+import { useAnalytics } from '@storefront/lib/analytics';
 import { purchaseReducer } from '@storefront/lib/purchase-machine';
 import { PersonalizationPanel } from '@storefront/plugins/personalization';
 import {
@@ -45,6 +46,7 @@ export default function VariantSelector({
 }: VariantSelectorProps) {
   const router = useRouter();
   const { addToCart, buyNow, sizeCharts } = useStore();
+  const { emitCartEvent } = useAnalytics();
 
   const productType = productTypeOf(product);
   const variantLabel = variantLabelOf(product);
@@ -199,6 +201,7 @@ export default function VariantSelector({
   const handleAddToCart = () => {
     if (!ready()) return;
     addToCart(lineItem());
+    emitCartEvent('item_added', { productId: product.productId ?? product.id, qty: quantity });
     dispatchPurchase({ type: 'ADD' });
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => dispatchPurchase({ type: 'RESET' }), 1800);

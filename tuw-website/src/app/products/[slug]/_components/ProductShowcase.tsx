@@ -18,6 +18,7 @@ import {
 } from '@storefront/lib/product';
 import { formatRupees, formatShortDate } from '@storefront/lib/format';
 import { useLiveSizes } from '@storefront/lib/live-stock';
+import { useAnalytics } from '@storefront/lib/analytics';
 import { rupeesLabel, useSiteSettings } from '@storefront/lib/site-settings';
 import { useStore } from '@storefront/mocks/store';
 
@@ -296,6 +297,14 @@ export default function ProductShowcase({
   const toggle = (name: string) => setOpenSection(openSection === name ? null : name);
   const panelRef = useRef<HTMLDivElement>(null);
   const stickyTop = useStickyTop(panelRef);
+  const { emitProductView } = useAnalytics();
+  const viewedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const productId = product.productId ?? product.id;
+    if (viewedRef.current === productId) return;
+    viewedRef.current = productId;
+    emitProductView(productId);
+  }, [product.id, product.productId, emitProductView]);
 
   return (
     // Desktop: photos fill the left half out to the page edge; the details sit

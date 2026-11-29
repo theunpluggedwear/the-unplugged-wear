@@ -46,6 +46,7 @@ interface StoreContextType {
 
   // Cart
   cart: CartItem[];
+  cartId: string | null;
   addToCart: (item: Omit<CartItem, 'id'>) => void;
   /** Personalisation plugin: add a previewed line and return its id for approval. */
   addPersonalisedToCart: (item: Omit<CartItem, 'id'>) => Promise<string | null>;
@@ -75,7 +76,7 @@ interface StoreContextType {
   removePromoCode: () => void;
   /** Stable setter; the open flag lives in its own subscription so opening the
    * drawer does not re-render every useStore consumer. */
-  setIsCartDrawerOpen: (open: boolean) => void;
+  setIsCartDrawerOpen: (open: boolean, trackView?: boolean) => void;
 
   /** Bag hydration state, exposed so list pages can show loading/error instead
    * of a misleading empty bag. */
@@ -100,16 +101,16 @@ const linePaise = (item: CartItem) => item.priceMinorINR ?? item.priceINR * 100;
 
 // The cart drawer is UI-only state. Keeping it outside the data context means
 // opening/closing it re-renders just the drawer, not every bag/catalog consumer.
-let cartDrawerOpen = false;
+let drawerState: { open: boolean; trackView: boolean } = { open: false, trackView: false };
 const drawerListeners = new Set<() => void>();
 const subscribeDrawer = (listener: () => void) => {
   drawerListeners.add(listener);
   return () => { drawerListeners.delete(listener); };
 };
-const drawerSnapshot = () => cartDrawerOpen;
-const setIsCartDrawerOpen = (open: boolean) => {
-  if (cartDrawerOpen === open) return;
-  cartDrawerOpen = open;
+const drawerSnapshot = () => drawerState;
+const setIsCartDrawerOpen = (open: boolean, trackView = false) => {
+  if (drawerState.open === open) return;
+  drawerState = { open, trackView: open && trackView };
   drawerListeners.forEach((listener) => listener());
 };
 export function useCartDrawer() {
@@ -147,12 +148,12 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
 
   // Bag and wishlist from the database.
   const bag = useBag({ session, onError: (title, message) => showToast({ title, description: message, tone: 'error' }) });
-  const { cart, wishlist, updateQuantity, updateCartItemVariant, clearCart } = bag;
+  const { cart, cartId, wishlist, updateQuantity, updateCartItemVariant, clearCart } = bag;
 
   const addToCart = useCallback((item: Omit<CartItem, 'id'>) => {
     void bag.addToCart(item);
     // Opening the bag drawer is the confirmation; a toast on top of it would cover the checkout button.
-    setIsCartDrawerOpen(true);
+    setIsCartDrawerOpen(true, false);
   }, [bag.addToCart]);
 
   const buyNow = useCallback(async (item: Omit<CartItem, 'id'>) => {
@@ -294,6 +295,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
     sizeCharts: catalog.sizeCharts,
     getProductBySlug,
     cart,
+    cartId,
     addToCart,
     addPersonalisedToCart: bag.addPersonalisedToCart,
     approvePreviewFor: bag.approvePreviewFor,
@@ -322,7 +324,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
     refreshBag: bag.refreshBag,
   }), [
     products, nav.hiddenCategories, nav.menuItems,
-    catalog.sizeCharts, getProductBySlug, cart, addToCart, bag.addPersonalisedToCart, bag.approvePreviewFor, buyNow, updateQuantity, updateCartItemVariant,
+    catalog.sizeCharts, getProductBySlug, cart, cartId, addToCart, bag.addPersonalisedToCart, bag.approvePreviewFor, buyNow, updateQuantity, updateCartItemVariant,
     removeFromCart, saveForLater, clearCart, cartCount, cartSubtotal, shippingFee, FREE_SHIPPING_THRESHOLD_PAISE,
     freeShippingRemaining, promoCode, discountAmount, applyPromoCode, removePromoCode,
     bag.ready, bag.error, wishlist, toggleWishlist, isInWishlist, addToast,

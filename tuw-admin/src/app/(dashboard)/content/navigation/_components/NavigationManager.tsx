@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { MenuItem } from '@tuw/heart/modules/content';
 import {
   ArrowDown,
@@ -29,6 +29,7 @@ import {
 import { saveMenuAction } from '@/server/content-actions';
 import {
   NAV_CAPS,
+  findMenuProblems,
   getAtPath,
   moveWithinArray,
   patchAtPath,
@@ -49,126 +50,70 @@ const KIND_LABEL: Record<MatrixRow['kind'], string> = {
   shopAll: 'Shop all',
 };
 
-const FIELD_TEXT: Record<MatrixRow['kind'], { name: string; nameHint: string; link: string; linkHint: string }> = {
-  item: { name: 'Menu name', nameHint: 'Shown in both the drawer and the header', link: 'Menu link', linkHint: 'Where this item goes' },
-  column: { name: 'Column heading', nameHint: 'Groups the links beneath it', link: 'No link', linkHint: 'A group has no destination' },
-  link: { name: 'Link text', nameHint: 'What customers click', link: 'Destination', linkHint: 'Page or shop URL' },
-  feature: { name: 'Feature title', nameHint: 'Title of the image card', link: 'Image link', linkHint: 'Where the tile goes' },
-  shopAll: { name: 'Shop-all text', nameHint: 'Link at the foot of the panel', link: 'Shop-all link', linkHint: 'Where the footer link goes' },
+const FIELD_TEXT: Record<MatrixRow['kind'], { name: string; link: string }> = {
+  item: { name: 'Menu name', link: 'Menu link' },
+  column: { name: 'Column heading', link: 'No link' },
+  link: { name: 'Link text', link: 'Destination' },
+  feature: { name: 'Feature title', link: 'Image link' },
+  shopAll: { name: 'Shop-all text', link: 'Shop-all link' },
 };
 
-function EditableCell({
+function childSummary(row: MatrixRow, items: MenuItem[]): string | null {
+  if (row.kind === 'column') return `${row.capacity?.used ?? 0} links`;
+  if (row.kind !== 'item') return null;
+  const features = (getAtPath(items, [row.siblingIndex, 'features']) as unknown[] | undefined)?.length ?? 0;
+  const shopAll = Boolean(getAtPath(items, [row.siblingIndex, 'shopAll']));
+  return [`${row.capacity?.used ?? 0} cols`, `${features} tiles`, ...(shopAll ? ['shop all'] : [])].join(' · ');
+}
+
+function EditableField({
   id,
   value,
   onCommit,
-  fieldLabel,
-  hint,
+  ariaLabel,
   max = 100,
-  placeholder = 'Not set',
+  placeholder,
 }: {
   id: string;
   value: string;
   onCommit: (value: string) => void;
-  fieldLabel: string;
-  hint?: string;
+  ariaLabel: string;
   max?: number;
   placeholder?: string;
 }) {
-  const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
-  const cancelled = useRef(false);
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { setDraft(value); }, [value]);
-  useEffect(() => { if (editing) inputRef.current?.focus(); }, [editing]);
-
-  function begin() {
-    cancelled.current = false;
-    setDraft(value);
-    setError(null);
-    setEditing(true);
-  }
+  useEffect(() => { setDraft(value); setError(null); }, [value]);
 
   function commit() {
-    if (cancelled.current) return;
     const next = draft.trim();
     if (!next) { setError('This field is required.'); return; }
     if (next.length > max) { setError(`Use ${max} characters or fewer.`); return; }
+    setError(null);
     onCommit(next);
-    setEditing(false);
-    setError(null);
-  }
-
-  function cancel() {
-    cancelled.current = true;
-    setEditing(false);
-    setError(null);
-  }
-
-  const caption = (
-    <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap' }}>
-      {fieldLabel}
-    </div>
-  );
-  const helper = hint ? (
-    <div style={{ fontSize: 11, lineHeight: '16px', color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={hint}>{hint}</div>
-  ) : null;
-  const layout = {
-    display: 'grid',
-    gridTemplateRows: 'max-content max-content max-content',
-    alignContent: 'center',
-    rowGap: 3,
-    minWidth: 0,
-  };
-
-  if (!editing) {
-    return (
-      <div style={layout}>
-        {caption}
-        <button
-          type="button"
-          onClick={begin}
-          aria-label={`Edit ${fieldLabel} (${id})`}
-          style={{
-            width: '100%',
-            textAlign: 'left',
-            padding: '6px 2px',
-            background: 'transparent',
-            border: 'none',
-            borderBottom: '1px dashed var(--tuw-border-control, #D1D5DB)',
-            fontFamily: 'var(--font-main)',
-            fontSize: '14px',
-            lineHeight: '22px',
-            color: value ? 'var(--tuw-text-primary, #262626)' : 'var(--tuw-text-secondary, #5D6772)',
-            cursor: 'pointer',
-          }}
-        >
-          {value || placeholder}
-        </button>
-        {helper}
-      </div>
-    );
   }
 
   return (
-    <div style={layout}>
-      {caption}
-      <Input
-        id={`cell-${id}`}
-        ref={inputRef}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') { event.preventDefault(); commit(); }
-          if (event.key === 'Escape') { event.preventDefault(); cancel(); }
-        }}
-        onBlur={commit}
-        error={error ?? undefined}
-        fullWidth
-      />
-      {helper}
-    </div>
+    <Input
+      id={id}
+      aria-label={ariaLabel}
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') { event.preventDefault(); commit(); }
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setDraft(value);
+          setError(null);
+          event.currentTarget.blur();
+        }
+      }}
+      error={error ?? undefined}
+      placeholder={placeholder}
+      fullWidth
+    />
   );
 }
 
@@ -287,34 +232,8 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
       ((current as unknown[] | undefined) ?? []).filter((_, index) => index !== row.siblingIndex));
   }
 
-  function findProblems(): string[] {
-    const problems: string[] = [];
-    items.forEach((item, index) => {
-      const where = item.label.trim() || `Menu item ${index + 1}`;
-      if (!item.label.trim()) problems.push(`${where}: menu name is required`);
-      if (!item.href.trim()) problems.push(`${where}: menu link is required`);
-      (item.columns ?? []).forEach((column, columnIndex) => {
-        const columnWhere = column.title.trim() || `${where} → column ${columnIndex + 1}`;
-        if (!column.title.trim()) problems.push(`${columnWhere}: column heading is required`);
-        column.links.forEach((link, linkIndex) => {
-          const linkWhere = link.label.trim() || `${columnWhere} → link ${linkIndex + 1}`;
-          if (!link.label.trim()) problems.push(`${linkWhere}: link text is required`);
-          if (!link.href.trim()) problems.push(`${linkWhere}: destination is required`);
-        });
-      });
-      (item.features ?? []).forEach((feature, featureIndex) => {
-        if (!feature.title?.trim()) problems.push(`${where} → feature ${featureIndex + 1}: title is required`);
-      });
-      if (item.shopAll) {
-        if (!item.shopAll.label.trim()) problems.push(`${where}: shop-all text is required`);
-        if (!item.shopAll.href.trim()) problems.push(`${where}: shop-all link is required`);
-      }
-    });
-    return problems;
-  }
-
   async function save() {
-    const problems = findProblems();
+    const problems = findMenuProblems(items);
     if (problems.length) {
       const shown = problems.slice(0, 3).join(' · ');
       const rest = problems.length > 3 ? ` (+${problems.length - 3} more)` : '';
@@ -448,86 +367,85 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
             description="Add items to build the menu shown in the phone drawer and the desktop header."
           />
         ) : (
-          <Table style={{ borderCollapse: 'separate', borderSpacing: '0 8px' }}>
+          <div style={{ overflowX: 'auto' }}>
+          <Table style={{ borderCollapse: 'separate', borderSpacing: '0 8px', minWidth: 1200, width: '100%' }}>
             <TableHeader style={{ background: 'transparent', borderBottom: 'none' }}>
               <TableRow hoverable={false}>
-                <TableHead style={{ width: '22%', background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>Structure</TableHead>
-                <TableHead style={{ width: '24%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Name</TableHead>
-                <TableHead style={{ width: '19%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Link</TableHead>
-                <TableHead style={{ width: '11%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Capacity</TableHead>
-                <TableHead style={{ width: 260, background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>Actions</TableHead>
+                <TableHead style={{ width: '38%', background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>Node</TableHead>
+                <TableHead style={{ width: '26%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Destination</TableHead>
+                <TableHead style={{ width: '13%', background: 'var(--tuw-bg-selected, #F8F5FF)' }}>Capacity</TableHead>
+                <TableHead style={{ width: '23%', background: 'var(--tuw-bg-selected, #F8F5FF)', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {guided.map((row) => (
-                <TableRow key={row.id} className="tuw-nav-matrix-row">
-                  <TableCell style={{ position: 'relative', padding: '10px 12px 10px 16px', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <TreeGuide
-                        depth={row.depth}
-                        ancestorHasNextSibling={row.ancestorHasNextSibling}
-                        hasChildren={row.hasChildren}
-                        hasVisibleChildren={result.rows.some((candidate) => candidate.parentId === row.id)}
-                        expanded={!collapsed.has(row.id)}
-                        label={row.label || KIND_LABEL[row.kind]}
-                        onToggle={() => setCollapsed((current) => {
-                          const next = new Set(current);
-                          if (next.has(row.id)) next.delete(row.id);
-                          else next.add(row.id);
-                          return next;
-                        })}
-                      />
-                      <Badge variant={row.kind === 'item' ? 'info' : 'neutral'} size="sm">
-                        {KIND_LABEL[row.kind]}
-                      </Badge>
-                    </div>
-                  </TableCell>
-                  <TableCell style={{ padding: '10px 12px' }}>
-                    <EditableCell
-                      id={`menu-${row.id}-label`}
-                      value={row.label}
-                      onCommit={(value) => editField(row, 'label', value)}
-                      fieldLabel={FIELD_TEXT[row.kind].name}
-                      hint={[FIELD_TEXT[row.kind].nameHint, row.meta].filter(Boolean).join(' · ')}
-                      max={row.kind === 'feature' ? 200 : 100}
-                      placeholder={row.kind === 'feature' ? 'e.g. Summer essentials' : row.kind === 'column' ? 'e.g. Clothing' : row.kind === 'shopAll' ? 'e.g. Shop all men' : 'e.g. Shop'}
-                    />
-                  </TableCell>
-                  <TableCell style={{ padding: '10px 12px' }}>
-                    {row.kind === 'column' ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)' }}>
-                          {FIELD_TEXT[row.kind].link}
+              {guided.map((row) => {
+                const summary = childSummary(row, items);
+                return (
+                  <TableRow key={row.id} className="tuw-nav-matrix-row">
+                    <TableCell style={{ position: 'relative', padding: '10px 12px 10px 16px', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                        <TreeGuide
+                          depth={row.depth}
+                          ancestorHasNextSibling={row.ancestorHasNextSibling}
+                          hasChildren={row.hasChildren}
+                          hasVisibleChildren={result.rows.some((candidate) => candidate.parentId === row.id)}
+                          expanded={!collapsed.has(row.id)}
+                          label={row.label || KIND_LABEL[row.kind]}
+                          onToggle={() => setCollapsed((current) => {
+                            const next = new Set(current);
+                            if (next.has(row.id)) next.delete(row.id);
+                            else next.add(row.id);
+                            return next;
+                          })}
+                        />
+                        <Badge variant={row.kind === 'item' ? 'info' : 'neutral'} size="sm">
+                          {KIND_LABEL[row.kind]}
+                        </Badge>
+                        {summary ? <Badge variant="neutral" size="sm">{summary}</Badge> : null}
                         </div>
-                        <div style={{ fontSize: 14, color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap' }}>A group — no destination</div>
-                        <div style={{ fontSize: 11, color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap' }}>{FIELD_TEXT[row.kind].linkHint}</div>
+                        <div style={{ marginLeft: 'auto', flex: '0 1 240px', minWidth: 140 }}>
+                          <EditableField
+                            id={`menu-${row.id}-label`}
+                            value={row.label}
+                            onCommit={(value) => editField(row, 'label', value)}
+                            ariaLabel={FIELD_TEXT[row.kind].name}
+                            max={row.kind === 'feature' ? 200 : 100}
+                            placeholder={row.kind === 'feature' ? 'Feature title' : row.kind === 'column' ? 'Column heading' : row.kind === 'shopAll' ? 'Shop all text' : 'Menu name'}
+                          />
+                        </div>
                       </div>
-                    ) : (
-                      <EditableCell
-                        id={`menu-${row.id}-href`}
-                        value={row.href}
-                        onCommit={(value) => editField(row, 'href', value)}
-                        fieldLabel={FIELD_TEXT[row.kind].link}
-                        hint={FIELD_TEXT[row.kind].linkHint}
-                        max={500}
-                        placeholder="e.g. /shop"
-                      />
-                    )}
-                  </TableCell>
-                  <TableCell style={{ padding: '10px 12px' }}>
-                    {row.capacity ? (
-                      <CapacityBar used={row.capacity.used} max={row.capacity.max} noun={row.capacity.noun} />
-                    ) : (
-                      <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
-                    )}
-                  </TableCell>
-                  <TableCell style={{ padding: '10px 12px', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>
-                    {renderActions(row)}
-                  </TableCell>
-                </TableRow>
-              ))}
+                    </TableCell>
+                    <TableCell style={{ padding: '8px 12px' }}>
+                      {row.kind === 'column' ? (
+                        <span style={{ fontSize: 14, color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
+                      ) : (
+                        <EditableField
+                          id={`menu-${row.id}-href`}
+                          value={row.href}
+                          onCommit={(value) => editField(row, 'href', value)}
+                          ariaLabel={FIELD_TEXT[row.kind].link}
+                          max={500}
+                          placeholder="e.g. /shop"
+                        />
+                      )}
+                    </TableCell>
+                    <TableCell style={{ padding: '8px 12px' }}>
+                      {row.capacity ? (
+                        <CapacityBar used={row.capacity.used} max={row.capacity.max} noun={row.capacity.noun} />
+                      ) : (
+                        <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
+                      )}
+                    </TableCell>
+                    <TableCell style={{ padding: '10px 12px', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>
+                      {renderActions(row)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
+          </div>
         )}
 
         <div style={{ marginTop: 16 }}>
