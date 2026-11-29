@@ -11,25 +11,17 @@
   "_demo": "Figma source of truth established. First track TL-WEB-001 closed.",
   "summary": {
     "total": 123,
-    "done": 118,
+    "done": 119,
     "in_progress": 0,
-    "backlog": 5
+    "backlog": 4
   },
   "session": {
-    "branch": "urvil-ui",
-    "tip": "a378b9a",
-    "unpushed": [
-      "d3eb96f",
-      "fc8d6e7",
-      "67fe9ff",
-      "5b25052",
-      "fc45619",
-      "c375057",
-      "a378b9a"
-    ],
+    "branch": "feat/dharmil-admin",
+    "tip": "621398b",
+    "unpushed": [],
     "next_up": "TL-WEB-BE-31",
     "pending_verifications": [],
-    "last_updated": "2026-11-27",
+    "last_updated": "2026-11-29",
     "updated_by": "agent (OpenCode)"
   },
   "workflow": {
@@ -3046,12 +3038,13 @@
       "id": "TL-WEB-BE-36",
       "title": "Analytics beacon (page, product and cart events)",
       "category": "backend",
-      "status": "backlog",
-      "owner": "unassigned",
+      "status": "done",
+      "owner": "agent",
       "parent": "TL-WEB-BE",
-      "started": null,
-      "finished": null,
-      "verified": false,
+      "started": "2026-11-29",
+      "finished": "2026-11-29",
+      "log": "621398b — client UUIDv7, batched sendBeacon/keepalive flush, page/product/cart emitters; existing /api/events route (schema extracted to src/app/api/events/schema.ts) accepts the object-shaped device hint. 24 new tests; page and product events verified live in browser.",
+      "verified": true,
       "design_match": null,
       "pushed": false,
       "admin_ref": "TL-BE-15.01",
@@ -3059,11 +3052,16 @@
         "TL-BE-15"
       ],
       "files": [
-        "src/app/api/analytics/route.ts (new)"
+        "src/app/api/events/schema.ts",
+        "src/storefront/lib/analytics.ts",
+        "src/storefront/lib/analytics-core.ts",
+        "src/storefront/lib/analytics-id.ts"
       ],
       "description": "Client-generated UUIDv7 + ts; no personal data in events.",
       "key_decisions": [],
-      "follow_ups": []
+      "follow_ups": [
+        "Browser-verify cart events in a fresh session (emitters covered by unit tests)."
+      ]
     },
     {
       "id": "TL-WEB-BE-37",

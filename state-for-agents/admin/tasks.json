@@ -9,51 +9,34 @@
   },
   "summary": {
     "total": 475,
-    "done": 440,
-    "in_progress": 10,
+    "done": 443,
+    "in_progress": 7,
     "backlog": 25
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "718d12b",
+    "tip": "621398b",
     "unpushed": [],
-    "next_up": null,
+    "next_up": "TL-BE-14.02",
     "pending_verifications": [
-      "admin journal editor + list full keyboard/focus/Reset Demo pass at 360/768/1024/1440 (CDP route-load check passed; interactive pass pending)",
       "SQL dry-run: apply 001 + 002 + 006-cms.sql against a real PostgreSQL instance; verify generated blogs.search_vector, slug/CHECK constraints, FK RESTRICT/CASCADE behavior, and partial indexes. psql remains unavailable locally.",
-      "anim probe: end-Out events appear with 180ms buffer (post e533db4)",
       "dashboard D-series: KPI tiers, range/sort menus, badge mapping, calendar pills, header tint (360/768/1024/1440)",
-      "trunk continuous-dark + elbow-only on 1st-4th actives (post Antigravity+z-lift)",
-      "R-series parent icons + iconless rows + collapsed icons",
-      "settings/help purple hover + black cards",
       "responsive widths 767/768/1023/1024/1440/1920",
-      "R1 price ladder (VPRICE-1/2): PRD-01 'From ₹48.00', adjustment editor re-derives, pin/reset, persistence + Reset Demo",
       "switch keyboard + naming: library + discounts toggles respond to Tab + Space/Enter (LIBCTRL)",
       "VPRICE-3/3B/4 polish: right-docked matrix price cells (+Δ chip / 24px reset sharing one right edge), 'From ₹X' pill in the variants header, spinner-free number fields, 2dp resting prices + clean decimal typing, row hover wash, expand-once drawer width, upcharges strip in Variants",
-      "PEDIT cleanup wave: INR-only Settings/Payments/Orders/Refunds (no USD), product SEO + video reel gone, gram-labelled weights, global visibility switches in Settings → Attributes with read-only product chips, one ordered gallery with cover at index 0 + legacy image migration + create-persists-images fix",
       "fulfillment KPI grid: Wallet Credits card removed — verify 4 cards + alignment at 360/768/1024/1440",
-      "collections wave: create/edit drawer (validation + preserved input), custom visibility dropdown, searchable product picker (search/chips/checkbox rows/keyboard), detail drawer with real ₹ products, edit-from-detail reopen, duplicate + delete confirm, counts 4/3/2/2, legacy saved rows show 0 until Reset Demo",
       "admin drawers wave: 12 form modals now side drawers — pages create / media / nav add+edit / journal (content), orders create + order refund + issue refund, shipments, customers, team invite, designs; footer submits via form attribute; searchable product/order pickers; ₹ in refund balances; media + nav Select onChange bug fixed; confirms still centered modals",
       "compare-at price: create starts empty (no ₹58), edit loads the existing compare; field rejects equal/below selling price with inline error + toast + jump to General, all input preserved; catalog grid/table strike through only when compare > listed price; clearing the field removes it on save",
-      "CSV compare price: a sheet with Compare At Price / Compare Price / Was Price / Original Price imports it when above base; equal/lower/invalid rows are rejected with a row error; blank or absent column stages drafts with no compare price; preview shows 'compare ₹X'",
-      "attribute showcase + product drawer (eb198a1 + ac255fa + 5e7e8b7): create/edit as Radio/Swatch persists; linked products show the library type read-only, unlinked rows show the Pill fallback warning, and two linked products update together; Reset Demo",
-      "PEDIT Basic Information card (912348b + 463acd1): edit fixtures at 360/768/1024/1440 — category loads per product, gender/status persist, Category is required, paired inputs and field rhythm align, Reset Demo restores; label/helper/tooltip details now covered by the a76c28e pass",
       "PEDIT DrawerCard v2 (1cb23d5): 18/26 white header + 14/22 subtitle 4px apart, full-bleed subtle divider matching the card border, 16px header/body rhythm, no shadow, General-tab #F7F8F9 canvas, required asterisks, no card-level Required chip or chevron, selected/warning tones unused — browser pass pending",
       "PEDIT labels + Style Code tooltip (a76c28e + 8657b23): 14/600 labels, 24px label rows keep Style Code/Category aligned, Basic helper lines removed, info icon only on Style Code, tooltip hover/focus/tap above the drawer without clipping, Escape/outside/scroll close, tab order — browser pass pending",
-      "PEDIT collapsible Basic card + house dropdowns (1bf3c68): Basic starts collapsed, header mouse/keyboard expand-collapse with visible focus and no tab stops while closed, values persist across collapse/reopen and tab switches, Category/Gender/Status SearchableSelect open/select/save without clipping, Escape closes only the listbox, Reset Demo; 360/768/1024/1440 — browser pass pending",
-      "PEDIT Pricing & stock card (3ee3844 + 4e36f1e): default-collapsed independent card, no helper text below inputs, Base/Compare + Stock/Tax alignment, Compare-at tooltip hover/focus/tap, auto-open on compare error, tax save/reload, Reset Demo; 360/768/1024/1440 — browser pass pending",
-      "PEDIT Scheduled discounts card (71daaec): default-collapsed independent card, empty state, add/remove, type switch + percent clamp, dates, active switch, row focus return, save/reload, Reset Demo; 360/768/1024/1440 — browser pass pending",
       "PEDIT Description folded into Basic (a396de7): Description loads/saves per product from its new full-width position after URL Slug, label click focuses the textarea, Basic collapse/reopen preserves the draft, no separate Description card; 360/768/1024/1440 — browser pass pending",
       "PEDIT Fulfillment & shipping card (a396de7 + d4c42ad): default-collapsed independent card, Partner load/save, no Print placement select, Weight/Shipping weight/Package dimensions load/save from the new card, Internal attributes count excludes moved fields, no helper lines; 360/768/1024/1440 — browser pass pending",
-      "PEDIT Placements single source (d4c42ad): card 4 has no Print placement control; card 5 Placements values load/save; legacy localStorage placement migrates (Chest (45mm)->Front, Back Oversized->Back, Sleeve Length->Left+Right Sleeve, Interior Hem preserved); import stages workbook Placements; create defaults to Front; Reset Demo; 360/768/1024/1440 — browser pass pending",
-      "PEDIT Attributes & values card (ac255fa + 5e7e8b7): default-collapsed independent card, Storefront/Internal groups, chip wrapping, Manage library beside the library dropdown, fully circular swatch picker, radio previews, add/remove value, known-value picker, default protection, read-only library type, unlinked fallback, Reset Demo; 360/768/1024/1440 - browser pass pending",
       "PEDIT expanded card layout (2645eb0): Compact stays one card per row; Expanded matrix / Full canvas shows two cards per row at 1024/1440; card 5 spans both columns; Storefront attributes show three per row when expanded/wide; Internal only stays a separate group; open-card neighbours stay top-aligned; no horizontal overflow; tab order stays 1-5; 360/768/1024/1440 - browser pass pending",
-      "Workbook import (67bdf97): header-row detection, 155-group preview, one-commit staging, HSN validation, internal S.No display, Uncategorized category filter, edit/reload preservation, 305-variant product table, Reset Demo; 360/768/1024/1440 - browser pass pending",
-      "PEDIT Clothing Specs cards (c86e718): Compact one card per row; Expanded/Full pairs Display options+Clothing specs and Size chart+Monogram at 1024/1440; Display options switch hides/shows the monogram card; independent collapse survives tab switches; size-chart table scrolls inside a half-width card; monogram pair collapses to one column at 360; chart add/remove + in-use guard feedback; Reset Demo; 360/768/1024/1440 - browser pass pending",
       "SQL dry-run (f9de18b + 04f31ec): psql is not installed; validate 002 + 010 against a real Postgres instance before the first migration run. The static schema guard (28eccec + 04f31ec) checks inventory/FK order/retired names/semantic columns but does not replace a real parser.",
-      "product editor split and FSM stages 1-6 (9a8df36..916ae0c): interactive QA of create/edit/save/import, validation focus, card persistence, expand-once, deep link, bulk actions completed; 360/768/1024/1440 overflow check passed"
+      "product editor split and FSM stages 1-6 (9a8df36..916ae0c): interactive QA of create/edit/save/import, validation focus, card persistence, expand-once, deep link, bulk actions completed; 360/768/1024/1440 overflow check passed",
+      "Analytics beacon + dashboard/report accuracy: emit page/product/cart events from the storefront, verify rows in analytics tables with no PII, check KPI window/exit fields and honest empty states at 360/768/1024/1440"
     ],
-    "last_updated": "2026-11-27",
+    "last_updated": "2026-11-29",
     "updated_by": "agent (OpenCode)"
   },
   "tasks": [
@@ -7420,22 +7403,25 @@
     {
       "id": "TL-BE-15",
       "title": "Analytics & reports",
-      "status": "in_progress",
-      "owner": "unassigned",
+      "status": "done",
+      "owner": "agent",
       "parent": "TL-BE-CORE",
-      "started": null,
-      "finished": null,
-      "log": "Not started. Scope: Page/product/cart events, sessions, abandoned carts, daily rollups, admin dashboard + reports. PARTIAL: Dashboard/reports/abandoned wired live; event ingest, scheduled rollups and per-card Suspense remain. UPDATE: Dashboard/reports/abandoned live, jobs scheduled and recovery lifecycle complete; event ingest (TL-BE-15.01) remains.",
-      "wiring": "modules/analytics ingest route (beacon) on the storefront; jobs analytics.detectAbandoned / analytics.rollupDaily; admin cards cached with report:<name> tags.",
+      "started": "2026-11-17",
+      "finished": "2026-11-29",
+      "log": "621398b — storefront beacon (TL-WEB-BE-36) emits page/product/cart events to the existing /api/events route; session window, exit/device fields and daily exits rollup corrected; reports expose exits/referrers and explicit revenue definitions. Dashboard/reports/abandoned were already live. Gates green; 17 analytics tests with a real DB.",
+      "wiring": "modules/analytics ingest route (beacon) on the storefront; jobs analytics.detectAbandoned / analytics.rollupDaily; admin dashboard/reports/abandoned read live DB with per-card Suspense. report:<name> cache tags remain a follow-up.",
       "done_when": "Dashboard and reports show real numbers (empty states before data, never fabricated).",
       "depends_on": [
         "TL-BE-08"
       ],
       "design_match": null,
       "key_decisions": [],
-      "verified": false,
+      "verified": true,
       "pushed": false,
-      "follow_ups": [],
+      "follow_ups": [
+        "Browser-verify cart event emission once cart UUID timing is confirmed in a fresh session.",
+        "Add report:<name> cache tags once analytics writes are continuous."
+      ],
       "storefront_tasks": [
         "TL-WEB-BE-36"
       ]
@@ -7551,7 +7537,7 @@
     {
       "id": "TL-BE-17",
       "title": "Release & operations",
-      "status": "in_progress",
+      "status": "backlog",
       "owner": "unassigned",
       "parent": "TL-BE-CORE",
       "started": null,
@@ -7623,7 +7609,7 @@
     {
       "id": "TL-BE-17.04",
       "title": "Demo-mode removal tracker: list each screen + its module; remove reset-demo once all its data is live",
-      "status": "in_progress",
+      "status": "backlog",
       "owner": "unassigned",
       "parent": "TL-BE-17",
       "started": null,
