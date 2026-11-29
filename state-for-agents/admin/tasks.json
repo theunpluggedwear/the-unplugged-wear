@@ -15,7 +15,7 @@
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "621398b",
+    "tip": "9a120cf",
     "unpushed": [],
     "next_up": "TL-BE-14.02",
     "pending_verifications": [
@@ -7408,8 +7408,8 @@
       "parent": "TL-BE-CORE",
       "started": "2026-11-17",
       "finished": "2026-11-29",
-      "log": "621398b — storefront beacon (TL-WEB-BE-36) emits page/product/cart events to the existing /api/events route; session window, exit/device fields and daily exits rollup corrected; reports expose exits/referrers and explicit revenue definitions. Dashboard/reports/abandoned were already live. Gates green; 17 analytics tests with a real DB.",
-      "wiring": "modules/analytics ingest route (beacon) on the storefront; jobs analytics.detectAbandoned / analytics.rollupDaily; admin dashboard/reports/abandoned read live DB with per-card Suspense. report:<name> cache tags remain a follow-up.",
+      "log": "621398b — storefront beacon and report correctness. 9a120cf — analytics.enabled opt-in (default off) gated in client and /api/events before any writes; cart events fixed and browser-verified; report:<name> cache tags cached with per-request permission checks; privacy copy and docs updated. Gates green.",
+      "wiring": "modules/analytics ingest route (beacon) on the storefront, gated by the public analytics.enabled setting; jobs analytics.detectAbandoned / analytics.rollupDaily; admin dashboard/reports/abandoned cached with report:<name> tags and revalidated by cron/staff writes.",
       "done_when": "Dashboard and reports show real numbers (empty states before data, never fabricated).",
       "depends_on": [
         "TL-BE-08"
@@ -7418,10 +7418,7 @@
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "follow_ups": [
-        "Browser-verify cart event emission once cart UUID timing is confirmed in a fresh session.",
-        "Add report:<name> cache tags once analytics writes are continuous."
-      ],
+      "follow_ups": [],
       "storefront_tasks": [
         "TL-WEB-BE-36"
       ]

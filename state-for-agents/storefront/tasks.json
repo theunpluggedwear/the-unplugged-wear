@@ -17,7 +17,7 @@
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "621398b",
+    "tip": "9a120cf",
     "unpushed": [],
     "next_up": "TL-WEB-BE-31",
     "pending_verifications": [],
@@ -3043,7 +3043,7 @@
       "parent": "TL-WEB-BE",
       "started": "2026-11-29",
       "finished": "2026-11-29",
-      "log": "621398b — client UUIDv7, batched sendBeacon/keepalive flush, page/product/cart emitters; existing /api/events route (schema extracted to src/app/api/events/schema.ts) accepts the object-shaped device hint. 24 new tests; page and product events verified live in browser.",
+      "log": "621398b — client UUIDv7, batching and page/product emitters. 9a120cf — opt-in gate (off by default), cartId adoption from mutations with immediate held-event flush, user-only cart_viewed, and browser verification of item_added/cart_viewed/qty_changed with zero calls when off.",
       "verified": true,
       "design_match": null,
       "pushed": false,
@@ -3059,9 +3059,7 @@
       ],
       "description": "Client-generated UUIDv7 + ts; no personal data in events.",
       "key_decisions": [],
-      "follow_ups": [
-        "Browser-verify cart events in a fresh session (emitters covered by unit tests)."
-      ]
+      "follow_ups": []
     },
     {
       "id": "TL-WEB-BE-37",
