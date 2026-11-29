@@ -64,6 +64,11 @@ export async function adminGetReportTopProducts(actorId: string) {
   return svc.getReportTopProducts();
 }
 
+export async function adminGetReportTraffic(actorId: string) {
+  await requirePermission(actorId, 'report.view');
+  return svc.getReportTraffic();
+}
+
 export async function adminListAbandoned(actorId: string) {
   await requirePermission(actorId, 'order.view');
   return svc.listAbandonedCarts();

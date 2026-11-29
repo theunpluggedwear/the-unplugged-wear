@@ -23,7 +23,7 @@ export const getBagAction = guards.action({ access: 'public', input: z.object({}
     owner ? cart.getCart(owner) : Promise.resolve({ id: null, lines: [] } as cart.CartView),
     ctx.user ? cart.listWishlist(ctx.user.id) : Promise.resolve([] as string[]),
   ]);
-  return { lines: bag.lines, wishlist, signedIn: Boolean(ctx.user) };
+  return { cartId: bag.id, lines: bag.lines, wishlist, signedIn: Boolean(ctx.user) };
 });
 
 export const addToBagAction = guards.action({ access: 'public', input: s.addLine }, async ({ input, ctx }) => {

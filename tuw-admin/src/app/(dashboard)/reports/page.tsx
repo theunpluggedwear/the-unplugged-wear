@@ -4,6 +4,7 @@ import {
   adminGetReportDemand,
   adminGetReportKpis,
   adminGetReportTopProducts,
+  adminGetReportTraffic,
 } from '@tuw/heart/modules/analytics';
 import {
   ContentCard,
@@ -44,7 +45,7 @@ async function ReportKpis({ actorId }: { actorId: string }) {
   const summary = await adminGetReportKpis(actorId);
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="Revenue" value={formatINR(summary.revenue)} subtitle="Paid orders" trendType="neutral" />
+      <StatCard label={summary.revenueMetric.label} value={formatINR(summary.revenue)} subtitle="Gross paid orders · refunds not deducted" trendType="neutral" />
       <StatCard label="Orders" value={summary.orders} subtitle="Paid orders" trendType="neutral" />
       <StatCard label="Average order" value={formatINR(summary.aov)} subtitle="Paid orders only" trendType="neutral" />
       <StatCard label="Refunds" value={formatINR(summary.refunds)} subtitle="Issued refunds" trendType="neutral" />
@@ -60,6 +61,25 @@ async function SearchDemand({ actorId }: { actorId: string }) {
       <div className="space-y-2" style={{ fontSize: 14 }}>
         <div className="flex justify-between"><span>Total searches</span><span>{summary.searches}</span></div>
         <div className="flex justify-between"><span>Zero-result searches</span><span>{summary.zeroResults}</span></div>
+      </div>
+    </ContentCard>
+  );
+}
+
+async function Traffic({ actorId }: { actorId: string }) {
+  const data = await adminGetReportTraffic(actorId);
+  return (
+    <ContentCard>
+      <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--tuw-text-primary)' }}>Exit pages & referrers</h2>
+      <div className="space-y-2" style={{ fontSize: 14 }}>
+        <div style={{ fontWeight: 600, color: 'var(--tuw-text-secondary)' }}>Exit pages</div>
+        {data.exitPages.length === 0 ? <div>No exits recorded yet.</div> : data.exitPages.slice(0, 5).map((row) => (
+          <div className="flex justify-between" key={row.page}><span>{row.page}</span><span>{row.exits}</span></div>
+        ))}
+        <div style={{ fontWeight: 600, color: 'var(--tuw-text-secondary)', paddingTop: 8 }}>Referrers</div>
+        {data.referrers.length === 0 ? <div>No referrers recorded yet.</div> : data.referrers.slice(0, 5).map((row) => (
+          <div className="flex justify-between" key={row.referrer}><span>{row.referrer}</span><span>{row.views}</span></div>
+        ))}
       </div>
     </ContentCard>
   );
@@ -105,6 +125,9 @@ export default async function ReportsPage() {
         </Suspense>
         <Suspense fallback={<PanelFallback />}>
           <ViewedProducts actorId={claims.sub} />
+        </Suspense>
+        <Suspense fallback={<PanelFallback />}>
+          <Traffic actorId={claims.sub} />
         </Suspense>
       </div>
     </>

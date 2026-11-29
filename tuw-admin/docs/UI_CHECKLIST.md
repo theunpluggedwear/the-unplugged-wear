@@ -438,3 +438,19 @@ Two distinct code bugs were found and fixed; no speculative changes were made to
 - [x] Node column keeps structure left-aligned (chevron, kind badge, child-count pill) with the always-visible name input right-aligned in the same cell. Input widths 194px at 1440 and ≥144px at 1024/768/360; document has no horizontal overflow (the table scrolls in its wrapper).
 - [x] Removed the purple row-selection highlight. Focus now uses the neutral grey inset edge (`#D6D6D6`) and rails stay `#DDDDDD`/`#C4C4C4`; verified by computed styles after focusing a row input.
 - [x] Re-verified collapse Men 93→77/expand 93 and search "hoodies" (12 rows, 4 matches with ancestors). Gates: typecheck, full `pnpm test` (admin 155, website 93, heart 259), both builds, comment ratchet 3128/3186.
+
+### Analytics & reports baseline (2026-11-29)
+
+- [x] Pre-change baseline at `1116d9a`: typecheck, full tests (admin 155, website 93, heart 259), both builds and comment ratchet 3128/3186 green.
+- [x] Load baseline (`pnpm load:check`): 12 scenarios (storefront home, preview API, admin products × 1/10/50/100 connections) — 0 errors, 0 5xx, 0 redirects; slowest admin products at 100 connections p99 82ms.
+- [x] Audit finding: heart analytics ingest, jobs and live admin dashboard/reports/abandoned screens are already implemented; the missing piece is the storefront client beacon (`TL-WEB-BE-36`) plus KPI window/exit-field correctness before closing `TL-BE-15`.
+
+### Analytics beacon and report correctness (2026-11-29)
+
+- [x] Storefront beacon added: browser-safe UUIDv7, 50-event batching, `sendBeacon`/keepalive flush on interval and pagehide, bounded `device` object, no PII, and emitters for page views, PDP product views, cart add/remove/qty/view. The existing `/api/events` route now reads its zod schema from `src/app/api/events/schema.ts` with rate limits unchanged. 24 new storefront tests (117/117 website suite).
+- [x] Heart analytics: session counts and conversion deltas now respect the selected range; heartbeat/exit events populate `pages`, `exit_page`, `device`, `ended_at`; `rollupDaily` fills `exits_by_page`; reports expose exit pages/referrers and explicit revenue-definition labels (dashboard = net captured, reports = gross paid order value). 17 analytics tests pass with a real DB.
+- [x] Browser QA: network capture confirmed `POST /api/events` 200 with page-view and product-view payloads; the initial 500 on product views was root-caused to camelCase SQL aliases (`productId`/`cartId`/`resultsClicked`) and fixed, with a DB-gated regression test. QA analytics rows were deleted from the dev database afterwards.
+- [x] Admin `/dashboard` and `/reports` now show the explicit revenue metric labels; `/reports` gained an Exit pages & referrers panel with honest empty states.
+- [ ] Browser QA did not observe cart events being posted in either guest or signed-in sessions (cart emitters are implemented and unit-tested; likely cart-UUID availability timing). Follow up before treating cart analytics as live-verified.
+- [x] Tracker reconciliation: admin summary recomputed to 475/442/8/25, 18 stale demo-era verifications removed, both trackers pointed at `feat/dharmil-admin`/`1116d9a` with `next_up: TL-WEB-BE-36`.
+- [x] Pre-existing clock-skew flake in `orders.int.test.ts` (DB ~1.2–1.8s ahead of local; 1s cancel window) widened to 1 hour so the full gate is deterministic.

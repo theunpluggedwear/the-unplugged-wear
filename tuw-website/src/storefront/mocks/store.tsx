@@ -46,6 +46,7 @@ interface StoreContextType {
 
   // Cart
   cart: CartItem[];
+  cartId: string | null;
   addToCart: (item: Omit<CartItem, 'id'>) => void;
   /** Personalisation plugin: add a previewed line and return its id for approval. */
   addPersonalisedToCart: (item: Omit<CartItem, 'id'>) => Promise<string | null>;
@@ -147,7 +148,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
 
   // Bag and wishlist from the database.
   const bag = useBag({ session, onError: (title, message) => showToast({ title, description: message, tone: 'error' }) });
-  const { cart, wishlist, updateQuantity, updateCartItemVariant, clearCart } = bag;
+  const { cart, cartId, wishlist, updateQuantity, updateCartItemVariant, clearCart } = bag;
 
   const addToCart = useCallback((item: Omit<CartItem, 'id'>) => {
     void bag.addToCart(item);
@@ -294,6 +295,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
     sizeCharts: catalog.sizeCharts,
     getProductBySlug,
     cart,
+    cartId,
     addToCart,
     addPersonalisedToCart: bag.addPersonalisedToCart,
     approvePreviewFor: bag.approvePreviewFor,
@@ -322,7 +324,7 @@ export function StoreProvider({ children, catalog, nav, session }: { children: R
     refreshBag: bag.refreshBag,
   }), [
     products, nav.hiddenCategories, nav.menuItems,
-    catalog.sizeCharts, getProductBySlug, cart, addToCart, bag.addPersonalisedToCart, bag.approvePreviewFor, buyNow, updateQuantity, updateCartItemVariant,
+    catalog.sizeCharts, getProductBySlug, cart, cartId, addToCart, bag.addPersonalisedToCart, bag.approvePreviewFor, buyNow, updateQuantity, updateCartItemVariant,
     removeFromCart, saveForLater, clearCart, cartCount, cartSubtotal, shippingFee, FREE_SHIPPING_THRESHOLD_PAISE,
     freeShippingRemaining, promoCode, discountAmount, applyPromoCode, removePromoCode,
     bag.ready, bag.error, wishlist, toggleWishlist, isInWishlist, addToast,

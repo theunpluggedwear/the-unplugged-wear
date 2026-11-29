@@ -188,7 +188,7 @@ test('cancel: once inside the window, stock back, money back; refused after it a
   assert.deepEqual(await orders.cancelOrder(me.id, cod.orderNumber), { refunded: false }, 'nothing was collected, nothing to refund');
 
   const late = await buy('card');
-  await db().execute(sql`UPDATE orders SET cancellable_until = now() - interval '1 second' WHERE id = ${late.orderId}`);
+  await db().execute(sql`UPDATE orders SET cancellable_until = now() - interval '1 hour' WHERE id = ${late.orderId}`);
   assert.equal((await orders.getOrderForViewer(late.orderNumber, { userId: me.id })).canCancel, false);
   assert.equal(await code(orders.cancelOrder(me.id, late.orderNumber)), 'RULE_VIOLATION');
   assert.equal(await stockOf(p.id), 8, 'the late order keeps its stock');

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { formatRupees } from '@storefront/lib/format';
 import { useStore } from '@storefront/mocks/store';
+import { useAnalytics } from '@storefront/lib/analytics';
 import ImageWithFallback from '@storefront/components/ui/ImageWithFallback';
 import TuwEmblem from '@storefront/components/layout/TuwEmblem';
 import Listbox from '@storefront/components/ui/Listbox';
@@ -30,8 +31,10 @@ interface BagLineProps {
  */
 export default function BagLine({ item, onNavigate }: BagLineProps) {
   const { products, updateQuantity, updateCartItemVariant, removeFromCart, saveForLater } = useStore();
+  const { emitCartEvent } = useAnalytics();
 
   const product = products.find((p) => p.id === item.productId || p.productId === item.productId);
+  const productId = product?.productId ?? product?.id ?? item.productId;
   const slug = item.slug ?? product?.slug;
   const href = slug ? `/products/${slug}` : undefined;
   const isGiftCard = item.productKind === 'gift_card' || product?.productKind === 'gift_card';
@@ -57,6 +60,16 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
   };
   const chooseSize = (size: string) => {
     if (size !== item.size) updateCartItemVariant(item.id, { size });
+  };
+
+  const changeQty = (next: number) => {
+    if (next <= 0) {
+      emitCartEvent('item_removed', { productId, qty: 0 });
+      removeFromCart(item.id);
+      return;
+    }
+    emitCartEvent('qty_changed', { productId, qty: next });
+    updateQuantity(item.id, next);
   };
 
   const placeholder = (
@@ -172,7 +185,7 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
             >
               <button
                 type="button"
-                onClick={() => (item.quantity <= 1 ? removeFromCart(item.id) : updateQuantity(item.id, item.quantity - 1))}
+                onClick={() => changeQty(item.quantity - 1)}
                 aria-label={item.quantity <= 1 ? `Remove ${item.title}` : `Decrease quantity of ${item.title}`}
                 className="w-8 h-full flex items-center justify-center text-store-text-secondary hover:text-store-charcoal transition-colors cursor-pointer"
               >
@@ -183,7 +196,7 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
               </span>
               <button
                 type="button"
-                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                onClick={() => changeQty(item.quantity + 1)}
                 disabled={atMax}
                 title={atMax ? 'No more available' : undefined}
                 aria-label={`Increase quantity of ${item.title}`}
@@ -208,7 +221,7 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
           )}
           <button
             type="button"
-            onClick={() => removeFromCart(item.id)}
+            onClick={() => changeQty(0)}
             className="text-store-muted hover:text-store-charcoal underline-offset-4 hover:underline cursor-pointer py-1.5"
           >
             Remove<span className="sr-only"> {item.title}</span>

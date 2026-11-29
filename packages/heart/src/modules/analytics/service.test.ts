@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { percentDelta, shiftWindow, toKpiSeries } from './service.ts';
+import { sql } from 'drizzle-orm';
+import {
+  conversionRateFor, DASHBOARD_REVENUE_METRIC, getDashboardKpis, getReportTraffic,
+  percentDelta, REPORT_REVENUE_METRIC, rollupDaily, shiftWindow, toKpiSeries,
+} from './service.ts';
+import { createTestDatabase, hasTestDatabase } from '../../platform/test/index.ts';
+import { getDb } from '../../platform/db/index.ts';
 
 test('percentDelta is signed, stable at zero and guarded against division by zero', () => {
   assert.equal(percentDelta(120, 100), 20);
@@ -61,4 +67,82 @@ test('toKpiSeries guards zero denominators and caps at seven points', () => {
 test('toKpiSeries falls back to page views when unique visitors are missing', () => {
   const series = toKpiSeries([{ revenue: '900', conversions: 3, unique_visitors: 0, page_views: 60 }]);
   assert.deepEqual(series.conversion, [5]);
+});
+
+test('conversionRateFor uses the same rule for both windows and guards zero sessions', () => {
+  assert.equal(conversionRateFor(1, 2), 50);
+  assert.equal(conversionRateFor(1, 1), 100);
+  assert.equal(conversionRateFor(1, 0), 0);
+  assert.equal(conversionRateFor(0, 0), 0);
+});
+
+test('dashboard and report revenue metrics are labelled as different definitions', () => {
+  assert.equal(DASHBOARD_REVENUE_METRIC.key, 'netCapturedRevenue');
+  assert.equal(REPORT_REVENUE_METRIC.key, 'paidOrderValue');
+  assert.notEqual(DASHBOARD_REVENUE_METRIC.label, REPORT_REVENUE_METRIC.label);
+  assert.match(DASHBOARD_REVENUE_METRIC.description, /captured payments minus refunds/i);
+  assert.match(REPORT_REVENUE_METRIC.description, /gross|not deducted/i);
+});
+
+test('dashboard KPI session counts and conversion deltas respect the selected windows', { skip: !hasTestDatabase() && 'no database' }, async () => {
+  const dbTest = await createTestDatabase();
+  try {
+    const db = getDb();
+    const starts = [
+      '2026-11-18T09:00:00Z', // current window
+      '2026-11-10T09:00:00Z', // previous window
+      '2026-11-11T09:00:00Z', // previous window
+      '2026-06-01T09:00:00Z', // out of range
+    ];
+    for (const [index, at] of starts.entries()) {
+      await db.execute(sql`
+        INSERT INTO analytics_sessions (id, session_id, started_at, last_seen_at)
+        VALUES (gen_random_uuid(), ${`qa-window-${index}`}, ${at}::timestamptz, ${at}::timestamptz)`);
+    }
+    await db.execute(sql`
+      INSERT INTO daily_stats (id, date, conversions, unique_visitors, page_views, revenue)
+      VALUES (gen_random_uuid(), '2026-11-18'::date, 1, 1, 10, 100),
+             (gen_random_uuid(), '2026-11-10'::date, 1, 2, 20, 200)`);
+
+    const ranged = await getDashboardKpis({ from: '2026-11-16', to: '2026-11-22' });
+    assert.equal(ranged.conversionRate, 100); // 1 conversion / 1 in-window session
+    assert.equal(ranged.deltas.conversion, 100); // previous = 1 / 2 sessions = 50%
+    assert.equal(ranged.netCapturedRevenue, ranged.revenueToday);
+    assert.equal(ranged.revenueMetric.key, 'netCapturedRevenue');
+
+    const unfiltered = await getDashboardKpis();
+    assert.equal(unfiltered.conversionRate, 50); // 2 conversions / all 4 sessions
+    assert.equal(unfiltered.deltas.conversion, 0); // no range -> equal windows
+  } finally {
+    await dbTest.drop();
+  }
+});
+
+test('rollupDaily fills exits_by_page and the report reads exits and referrers', { skip: !hasTestDatabase() && 'no database' }, async () => {
+  const dbTest = await createTestDatabase();
+  try {
+    const db = getDb();
+    await db.execute(sql`
+      INSERT INTO page_views (id, session_id, page, referrer, exited, ts)
+      VALUES
+        (gen_random_uuid(), 'qa-rollup-1', '/shop', NULL, true, current_date + time '10:00:00'),
+        (gen_random_uuid(), 'qa-rollup-2', '/shop', NULL, true, current_date + time '10:05:00'),
+        (gen_random_uuid(), 'qa-rollup-3', '/checkout', NULL, true, current_date + time '10:10:00'),
+        (gen_random_uuid(), 'qa-rollup-4', '/', 'https://example.com/journal', false, current_date + time '09:00:00')`);
+
+    assert.equal(await rollupDaily(), 1);
+    const { rows } = await db.execute<{ exits_by_page: Record<string, number> }>(sql`
+      SELECT exits_by_page FROM daily_stats WHERE date = current_date`);
+    assert.deepEqual(rows[0]?.exits_by_page, { '/shop': 2, '/checkout': 1 });
+
+    const traffic = await getReportTraffic();
+    assert.deepEqual(traffic.exitPages, [
+      { page: '/shop', exits: 2 }, { page: '/checkout', exits: 1 },
+    ]);
+    assert.deepEqual(traffic.referrers, [
+      { referrer: 'https://example.com/journal', views: 1 },
+    ]);
+  } finally {
+    await dbTest.drop();
+  }
 });

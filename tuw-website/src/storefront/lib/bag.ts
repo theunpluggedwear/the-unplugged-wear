@@ -45,6 +45,7 @@ const sameLine = (a: CartItem, b: Omit<CartItem, 'id'>) =>
 
 export function useBag(opts: { session: unknown; onError: (title: string, message: string) => void }) {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartId, setCartId] = useState<string | null>(null);
   const cartRef = useRef<CartItem[]>([]);
   useEffect(() => { cartRef.current = cart; }, [cart]);
   const [wishlist, setWishlist] = useState<string[]>([]);
@@ -79,6 +80,7 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
         return;
       }
       setCart(result.data.lines.map(toItem));
+      setCartId(result.data.cartId ?? null);
       applyWishlist(result.data.wishlist);
       dispatchLoad({ type: 'SUCCESS', data: { signedIn: result.data.signedIn } });
     } catch (cause) {
@@ -88,6 +90,9 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
 
   // On load, and again whenever sign-in or sign-out refreshes the session.
   useEffect(() => { void refreshBag(); }, [opts.session, refreshBag]);
+  useEffect(() => {
+    if (cart.length > 0 && cartId === null) void refreshBag();
+  }, [cart.length, cartId, refreshBag]);
 
   /** Optimistic change now, server call in turn; the server's lines win. */
   const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<CartLine[]>>, failTitle: string) => {
@@ -228,5 +233,5 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     'Could not approve the preview',
   ), [send]);
 
-  return { cart, wishlist, signedIn, ready, error, refreshBag, addToCart, addPersonalisedToCart, approvePreviewFor, updateQuantity, updateCartItemVariant, removeLine, clearCart, setSaved, isWishlistSaved };
+  return { cart, cartId, wishlist, signedIn, ready, error, refreshBag, addToCart, addPersonalisedToCart, approvePreviewFor, updateQuantity, updateCartItemVariant, removeLine, clearCart, setSaved, isWishlistSaved };
 }
