@@ -38,7 +38,7 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
       setRemittances(result.data.remittances);
       setPending(result.data.pending);
     } else {
-      onToast({ type: 'warning', title: 'Could Not Load COD', description: result.error.message });
+      onToast({ type: 'warning', title: 'Could not load COD', description: result.error.message });
     }
   };
   useEffect(() => { void load();  }, []);
@@ -51,15 +51,15 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
     const rupees = Number(amount);
     const fee = fees.trim() ? Number(fees) : 0;
     if (!transferRef.trim() || transferRef.trim().length < 3) {
-      onToast({ type: 'warning', title: 'Transfer Id Required', description: 'Use the partner’s transfer id / UTR — it is the duplicate guard.' });
+      onToast({ type: 'warning', title: 'Transfer ID required', description: 'Use the partner’s transfer id / UTR — it is the duplicate guard.' });
       return;
     }
     if (!Number.isFinite(rupees) || rupees <= 0) {
-      onToast({ type: 'warning', title: 'Amount Required', description: 'Enter the amount the partner transferred.' });
+      onToast({ type: 'warning', title: 'Amount required', description: 'Enter the amount the partner transferred.' });
       return;
     }
     if (!Number.isFinite(fee) || fee < 0) {
-      onToast({ type: 'warning', title: 'Check The Fee', description: 'The fee cannot be negative.' });
+      onToast({ type: 'warning', title: 'Check the fee', description: 'The fee cannot be negative.' });
       return;
     }
     setBusy(true);
@@ -70,11 +70,11 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
     });
     setBusy(false);
     if (!result.ok) {
-      onToast({ type: 'warning', title: 'Transfer Not Recorded', description: result.error.message });
+      onToast({ type: 'warning', title: 'Transfer not recorded', description: result.error.message });
       return;
     }
     onToast({
-      type: 'success', title: 'COD Transfer Recorded',
+      type: 'success', title: 'COD transfer recorded',
       description: `${result.data.parcels} parcel${result.data.parcels === 1 ? '' : 's'} settled${result.data.unallocatedPaise ? ` · ${inr(result.data.unallocatedPaise)} left unallocated` : ''}.`,
     });
     setTransferRef(''); setAmount(''); setFees(''); setSelected([]);
@@ -84,9 +84,9 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
   return (
     <>
       <ContentCard>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 12, flexWrap: 'wrap' }}>
+        <div className="flex justify-between items-center mb-[12px] gap-[12px] flex-wrap">
           <div>
-            <h3 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>Cash to collect</h3>
+            <h3 className="text-[15px] font-semibold m-0">Cash to collect</h3>
             <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', margin: '2px 0 0' }}>
               Delivered COD parcels the partner has not paid back yet · {inr(pendingTotal)} across {pending.length} parcel{pending.length === 1 ? '' : 's'}.
             </p>
@@ -96,7 +96,7 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
         {pending.length === 0 ? (
           <EmptyState icon={<Banknote size={22} />} title={loading ? 'Loading…' : 'Everything is settled'} description="No delivered cash-on-delivery parcel is waiting for a transfer." />
         ) : (
-          <Table>
+          <Table label="Cash on delivery">
             <TableHeader>
               <TableRow>
                 <TableHead>Order</TableHead>
@@ -129,7 +129,7 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
           {remittances.length === 0 ? (
             <EmptyState icon={<Banknote size={22} />} title="No transfer yet" description="The partner pays COD back in cycles; record each transfer here." />
           ) : (
-            <Table>
+            <Table label="Cash on delivery">
               <TableHeader>
                 <TableRow>
                   <TableHead>Transfer</TableHead>
@@ -166,7 +166,7 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
           <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', margin: '0 0 14px' }}>
             Leave parcels unselected and the oldest unsettled ones are matched up to the amount.
           </p>
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-[10px]">
             <Input label="Transfer id / UTR" value={transferRef} onChange={(e) => setTransferRef(e.target.value)} placeholder="QK-COD-…" />
             <Input label="Amount (₹)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 3899.00" />
             <Input label="Partner fee (₹)" inputMode="decimal" value={fees} onChange={(e) => setFees(e.target.value)} placeholder="0.00" />
@@ -175,7 +175,7 @@ export default function CodPanel({ onToast, canManage }: { onToast: (t: Omit<Toa
             <Button variant="primary" size="md" disabled={busy || !canManage} onClick={() => void record()}>
               <span>{busy ? 'Saving…' : 'Record transfer'}</span>
             </Button>
-            <p style={{ fontSize: 11, color: 'var(--tuw-text-secondary)', margin: 0 }}>
+            <p className="text-[11px] text-secondary m-0">
               A transfer id can only be recorded once. Wallet transfers also credit the prepaid balance.
             </p>
           </div>

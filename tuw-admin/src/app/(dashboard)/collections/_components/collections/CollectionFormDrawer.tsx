@@ -99,7 +99,7 @@ export default function CollectionFormDrawer({
     <Drawer
       isOpen={isOpen}
       onClose={onClose}
-      title={collection ? 'Edit Collection' : 'New Collection'}
+      title={collection ? 'Edit collection' : 'New collection'}
       subtitle={collection ? collection.name : 'Group catalog items into a seasonal release'}
       width="540px"
       footer={
@@ -108,7 +108,7 @@ export default function CollectionFormDrawer({
             Cancel
           </Button>
           <Button variant="primary" size="md" type="submit" form="collection-form" disabled={saving}>
-            {saving ? 'Saving…' : collection ? 'Save Changes' : 'Create Collection'}
+            {saving ? 'Saving…' : collection ? 'Save changes' : 'Create collection'}
           </Button>
         </>
       }
@@ -116,7 +116,7 @@ export default function CollectionFormDrawer({
       <form
         id="collection-form"
         onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
+        className="flex flex-col gap-[16px]"
       >
         <Input
           label="Collection Title"
@@ -206,7 +206,7 @@ export default function CollectionFormDrawer({
         />
 
         {formError && (
-          <p role="alert" style={{ margin: 0, fontSize: 13, color: 'var(--tuw-text-error, #C91818)' }}>
+          <p role="alert" className="m-0 text-[13px] text-error-text">
             {formError}
           </p>
         )}

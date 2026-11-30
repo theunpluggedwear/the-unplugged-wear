@@ -30,7 +30,7 @@ export default async function NewsletterPage() {
         <EmptyState title="No subscribers yet" description="Confirmed sign-ups will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="Newsletter subscribers">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Email</TableHead>

@@ -27,7 +27,7 @@ export default function SidebarDock({ isCollapsed, onToggleCollapse }: SidebarDo
           type="button"
           className="flex h-9 w-11 items-center justify-center rounded-control border border-nav-dock-line bg-nav-dock-bg text-nav-dock-text cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-action-primary focus-visible:outline-offset-2 hover:text-white hover:border-nav-dock-line-hover"
           onClick={onToggleCollapse}
-          title="Expand Sidebar"
+          title="Expand sidebar"
           aria-label="Expand Sidebar"
         >
           <ChevronRight size={16} />
@@ -43,7 +43,7 @@ export default function SidebarDock({ isCollapsed, onToggleCollapse }: SidebarDo
         className={cn('flex h-full w-full items-center justify-center border-0 border-r border-nav-dock-line bg-transparent p-0 text-nav-dock-text cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-action-primary focus-visible:outline-offset-2 last:border-r-0', activeThemeMode === 'dark' ? 'bg-nav-dock-active-bg text-white' : 'hover:bg-nav-dock-hover hover:text-white')}
         onClick={() => handleThemeToggle('dark')}
         aria-label="Toggle Night Mode"
-        title="Night Mode"
+        title="Night mode"
       >
         <MoonStar size={15} />
       </button>
@@ -52,7 +52,7 @@ export default function SidebarDock({ isCollapsed, onToggleCollapse }: SidebarDo
         className={cn('flex h-full w-full items-center justify-center border-0 border-r border-nav-dock-line bg-transparent p-0 text-nav-dock-text cursor-pointer transition-all duration-150 focus-visible:outline-2 focus-visible:outline-action-primary focus-visible:outline-offset-2 last:border-r-0', activeThemeMode === 'contrast' ? 'bg-nav-dock-active-bg text-white' : 'hover:bg-nav-dock-hover hover:text-white')}
         onClick={() => handleThemeToggle('contrast')}
         aria-label="Toggle Theme Contrast"
-        title="Theme Contrast"
+        title="Theme contrast"
       >
         <Contrast size={15} />
       </button>

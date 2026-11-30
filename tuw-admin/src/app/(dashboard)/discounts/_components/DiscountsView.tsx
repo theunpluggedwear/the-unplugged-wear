@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ContentCard, StatCard, Badge, Button, Input, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, FilterPills, PageHeader, Tabs, DropdownMenu, Switch, UpliftSurface } from '@/components/ui';
+import { ContentCard, StatCard, Badge, Button, Input, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, FilterPills, PageHeader, Tabs, DropdownMenu, Switch, UpliftSurface, TableEmptyRow } from '@/components/ui';
 import { Plus, Download, Trash2, ChevronDown } from 'lucide-react';
 import { useToast } from '@/components/providers/ToastProvider';
 import type { AdminDiscountCode as DiscountCode } from '@tuw/heart/modules/orders';
@@ -18,7 +18,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
   const [discountCodes, setDiscountCodes] = useState<DiscountCode[]>(initialCodes);
   const [scheduleRows, setScheduleRows] = useState<ProductDiscountRow[]>(initialSchedules);
   const [saving, setSaving] = useState(false);
-  const refused = () => showToast({ type: 'warning', title: 'Action Restricted', description: 'You do not have permission to manage discounts.' });
+  const refused = () => showToast({ type: 'warning', title: 'Action restricted', description: 'You do not have permission to manage discounts.' });
   const [tab, setTab] = useState<'codes' | 'schedules'>('codes');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'scheduled' | 'expired'>('all');
@@ -101,10 +101,10 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
       }
       setDiscountCodes(result.data);
       setIsCreateOpen(false);
-      showToast({ type: 'success', title: 'Code Created', description: `"${formCode.trim().toUpperCase()}" ${formActive ? 'is live at checkout' : 'is saved and switched off'}.` });
+      showToast({ type: 'success', title: 'Code created', description: `"${formCode.trim().toUpperCase()}" ${formActive ? 'is live at checkout' : 'is saved and switched off'}.` });
       resetForm();
     } catch {
-      showToast({ type: 'warning', title: 'Not Created', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Not created', description: 'The request failed. Please try again.' });
     } finally {
       setSaving(false);
     }
@@ -116,11 +116,11 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
     setSaving(true);
     try {
       const result = await setDiscountActiveAction({ id: d.id, isActive: !d.isActive });
-      if (!result.ok) return showToast({ type: 'warning', title: 'Not Changed', description: result.error.message });
+      if (!result.ok) return showToast({ type: 'warning', title: 'Not changed', description: result.error.message });
       setDiscountCodes(result.data);
       showToast({ type: 'success', title: d.isActive ? 'Code Switched Off' : 'Code Switched On', description: `"${d.code}" ${d.isActive ? 'no longer works at checkout' : 'works at checkout again'}.` });
     } catch {
-      showToast({ type: 'warning', title: 'Not Changed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Not changed', description: 'The request failed. Please try again.' });
     } finally {
       setSaving(false);
     }
@@ -132,11 +132,11 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
     setSaving(true);
     try {
       const result = await deleteDiscountAction({ id: d.id });
-      if (!result.ok) return showToast({ type: 'warning', title: 'Code Kept', description: result.error.message });
+      if (!result.ok) return showToast({ type: 'warning', title: 'Code kept', description: result.error.message });
       setDiscountCodes(result.data);
-      showToast({ type: 'success', title: 'Code Deleted', description: `"${d.code}" was never used, so it has been removed.` });
+      showToast({ type: 'success', title: 'Code deleted', description: `"${d.code}" was never used, so it has been removed.` });
     } catch {
-      showToast({ type: 'warning', title: 'Code Kept', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Code kept', description: 'The request failed. Please try again.' });
     } finally {
       setSaving(false);
     }
@@ -148,10 +148,10 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
     setSaving(true);
     try {
       const result = await setProductDiscountActiveAction({ id: d.id, isActive: !d.isActive });
-      if (!result.ok) return showToast({ type: 'warning', title: 'Not Changed', description: result.error.message });
+      if (!result.ok) return showToast({ type: 'warning', title: 'Not changed', description: result.error.message });
       setScheduleRows(result.data.rows);
     } catch {
-      showToast({ type: 'warning', title: 'Not Changed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Not changed', description: 'The request failed. Please try again.' });
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
   return (
     <>
       <PageHeader
-        title="Discounts & Promotions"
+        title="Discounts"
         actions={
           <>
             <Button variant="secondary" size="md" icon={<Download size={16} />} onClick={handleExportCSV}>
@@ -199,15 +199,15 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
                 setIsCreateOpen(true);
               }}
             >
-              <span>New Code</span>
+              <span>New code</span>
             </Button>
           </>
         }
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 20 }}>
-        <StatCard label="Active Codes" value={String(activeCount)} trend="Live at checkout" trendType="up" hoverable />
-        <StatCard label="Total Redemptions" value={String(redemptionSum)} trend="Across all codes" trendType="up" hoverable />
+        <StatCard label="Active codes" value={String(activeCount)} trend="Live at checkout" trendType="up" hoverable />
+        <StatCard label="Total redemptions" value={String(redemptionSum)} trend="Across all codes" trendType="up" hoverable />
         <StatCard label="Expired" value={String(expiredCount)} trend="Past their window" trendType="neutral" hoverable />
       </div>
 
@@ -224,10 +224,10 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
 
       {tab === 'codes' ? (
       <ContentCard>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)', textTransform: 'uppercase' }}>
+        <div className="flex flex-col gap-[16px] mb-[20px]">
+          <div className="flex justify-between items-center flex-wrap gap-[12px]">
+            <div className="flex gap-[6px] items-center">
+              <span className="text-[12px] font-semibold text-secondary uppercase">
                 Status:
               </span>
               <FilterPills
@@ -243,7 +243,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
                 onChange={(v) => setStatusFilter(v as typeof statusFilter)}
               />
             </div>
-            <div style={{ maxWidth: 300, width: '100%' }}>
+            <div className="max-w-[300px] w-full">
               <Input
                 aria-label="Search codes"
                 placeholder="Search codes…"
@@ -254,7 +254,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
           </div>
         </div>
 
-        <Table>
+        <Table label="Discounts">
           <TableHeader>
             <TableRow hoverable={false}>
               <TableHead style={{ padding: '12px 16px' }}>Code</TableHead>
@@ -268,11 +268,15 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
           </TableHeader>
           <TableBody>
             {paginatedCodes.length === 0 ? (
-              <TableRow hoverable={false}>
-                <TableCell colSpan={7} style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 14 }}>
-                  No codes match — adjust filters or create one.
-                </TableCell>
-              </TableRow>
+              <TableEmptyRow
+                colSpan={7}
+                filtered={discountCodes.length > 0}
+                title="No discount codes yet"
+                description="Create a code to offer at checkout."
+                actionLabel="New discount code"
+                onAction={() => setIsCreateOpen(true)}
+                filteredTitle="No codes match"
+              />
             ) : paginatedCodes.map((d) => (
               <TableRow key={d.id} hoverable={false}>
                 <TableCell style={{ ...MONO_ID_STYLE, padding: '10px 16px', fontSize: 14, fontWeight: 700 }}>
@@ -293,7 +297,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
                   {day(d.startsAt)} → {day(d.endsAt)}
                 </TableCell>
                 <TableCell style={{ padding: '10px 16px' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <span className="inline-flex items-center gap-[8px]">
                     <Switch
                       label=""
                       ariaLabel={`Toggle discount ${d.code} active`}
@@ -343,13 +347,13 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
       </ContentCard>
       ) : (
       <ContentCard>
-        <h3 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', margin: '0 0 4px 0' }}>
+        <h3 className="text-[16px] font-semibold text-primary mt-0 mr-0 mb-[4px] ml-0">
           Product Schedules
         </h3>
-        <p style={{ fontSize: '13px', color: 'var(--tuw-text-secondary, #5D6772)', margin: '0 0 12px 0' }}>
+        <p className="text-[13px] text-secondary mt-0 mr-0 mb-[12px] ml-0">
           Every scheduled price cut across products. Kill switches flip here; full edits live in the product drawer.
         </p>
-        <Table>
+        <Table label="Discounts">
           <TableHeader>
             <TableRow hoverable={false}>
               <TableHead style={{ padding: '12px 16px' }}>Product</TableHead>
@@ -400,7 +404,7 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
       <Drawer
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
-        title="New Discount Code"
+        title="New discount code"
         subtitle="Live at checkout once created"
         footer={
           <>
@@ -408,14 +412,14 @@ export default function DiscountsView({ initialCodes, initialSchedules, perms }:
               Cancel
             </Button>
             <Button variant="primary" size="md" type="button" disabled={saving} onClick={() => void handleCreate()}>
-              {saving ? 'Creating…' : 'Create Code'}
+              {saving ? 'Creating…' : 'Create code'}
             </Button>
           </>
         }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="flex flex-col gap-[12px]">
           {formError ? (
-            <div role="alert" style={{ fontSize: 13, color: 'var(--tuw-text-error, #C91818)', backgroundColor: 'var(--tuw-bg-error, #FEF4F4)', borderRadius: 8, padding: '10px 12px' }}>
+            <div role="alert" className="text-[13px] text-error-text bg-error-bg rounded-[8px] py-[10px] px-[12px]">
               {formError}
             </div>
           ) : null}

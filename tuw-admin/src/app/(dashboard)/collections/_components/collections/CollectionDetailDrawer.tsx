@@ -67,31 +67,21 @@ export default function CollectionDetailDrawer({
       }
     >
       {collection && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="flex flex-col gap-[20px]">
           <HeroCard>
             <div>
-              <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+              <div className="text-[13px] text-secondary">
                 Editorial Overview
               </div>
               {collection.description ? (
                 <p
-                  style={{
-                    fontSize: 14,
-                    color: 'var(--tuw-text-primary, #262626)',
-                    marginTop: 4,
-                    lineHeight: 1.5,
-                  }}
+                  className="text-[14px] text-primary mt-[4px] leading-[1.5]"
                 >
                   {collection.description}
                 </p>
               ) : (
                 <p
-                  style={{
-                    fontSize: 13,
-                    color: 'var(--tuw-text-secondary, #5D6772)',
-                    marginTop: 4,
-                    lineHeight: 1.5,
-                  }}
+                  className="text-[13px] text-secondary mt-[4px] leading-[1.5]"
                 >
                   No editorial description yet. Use Edit to add one.
                 </p>
@@ -104,19 +94,14 @@ export default function CollectionDetailDrawer({
             titleGap={10}
           >
             {resolved.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="flex flex-col gap-[8px]">
                 {resolved.map((product, index) => (
                   <ItemsRow
                     key={product.id}
                     pad={10}
                     left={
                       <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          minWidth: 0,
-                        }}
+                        className="flex items-center gap-[10px] min-w-0"
                       >
                         <span
                           style={{
@@ -130,14 +115,7 @@ export default function CollectionDetailDrawer({
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <div
-                          style={{
-                            width: 36,
-                            height: 36,
-                            flexShrink: 0,
-                            overflow: 'hidden',
-                            borderRadius: 8,
-                            border: '1px solid var(--tuw-border-subtle, #E5E7EB)',
-                          }}
+                          className="w-[36px] h-[36px] shrink-0 overflow-hidden rounded-[8px] border border-subtle"
                         >
                           <ImageWithFallback
                             src={product.images[0]}
@@ -152,7 +130,7 @@ export default function CollectionDetailDrawer({
                             }}
                           />
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
+                        <div className="flex flex-col gap-[2px] min-w-0">
                           <span
                             style={{
                               fontSize: 14,
@@ -166,10 +144,7 @@ export default function CollectionDetailDrawer({
                             {product.name}
                           </span>
                           <span
-                            style={{
-                              fontSize: 12,
-                              color: 'var(--tuw-text-secondary, #5D6772)',
-                            }}
+                            className="text-[12px] text-secondary"
                           >
                             {product.category}
                           </span>
@@ -178,11 +153,7 @@ export default function CollectionDetailDrawer({
                     }
                     right={
                       <div
-                        style={{
-                          fontWeight: 600,
-                          fontSize: 14,
-                          fontVariantNumeric: 'tabular-nums',
-                        }}
+                        className="font-semibold text-[14px] tabular-nums"
                       >
                         ₹{product.price.toFixed(2)}
                       </div>
@@ -195,14 +166,14 @@ export default function CollectionDetailDrawer({
                 icon={<Layers size={20} />}
                 title="No products linked yet"
                 description="Curate this collection by adding products from your catalog."
-                actionText={canEdit ? 'Add Products' : undefined}
+                actionText={canEdit ? 'Add products' : undefined}
                 onAction={canEdit ? () => onEdit(collection.id) : undefined}
                 style={{ padding: '28px 16px' }}
               />
             )}
           </DrawerSection>
 
-          <DrawerSection title="Collection Metadata" titleGap={10}>
+          <DrawerSection title="Collection metadata" titleGap={10}>
             <KeyValueList
               divided
               items={[

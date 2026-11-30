@@ -64,6 +64,8 @@ export type { SkeletonProps } from './Skeleton';
 
 export { default as EmptyState } from './EmptyState';
 export type { EmptyStateProps } from './EmptyState';
+export { default as TableEmptyRow } from './TableEmptyRow';
+export type { TableEmptyRowProps } from './TableEmptyRow';
 
 export { default as TreeGuide } from './TreeGuide';
 export type { TreeGuideProps } from './TreeGuide';

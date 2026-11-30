@@ -33,7 +33,7 @@ function Picker({ items, selected, onChange, label }: { items: Item[]; selected:
       <Input label={`Search ${label}`} value={query} onChange={(e) => setQuery(e.target.value)} />
       <div className="max-h-48 overflow-auto" style={{ border: '1px solid var(--tuw-border-subtle)', borderRadius: 8 }}>
         {filtered.map((item) => (
-          <div key={item.id} style={{ padding: '8px 12px', borderBottom: '1px solid var(--tuw-border-subtle)' }}>
+          <div key={item.id} className="py-[8px] px-[12px] border-b border-subtle">
             <Checkbox
               label={item.title}
               checked={selected.includes(item.id)}
@@ -103,7 +103,7 @@ export default function HomeCmsManager({ initial, products, posts, categories }:
 
       <ContentCard>
         <div className="space-y-4">
-          <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--tuw-text-primary)' }}>Featured Products</h2>
+          <h2 className="text-[18px] font-semibold text-primary">Featured products</h2>
           <RadioGroup
             name="featured-mode"
             options={MODE_OPTIONS}
@@ -126,7 +126,7 @@ export default function HomeCmsManager({ initial, products, posts, categories }:
 
       <ContentCard>
         <div className="space-y-4">
-          <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--tuw-text-primary)' }}>Journal Card</h2>
+          <h2 className="text-[18px] font-semibold text-primary">Journal card</h2>
           <RadioGroup
             name="journal-mode"
             options={MODE_OPTIONS}

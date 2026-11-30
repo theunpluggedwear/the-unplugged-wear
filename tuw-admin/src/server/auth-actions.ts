@@ -65,6 +65,11 @@ export const setStaffRoleAction = guards.action({ permission: 'user.manage', inp
   return { done: true };
 });
 
+export const removeStaffAction = guards.action({ permission: 'user.manage', input: authSchemas.removeStaff }, async ({ input, ctx }) => {
+  await auth.removeStaff(input.userId, ctx.user!.id);
+  return { done: true };
+});
+
 export const setStaffStatusAction = guards.action({ permission: 'user.manage', input: authSchemas.setStatus }, async ({ input, ctx }) => {
   await auth.setUserStatus(input.userId, input.status, ctx.user!.id);
   return { done: true };

@@ -13,11 +13,14 @@ export interface SidebarNavItemDef {
   label: string;
   icon: LucideIcon;
   match: string[];
-  badge?: {
-    text: string;
-    className: string;
-    dotClassName: string;
-  };
+}
+
+/** A live count beside a nav item. */
+export interface SidebarBadge {
+  count: number;
+  tone: 'brand' | 'danger';
+  /** Spoken with the count, e.g. "3 paid orders waiting to be confirmed". */
+  hint: string;
 }
 
 interface SidebarNavItemProps {
@@ -25,6 +28,7 @@ interface SidebarNavItemProps {
   active: boolean;
   isCollapsed: boolean;
   variant?: 'branch' | 'footer' | 'danger';
+  badge?: SidebarBadge;
 }
 
 
@@ -34,7 +38,7 @@ interface SidebarNavItemProps {
 
 
 
-export default function SidebarNavItem({ item, active, isCollapsed, variant = 'branch' }: SidebarNavItemProps) {
+export default function SidebarNavItem({ item, active, isCollapsed, variant = 'branch', badge }: SidebarNavItemProps) {
   const ItemIcon = item.icon;
   const iconSize = variant === 'branch' ? 17 : 18;
   const router = useRouter();
@@ -87,7 +91,7 @@ export default function SidebarNavItem({ item, active, isCollapsed, variant = 'b
   }
 
   return (
-    <div className={cn(!isCollapsed && 'relative flex w-full items-center pl-9')}>
+    <div className="relative flex w-full items-center">
       <Link
         href={item.href}
         className={cn(
@@ -95,10 +99,12 @@ export default function SidebarNavItem({ item, active, isCollapsed, variant = 'b
           isCollapsed ? 'h-9.5 justify-center p-2' : 'h-9.5 items-center gap-2.5 px-3',
           active ? 'tuw-3d-active font-semibold text-nav-active-text z-1 isolate hover:text-nav-active-text' : 'font-medium text-secondary hover:bg-nav-branch-hover hover:text-nav-active-text'
         )}
-        title={isCollapsed ? item.label : undefined}
+        title={isCollapsed ? (badge ? `${item.label} · ${badge.count} ${badge.hint}` : item.label) : undefined}
+        aria-label={badge ? `${item.label}, ${badge.count} ${badge.hint}` : isCollapsed ? item.label : undefined}
+        aria-current={active ? 'page' : undefined}
       >
-        {isCollapsed && (<span className={cn('relative flex size-4.5 shrink-0 items-center justify-center', active ? 'text-action-primary' : 'text-secondary')}><ItemIcon size={iconSize} />{item.badge && <span aria-hidden="true" className={cn('absolute -right-0.5 -top-0.5 size-2 rounded-full', item.badge.dotClassName)} />}</span>)}
-        {!isCollapsed && (<><span className="truncate text-nav-child">{item.label}</span>{item.badge && <SidebarNavBadge text={item.badge.text} className={item.badge.className} />}</>)}
+        {isCollapsed && (<span className={cn('relative flex size-4.5 shrink-0 items-center justify-center', active ? 'text-action-primary' : 'text-secondary')}><ItemIcon size={iconSize} />{badge && <span aria-hidden="true" className={cn('absolute -right-0.5 -top-0.5 size-2 rounded-full', badge.tone === 'danger' ? 'bg-error-text' : 'bg-action-primary')} />}</span>)}
+        {!isCollapsed && (<><span className={cn('flex size-4.5 shrink-0 items-center justify-center', active ? 'text-action-primary' : 'text-secondary')}><ItemIcon size={iconSize} /></span><span className="min-w-0 flex-1 truncate text-nav-child">{item.label}</span>{badge && <SidebarNavBadge count={badge.count} tone={badge.tone} />}</>)}
       </Link>
     </div>
   );

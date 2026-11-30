@@ -22,7 +22,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <a href="#main-content" className="tuw-skip-link">
           Skip to main content
         </a>

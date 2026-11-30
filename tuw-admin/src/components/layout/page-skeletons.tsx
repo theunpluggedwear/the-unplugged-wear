@@ -224,10 +224,25 @@ export function ReportsSkeleton() {
 
 export function AbandonedSkeleton() {
   return (
-    <Root label="Abandoned Carts">
+    <Root label="Abandoned carts">
       <SkeletonHeader action={false} />
       <SkeletonStats count={3} />
       <SkeletonTable columns={6} />
+    </Root>
+  );
+}
+
+export function FulfillmentSkeleton() { return <TablePage label="Fulfilment" stats={4} pills={5} columns={6} />; }
+export function ShipmentsSkeleton() { return <TablePage label="Shipments" stats={4} pills={4} columns={6} />; }
+export function ReturnsSkeleton() { return <TablePage label="Returns" stats={4} pills={5} columns={7} />; }
+export function SupportSkeleton() { return <TablePage label="Support" stats={0} columns={5} />; }
+export function NotificationsSkeleton() { return <TablePage label="Notifications" stats={0} pills={3} columns={4} />; }
+export function GiftCardsSkeleton() { return <TablePage label="Gift cards" stats={0} columns={7} />; }
+export function ContentSkeleton() {
+  return (
+    <Root label="Content">
+      <SkeletonHeader />
+      <SkeletonCards count={6} />
     </Root>
   );
 }

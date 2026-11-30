@@ -21,5 +21,5 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const q = typeof params.q === 'string' ? params.q.trim().slice(0, 100) : '';
   const initial = await adminListOrders({ q: q || undefined, tab, page, perPage });
   const openOrder = params.open && /^[A-Z0-9-]{5,30}$/i.test(params.open) ? params.open : undefined;
-  return <OrdersView initial={initial} perms={claims.perms} openOrder={openOrder} query={q} tab={tab} page={page} perPage={perPage} />;
+  return <OrdersView initial={initial} perms={claims.perms} openOrder={openOrder} query={q} tab={tab} page={page} perPage={perPage} storefrontOrigin={process.env.STOREFRONT_URL ?? ''} />;
 }

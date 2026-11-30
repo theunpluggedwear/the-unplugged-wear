@@ -81,7 +81,7 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
   
   const apply = async (work: () => Promise<{ ok: true; data: LibraryAttribute[] } | { ok: false; error: { message: string } }>): Promise<boolean> => {
     if (!canManage) {
-      showToast({ type: 'warning', title: 'Action Restricted', description: 'You do not have permission to change the attribute library.' });
+      showToast({ type: 'warning', title: 'Action restricted', description: 'You do not have permission to change the attribute library.' });
       return false;
     }
     if (busy) return false;
@@ -89,13 +89,13 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
     try {
       const result = await work();
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Not Saved', description: result.error.message });
+        showToast({ type: 'warning', title: 'Not saved', description: result.error.message });
         return false;
       }
       setLibrary(result.data);
       return true;
     } catch {
-      showToast({ type: 'warning', title: 'Not Saved', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Not saved', description: 'The request failed. Please try again.' });
       return false;
     } finally {
       setBusy(false);
@@ -121,7 +121,7 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
   return (
     <>
       <PageHeader
-        title="Attribute Library"
+        title="Attribute library"
         eyebrow={
           <Link href="/settings" style={{ color: 'var(--tuw-text-secondary, #5D6772)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4, fontSize: 13 }}>
             <ArrowLeft size={14} /> Back to Settings
@@ -130,8 +130,8 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
       />
 
       <ContentCard>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <div className="flex flex-col gap-[16px]">
+          <div className="flex gap-[8px] flex-wrap">
             <div style={{ flex: '2 1 220px' }}>
               <Input
                 aria-label="Search attributes"
@@ -207,29 +207,29 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
             </Button>
           </div>
 
-          <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
+          <p className="text-[13px] text-secondary m-0">
             Starter values products copy from. Disabled attributes hide from the product picker.
             Visibility and PDP showcase apply to every product using the attribute; deletes are
             blocked while any product uses the name or value.
           </p>
 
           {filtered.length === 0 ? (
-            <div style={{ fontSize: 14, color: 'var(--tuw-text-secondary, #5D6772)', textAlign: 'center', padding: '32px 0' }}>
+            <div className="text-[14px] text-secondary text-center py-[32px] px-0">
               No attributes match — adjust search or add one above.
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 12 }}>
               {filtered.map((attr) => (
                 <SurfaceCard key={attr.id} padding="12px" gap="10px" style={{ opacity: attr.enabled ? 1 : 0.65 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
+                  <div className="flex items-center justify-between gap-[12px]">
+                    <span className="inline-flex items-center gap-[8px] text-[14px] font-semibold text-primary">
                       {attr.name}
                       <Badge variant="info" size="sm">{attributeDisplayLabel(attr.displayType)}</Badge>
                       {!attr.enabled ? (
                         <Badge variant="neutral" size="sm">Disabled</Badge>
                       ) : null}
                     </span>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    <span className="inline-flex items-center gap-[8px] shrink-0">
                       <Switch
                         label=""
                         ariaLabel={`Toggle ${attr.name} availability for product drafts`}
@@ -248,11 +248,11 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
                       </UpliftSurface>
                     </span>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)' }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                  <div className="flex flex-col gap-[8px] pt-[10px] border-t border-subtle">
+                    <span className="text-[12px] font-semibold text-secondary">
                       Shown on
                     </span>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+                    <div className="flex flex-wrap gap-[12px]">
                       <Switch
                         label="PDP"
                         ariaLabel={`Show ${attr.name} on product pages`}
@@ -272,15 +272,15 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
                         onChange={(v) => setLibraryVisibility(attr.id, 'admin', v)}
                       />
                     </div>
-                    <span style={{ fontSize: 11, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <span className="text-[11px] text-secondary">
                       Applies to every product using {attr.name}; at least one surface stays on.
                     </span>
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)' }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                  <div className="flex flex-col gap-[8px] pt-[10px] border-t border-subtle">
+                    <span className="text-[12px] font-semibold text-secondary">
                       PDP showcase
                     </span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <div className="flex items-center gap-[10px] flex-wrap">
                       <div style={{ width: 170, flex: '0 1 170px' }}>
                         <DropdownMenu
                           ariaLabel={`${attr.name} PDP showcase`}
@@ -327,9 +327,9 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
                     </div>
                   </div>
                   {attr.values.length > 0 ? (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    <div className="flex flex-wrap gap-[6px]">
                       {attr.values.map((val) => (
-                        <span key={val} style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                        <span key={val} className="inline-flex items-center gap-[2px]">
                           <ValuePreview attr={attr} value={val} />
                           <button
                             type="button"
@@ -343,12 +343,12 @@ export default function AttributesView({ initialLibrary, canManage }: { initialL
                       ))}
                     </div>
                   ) : (
-                    <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <div className="text-[13px] text-secondary">
                       No values yet — add the first one below.
                     </div>
                   )}
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <div style={{ flex: 1 }}>
+                  <div className="flex gap-[8px]">
+                    <div className="flex-1">
                       <Input
                         aria-label={`Add ${attr.name} value`}
                         placeholder={`Add value…`}

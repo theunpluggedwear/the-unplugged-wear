@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { RotateCcw, Search, Download } from 'lucide-react';
 import type { RefundRow, RefundableOrder } from '@tuw/heart/modules/orders';
-import { ContentCard, StatCard, Badge, Button, Input, Select, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, FilterPills, PageHeader, HeroCard, DrawerSection, KeyValueList } from '@/components/ui';
+import { ContentCard, StatCard, Badge, Button, Input, Select, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, FilterPills, PageHeader, HeroCard, DrawerSection, KeyValueList, TableEmptyRow } from '@/components/ui';
 import { useToast } from '@/components/providers/ToastProvider';
 import { issueRefundAction, listRefundsAction, markRefundPaidAction, refundableOrderAction, rejectRefundAction } from '@/server/money-actions';
 import { MONO_ID_STYLE } from '@/lib/format';
@@ -61,9 +61,9 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
       const result = await listRefundsAction({ q: searchTerm || undefined, status: statusFilter === 'all' ? undefined : statusFilter, page: currentPage, perPage: pageSize });
       if (mine !== request.current) return;
       if (result.ok) setList(result.data);
-      else showToast({ type: 'warning', title: 'Could Not Load Refunds', description: result.error.message });
+      else showToast({ type: 'warning', title: 'Could not load refunds', description: result.error.message });
     } catch {
-      if (mine === request.current) showToast({ type: 'warning', title: 'Could Not Load Refunds', description: 'The request failed. Please try again.' });
+      if (mine === request.current) showToast({ type: 'warning', title: 'Could not load refunds', description: 'The request failed. Please try again.' });
     }
   };
   const first = useRef(true);
@@ -110,7 +110,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
   };
 
   const openIssue = (num = '') => {
-    if (!canRefund) return showToast({ type: 'warning', title: 'Action Restricted', description: 'You do not have permission to refund.' });
+    if (!canRefund) return showToast({ type: 'warning', title: 'Action restricted', description: 'You do not have permission to refund.' });
     setIssueKey(crypto.randomUUID());
     setOrderNumber(num);
     setFound(null);
@@ -154,7 +154,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
       type: 'success',
       title: result.data.status === 'completed' ? 'Refund Sent' : 'Payout Recorded',
       description: result.data.status === 'completed'
-        ? `${rupees(Math.round(value * 100))} back to the original payment for ${found.orderNumber} (demo gateway — no money moves).`
+        ? `${rupees(Math.round(value * 100))} back to the original payment for ${found.orderNumber}.`
         : `Send ${rupees(Math.round(value * 100))} to the customer, then mark it paid with the UTR.`,
     });
     if (openForOrder) router.replace('/refunds');
@@ -167,7 +167,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
     const result = await withBusy(() => markRefundPaidAction({ refundId: selected.id, payoutReference: utr }), 'Payout Failed');
     if (!result) return;
     if (!result.ok) return setDetailError(result.error.details[0]?.message ?? result.error.message);
-    showToast({ type: 'success', title: 'Payout Completed', description: `${selected.orderNumber}: ${rupees(selected.amountPaise)} recorded with UTR ${utr.trim().toUpperCase()}.` });
+    showToast({ type: 'success', title: 'Payout completed', description: `${selected.orderNumber}: ${rupees(selected.amountPaise)} recorded with UTR ${utr.trim().toUpperCase()}.` });
     setSelected(null);
     setUtr('');
     void load();
@@ -178,7 +178,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
     const result = await withBusy(() => rejectRefundAction({ refundId: selected.id, note: rejectNote }), 'Reject Failed');
     if (!result) return;
     if (!result.ok) return setDetailError(result.error.details[0]?.message ?? result.error.message);
-    showToast({ type: 'info', title: 'Payout Rejected', description: `${rupees(selected.amountPaise)} for ${selected.orderNumber} can be refunded another way.` });
+    showToast({ type: 'info', title: 'Payout rejected', description: `${rupees(selected.amountPaise)} for ${selected.orderNumber} can be refunded another way.` });
     setSelected(null);
     setRejectNote('');
     void load();
@@ -187,7 +187,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
   const handleExportCSV = async () => {
     try {
       const result = await listRefundsAction({ q: searchTerm || undefined, status: statusFilter === 'all' ? undefined : statusFilter, page: 1, perPage: 5000 });
-      if (!result.ok) return showToast({ type: 'warning', title: 'Export Failed', description: result.error.message });
+      if (!result.ok) return showToast({ type: 'warning', title: 'Export failed', description: result.error.message });
       const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
       const rows = result.data.rows.map((r) => [r.orderNumber, r.customerName, r.reason, (r.amountPaise / 100).toFixed(2), METHOD[r.method], r.status, r.payoutReference ?? '', r.destinationMasked ?? '', r.actorName, when(r.createdAt)].map(cell).join(','));
       const url = URL.createObjectURL(new Blob([[['Order', 'Customer', 'Reason', 'Amount', 'Method', 'Status', 'Reference', 'Paid to', 'By', 'Created'].join(','), ...rows].join('\n')], { type: 'text/csv' }));
@@ -198,7 +198,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
       
       setTimeout(() => URL.revokeObjectURL(url), 0);
     } catch {
-      showToast({ type: 'warning', title: 'Export Failed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Export failed', description: 'The request failed. Please try again.' });
     }
   };
 
@@ -208,24 +208,24 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
   return (
     <>
       <PageHeader
-        title="Refund Management"
+        title="Refunds"
         actions={
           <>
-            <Button variant="secondary" size="md" icon={<Download size={16} />} onClick={() => void handleExportCSV()}>Export Log</Button>
-            <Button variant="primary" size="md" icon={<RotateCcw size={16} />} onClick={() => openIssue()}>Issue Refund</Button>
+            <Button variant="secondary" size="md" icon={<Download size={16} />} onClick={() => void handleExportCSV()}>Export log</Button>
+            <Button variant="primary" size="md" icon={<RotateCcw size={16} />} onClick={() => openIssue()}>Issue refund</Button>
           </>
         }
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-        <StatCard label="Total Refunded" value={rupees(stats.completedPaise)} trend={`${stats.completed} completed refund${stats.completed === 1 ? '' : 's'}`} trendType="neutral" hoverable />
-        <StatCard label="Payouts To Send" value={String(stats.processing)} subtitle="Cash-on-delivery refunds awaiting a UTR" trendType="neutral" hoverable />
+        <StatCard label="Total refunded" value={rupees(stats.completedPaise)} trend={`${stats.completed} completed refund${stats.completed === 1 ? '' : 's'}`} trendType="neutral" hoverable />
+        <StatCard label="Payouts to send" value={String(stats.processing)} subtitle="Cash-on-delivery refunds awaiting a UTR" trendType="neutral" hoverable />
         <StatCard label="Rejected" value={String(stats.rejected)} subtitle="Payouts that did not go ahead" trendType="neutral" hoverable />
       </div>
 
       <ContentCard>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
-          <div style={{ maxWidth: 360, width: '100%' }}>
+        <div className="flex justify-between items-center flex-wrap gap-[16px] mb-[20px]">
+          <div className="max-w-[360px] w-full">
             <Input placeholder="Search order, customer, reason, UTR…" aria-label="Search refunds" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} prefixIcon={<Search size={16} />} />
           </div>
           <FilterPills
@@ -237,7 +237,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
           />
         </div>
 
-        <Table>
+        <Table label="Refunds">
           <TableHeader>
             <TableRow hoverable={false}>
               <TableHead style={{ padding: '12px 16px' }}>Order</TableHead>
@@ -251,11 +251,13 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
           </TableHeader>
           <TableBody>
             {list.rows.length === 0 ? (
-              <TableRow hoverable={false}>
-                <TableCell colSpan={7} style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 14 }}>
-                  {list.total === 0 && !searchTerm && statusFilter === 'all' ? 'No refunds yet.' : 'No refunds match your search.'}
-                </TableCell>
-              </TableRow>
+              <TableEmptyRow
+                colSpan={7}
+                filtered={!(list.total === 0 && !searchTerm && statusFilter === 'all')}
+                title="No refunds yet"
+                description="Refunds you issue from an order or a return show up here."
+                filteredTitle="No refunds match"
+              />
             ) : list.rows.map((r) => (
               <TableRow key={r.id} onClick={() => { setSelected(r); setDetailError(null); setUtr(''); setRejectNote(''); }} style={{ cursor: 'pointer' }}>
                 <TableCell style={{ padding: '14px 16px', fontSize: 14, fontWeight: 600, color: 'var(--tuw-action-primary, #7539FF)' }}>{r.orderNumber}</TableCell>
@@ -278,7 +280,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
       <Drawer
         isOpen={isIssueOpen}
         onClose={() => setIsIssueOpen(false)}
-        title="Issue Refund"
+        title="Issue refund"
         subtitle="Checked against what was paid and what has already gone back"
         width="540px"
         footer={
@@ -290,27 +292,27 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
           </>
         }
       >
-        <form id="refund-issue-form" onSubmit={submitIssue} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <form id="refund-issue-form" onSubmit={submitIssue} noValidate className="flex flex-col gap-[14px]">
           {formError && (
-            <div role="alert" style={{ padding: 10, borderRadius: 8, backgroundColor: 'var(--tuw-bg-error, #FEF4F4)', color: 'var(--tuw-text-error, #C91818)', fontSize: 13 }}>{formError}</div>
+            <div role="alert" className="p-[10px] rounded-[8px] bg-error-bg text-error-text text-[13px]">{formError}</div>
           )}
 
-          <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-            <div style={{ flex: 1 }}>
+          <div className="flex gap-[8px] items-end">
+            <div className="flex-1">
               <Input label="Order number" placeholder="TUW-261112-K7Q4M" value={orderNumber} onChange={(e) => { setOrderNumber(e.target.value); setFound(null); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void lookUp(orderNumber); } }} />
             </div>
             <Button variant="secondary" size="md" type="button" disabled={busy} onClick={() => void lookUp(orderNumber)}>Look up</Button>
           </div>
 
           {found && (
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: 'var(--tuw-bg-canvas, #F7F8F9)', fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>{found.customerName}</span><span>{found.cashOnDelivery ? 'Cash on delivery' : 'Prepaid'}</span></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Paid</span><strong className="tuw-tabular-nums">{rupees(found.capturedPaise)}</strong></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--tuw-text-secondary, #5D6772)' }}><span>Already refunded</span><span className="tuw-tabular-nums">{rupees(found.refundedPaise)}</span></div>
-              {found.openPaise > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--tuw-text-secondary, #5D6772)' }}><span>Being paid out</span><span className="tuw-tabular-nums">{rupees(found.openPaise)}</span></div>}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)', paddingTop: 4, color: 'var(--tuw-text-success, #187343)' }}><span>Available to refund</span><span className="tuw-tabular-nums">{rupees(found.availablePaise)}</span></div>
-              {found.cashOnDelivery && !found.collected && <div style={{ color: 'var(--tuw-text-error, #C91818)' }}>Cash has not been collected yet. Mark it collected on the Payments screen first.</div>}
-              {found.hasOpenRefund && <div style={{ color: 'var(--tuw-text-error, #C91818)' }}>A payout for this order is still open. Finish or reject it first.</div>}
+            <div className="p-[12px] rounded-[8px] bg-canvas text-[13px] flex flex-col gap-[4px]">
+              <div className="flex justify-between"><span>{found.customerName}</span><span>{found.cashOnDelivery ? 'Cash on delivery' : 'Prepaid'}</span></div>
+              <div className="flex justify-between"><span>Paid</span><strong className="tuw-tabular-nums">{rupees(found.capturedPaise)}</strong></div>
+              <div className="flex justify-between text-secondary"><span>Already refunded</span><span className="tuw-tabular-nums">{rupees(found.refundedPaise)}</span></div>
+              {found.openPaise > 0 && <div className="flex justify-between text-secondary"><span>Being paid out</span><span className="tuw-tabular-nums">{rupees(found.openPaise)}</span></div>}
+              <div className="flex justify-between font-semibold border-t border-subtle pt-[4px] text-success-text"><span>Available to refund</span><span className="tuw-tabular-nums">{rupees(found.availablePaise)}</span></div>
+              {found.cashOnDelivery && !found.collected && <div className="text-error-text">Cash has not been collected yet. Mark it collected on the Payments screen first.</div>}
+              {found.hasOpenRefund && <div className="text-error-text">A payout for this order is still open. Finish or reject it first.</div>}
             </div>
           )}
 
@@ -323,7 +325,7 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
                   <Input label={method === 'upi' ? 'Customer UPI id' : 'Customer bank account number'} placeholder={method === 'upi' ? 'name@okaxis' : 'Account number'} value={destination} onChange={(e) => setDestination(e.target.value)} helperText="Only a masked copy is saved (e.g. as***@okaxis, ••••1234)." autoComplete="off" />
                 </>
               ) : (
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>Goes back to the original card or UPI payment through the demo gateway. No money moves until the payment provider is connected.</p>
+                <p className="text-[12px] text-secondary m-0">Goes back to the original card or UPI payment.</p>
               )}
               <Select label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} options={REASONS.map((r) => ({ value: r, label: r }))} />
               {reason === 'Other' && <Input label="Describe the reason" value={reasonOther} onChange={(e) => setReasonOther(e.target.value)} maxLength={255} />}
@@ -338,24 +340,24 @@ export default function RefundsView({ initial, perms, openForOrder }: { initial:
         title={selected ? `Refund for ${selected.orderNumber}` : 'Refund'}
         subtitle={selected ? when(selected.createdAt) : undefined}
         footer={selected && selected.status === 'processing' && canRefund && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
-            {detailError && <div role="alert" style={{ fontSize: 13, color: 'var(--tuw-text-error, #C91818)' }}>{detailError}</div>}
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-              <div style={{ flex: 1 }}><Input label="UTR / UPI reference" placeholder="e.g. HDFC0012345678" value={utr} onChange={(e) => setUtr(e.target.value)} autoComplete="off" /></div>
+          <div className="flex flex-col gap-[10px] w-full">
+            {detailError && <div role="alert" className="text-[13px] text-error-text">{detailError}</div>}
+            <div className="flex gap-[8px] items-end">
+              <div className="flex-1"><Input label="UTR / UPI reference" placeholder="e.g. HDFC0012345678" value={utr} onChange={(e) => setUtr(e.target.value)} autoComplete="off" /></div>
               <Button variant="primary" size="md" disabled={busy || !utr.trim()} onClick={() => void finishPayout()}>Mark paid</Button>
             </div>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-              <div style={{ flex: 1 }}><Input label="Or reject — reason" placeholder="e.g. Account closed" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} /></div>
+            <div className="flex gap-[8px] items-end">
+              <div className="flex-1"><Input label="Or reject — reason" placeholder="e.g. Account closed" value={rejectNote} onChange={(e) => setRejectNote(e.target.value)} /></div>
               <Button variant="danger" size="md" disabled={busy || !rejectNote.trim()} onClick={() => void rejectPayout()}>Reject</Button>
             </div>
           </div>
         )}
       >
         {selected && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="flex flex-col gap-[20px]">
             <HeroCard badge={<Badge variant={STATUS[selected.status].variant}>{STATUS[selected.status].label}</Badge>}>
               <div>
-                <span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>Refund amount</span>
+                <span className="text-[12px] text-secondary">Refund amount</span>
                 <div className="tuw-tabular-nums" style={{ fontSize: 24, fontWeight: 700, color: 'var(--tuw-text-primary, #262626)', marginTop: 2 }}>{rupees(selected.amountPaise)}</div>
               </div>
             </HeroCard>

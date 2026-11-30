@@ -49,16 +49,16 @@ export default function PartnerSkuPanel({ productId }: { productId: string }) {
     }
   };
 
-  if (!rows) return <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>{notice?.text ?? 'Loading…'}</p>;
+  if (!rows) return <p className="text-[13px] text-secondary">{notice?.text ?? 'Loading…'}</p>;
   const mapped = rows.filter((r) => r.providerSku.trim()).length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p style={{ margin: 0, fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+    <div className="flex flex-col gap-[12px]">
+      <p className="m-0 text-[13px] text-secondary">
         {provider ? `${provider}: ` : ''}{mapped} of {rows.length} variants mapped. Paste each Store SKU from the partner dashboard; a blank SKU removes the mapping. Staff only — shoppers never see this.
       </p>
       {notice && <div role={notice.tone === 'error' ? 'alert' : 'status'} style={{ fontSize: 13, color: notice.tone === 'error' ? 'var(--tuw-text-error, #C91818)' : 'var(--tuw-text-success, #187343)' }}>{notice.text}</div>}
-      <Table>
+      <Table label="Partner SKUs" minWidth={0}>
         <TableHeader>
           <TableRow>
             <TableHead>Variant</TableHead>
@@ -72,7 +72,7 @@ export default function PartnerSkuPanel({ productId }: { productId: string }) {
             const cost = r.costText.trim() === '' ? r.sheetCost : Number(r.costText);
             return (
               <TableRow key={r.variantId}>
-                <TableCell><div style={{ fontWeight: 600 }}>{r.label}</div><div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>₹{r.retail.toLocaleString('en-IN')} retail</div></TableCell>
+                <TableCell><div className="font-semibold">{r.label}</div><div className="text-[12px] text-secondary">₹{r.retail.toLocaleString('en-IN')} retail</div></TableCell>
                 <TableCell><Input aria-label={`Partner SKU for ${r.label}`} placeholder="v-…" value={r.providerSku} onChange={(e) => patch(r.variantId, { providerSku: e.target.value })} /></TableCell>
                 <TableCell><Input aria-label={`Unit cost for ${r.label}`} inputMode="decimal" placeholder={r.sheetCost === null ? '' : `Sheet: ${r.sheetCost}`} value={r.costText} onChange={(e) => patch(r.variantId, { costText: e.target.value })} /></TableCell>
                 <TableCell align="right">{cost === null || Number.isNaN(cost) ? '—' : `₹${(r.retail - cost).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`}</TableCell>

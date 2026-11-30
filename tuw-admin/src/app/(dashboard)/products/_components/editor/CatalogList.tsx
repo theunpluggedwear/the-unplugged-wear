@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Plus, Library, Tag, CheckCircle2, Upload, Search, ChevronDown, LayoutGrid, List, Edit3, Download, Archive, Trash2 } from 'lucide-react';
-import { PageHeader, LinkButton, Button, Input, StatCard, FilterPills, DropdownMenu, ViewToggle, ContentCard, Badge, ImageWithFallback, Checkbox, Table, TableHeader, TableRow, TableCell, TableHead, TableBody, Pagination } from '@/components/ui';
+import { Plus, Library, Tag, CheckCircle2, Upload, Search, ChevronDown, LayoutGrid, List, Edit3, Download, Archive, Trash2, SearchX } from 'lucide-react';
+import { PageHeader, LinkButton, Button, Input, StatCard, FilterPills, DropdownMenu, ViewToggle, ContentCard, Badge, ImageWithFallback, Checkbox, Table, TableHeader, TableRow, TableCell, TableHead, TableBody, Pagination, TableEmptyRow, EmptyState } from '@/components/ui';
 import type { ProductItem } from '@/lib/admin-dto';
 
 const styles = new Proxy<Record<string, string>>({}, { get: (_t, p) => 'sub-' + String(p) });
@@ -105,9 +105,9 @@ export default function CatalogList(props: CatalogListProps) {
   return (
     <>
       <PageHeader
-        title="Product Catalog"
+        title="Products"
         actions={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div className="flex items-center gap-[8px] flex-wrap">
             <LinkButton
               href="/settings/attributes"
               variant="secondary"
@@ -150,7 +150,7 @@ export default function CatalogList(props: CatalogListProps) {
               icon={<Plus size={16} />}
               onClick={openCreateDrawer}
             >
-              <span>Add New Product</span>
+              <span>Add product</span>
             </Button>
           </div>
         }
@@ -159,7 +159,7 @@ export default function CatalogList(props: CatalogListProps) {
       {}
       <div className={styles.statGrid}>
         <StatCard
-          label="Total Products"
+          label="Total products"
           value={String(products.length)}
           trend="In the database"
           trendType="up"
@@ -174,7 +174,7 @@ export default function CatalogList(props: CatalogListProps) {
           onKeyDown={kpiKeyDown(clearProductFilters)}
         />
         <StatCard
-          label="Low Stock Alerts"
+          label="Low stock alerts"
           value={String(lowStockCount)}
           subtitle="At or below each product's alert level"
           trendType={lowStockCount > 0 ? 'down' : 'up'}
@@ -189,7 +189,7 @@ export default function CatalogList(props: CatalogListProps) {
           onKeyDown={kpiKeyDown(() => toggleStockFilter('low'))}
         />
         <StatCard
-          label="Drafts in Review"
+          label="Drafts in review"
           value={String(draftCount)}
           subtitle="Unpublished items"
           trendType="neutral"
@@ -204,7 +204,7 @@ export default function CatalogList(props: CatalogListProps) {
           onKeyDown={kpiKeyDown(() => togglePublicationFilter('draft'))}
         />
         <StatCard
-          label="Out of Stock"
+          label="Out of stock"
           value={String(outOfStockCount)}
           subtitle={outOfStockCount > 0 ? 'Backorder only' : 'Fully stocked'}
           trendType={outOfStockCount > 0 ? 'down' : 'up'}
@@ -222,11 +222,11 @@ export default function CatalogList(props: CatalogListProps) {
 
       {}
       <ContentCard>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div className="flex flex-col gap-[16px] mb-[20px]">
+          <div className="flex justify-between items-center flex-wrap gap-[12px]">
             {}
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)', textTransform: 'uppercase' }}>
+            <div className="flex gap-[6px] items-center">
+              <span className="text-[12px] font-semibold text-secondary uppercase">
                 Status:
               </span>
               <FilterPills
@@ -244,7 +244,7 @@ export default function CatalogList(props: CatalogListProps) {
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'nowrap', flexShrink: 0, gap: 12 }}>
-              <div style={{ maxWidth: 300, width: '100%' }}>
+              <div className="max-w-[300px] w-full">
                 <Input
                   placeholder="Search products by title, category, or slug..."
                   value={searchTerm}
@@ -310,8 +310,8 @@ export default function CatalogList(props: CatalogListProps) {
         
         <div className={styles.cardGrid}>
           {filteredProducts.length === 0 ? (
-            <div style={{ padding: '60px 16px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', gridColumn: '1 / -1' }}>
-              No products found matching the selected filters.
+            <div style={{ gridColumn: '1 / -1' }}>
+              <EmptyState icon={<SearchX size={22} />} title={products.length ? 'No products match' : 'No products yet'} description={products.length ? 'Try a different search or clear the filters.' : 'Add your first product to start selling.'} />
             </div>
           ) : (
             paginatedProducts.map((p) => (
@@ -338,7 +338,7 @@ export default function CatalogList(props: CatalogListProps) {
                       style={{ objectFit: 'cover' }}
                     />
                   ) : (
-                    <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <span className="text-[13px] font-semibold text-secondary">
                       {p.name.slice(0, 2).toUpperCase()}
                     </span>
                   )}
@@ -357,12 +357,12 @@ export default function CatalogList(props: CatalogListProps) {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 12 }}>
+                <div className="flex justify-between items-start mt-[12px]">
                   <div>
-                    <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', display: 'block' }}>
+                    <span className="text-[15px] font-semibold text-primary block">
                       {p.name}
                     </span>
-                    <span style={{ fontSize: '12px', color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <span className="text-[12px] text-secondary">
                       {p.category} · {p.partner}
                     </span>
                   </div>
@@ -371,19 +371,19 @@ export default function CatalogList(props: CatalogListProps) {
                   </Badge>
                 </div>
 
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                <div className="flex gap-[6px] flex-wrap mt-[8px]">
                   {p.sizes.map((s) => (
-                    <span key={s} style={{ fontSize: 11, padding: '2px 6px', background: 'var(--tuw-bg-canvas, #F7F8F9)', borderRadius: 4, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <span key={s} className="text-[11px] py-[2px] px-[6px] bg-canvas rounded-[4px] text-secondary">
                       {s}
                     </span>
                   ))}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--tuw-border-subtle, #E2E4E6)' }}>
+                <div className="flex justify-between items-center mt-[14px] pt-[10px] border-t border-subtle">
                   <div>
                     <span className="tuw-tabular-nums" style={{ fontSize: '18px', fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
                       {p.priceSpread && (
-                        <span style={{ fontSize: '12px', fontWeight: 400, color: 'var(--tuw-text-secondary, #5D6772)', marginRight: 5 }}>From</span>
+                        <span className="text-[12px] font-normal text-secondary mr-[5px]">From</span>
                       )}
                       ₹{p.price.toFixed(2)}
                     </span>
@@ -404,7 +404,7 @@ export default function CatalogList(props: CatalogListProps) {
         </div>
         ) : (
         
-        <Table style={{ tableLayout: 'fixed' }}>
+        <Table label="Products" minWidth={860} style={{ tableLayout: 'fixed' }}>
           <colgroup>
             <col style={{ width: 44 }} />
             <col style={{ width: '34%' }} />
@@ -418,7 +418,7 @@ export default function CatalogList(props: CatalogListProps) {
             {selectedIds.size > 0 ? (
             <TableRow hoverable={false}>
               <TableCell colSpan={7} style={{ padding: '6px 16px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div className="flex items-center gap-[12px] flex-wrap">
                   <Checkbox
                     bare
                     aria-label="Select all products on this page"
@@ -426,7 +426,7 @@ export default function CatalogList(props: CatalogListProps) {
                     indeterminate={!allPageSelected && somePageSelected}
                     onChange={togglePage}
                   />
-                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
+                  <span className="text-[13px] font-semibold text-primary">
                     {selectedIds.size} selected
                   </span>
                   <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={handleExportSelected}>
@@ -466,11 +466,7 @@ export default function CatalogList(props: CatalogListProps) {
           </TableHeader>
           <TableBody>
             {filteredProducts.length === 0 ? (
-              <TableRow hoverable={false}>
-                <TableCell colSpan={7} style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 16 }}>
-                  No products found matching the selected filters.
-                </TableCell>
-              </TableRow>
+              <TableEmptyRow colSpan={7} filtered={products.length > 0} title="No products yet" description="Add your first product to start selling." filteredTitle="No products match" />
             ) : (
               paginatedProducts.map((p) => (
                 <TableRow
@@ -487,21 +483,21 @@ export default function CatalogList(props: CatalogListProps) {
                     />
                   </TableCell>
                   <TableCell style={{ padding: '14px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                      <div style={{ width: 40, height: 40, borderRadius: 8, overflow: 'hidden', position: 'relative', flexShrink: 0, background: 'var(--tuw-bg-canvas, #F7F8F9)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--tuw-border-subtle, #E5E7EB)' }}>
+                    <div className="flex items-center gap-[12px]">
+                      <div className="w-[40px] h-[40px] rounded-[8px] overflow-hidden relative shrink-0 bg-canvas flex items-center justify-center border border-subtle">
                         {p.images[0] ? (
                           <ImageWithFallback src={assetSrc(p.images[0])} alt={p.name} optimized fill sizes="80px" fallbackTone="neutral" style={{ objectFit: 'cover' }} />
                         ) : (
-                          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                          <span className="text-[12px] font-semibold text-secondary">
                             {p.name.slice(0, 2).toUpperCase()}
                           </span>
                         )}
                       </div>
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--tuw-text-primary, #262626)' }}>
+                        <div className="text-[14px] font-medium text-primary">
                           {p.name}
                         </div>
-                        <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                        <div className="text-[12px] text-secondary">
                           {p.slug}
                         </div>
                       </div>
@@ -514,7 +510,7 @@ export default function CatalogList(props: CatalogListProps) {
                     {
 }
                     {p.priceSpread && (
-                      <span style={{ fontSize: 12, fontWeight: 400, color: 'var(--tuw-text-secondary, #5D6772)', marginRight: 4 }}>From</span>
+                      <span className="text-[12px] font-normal text-secondary mr-[4px]">From</span>
                     )}
                     ₹{p.price.toFixed(2)}
                     {p.compareAtPrice && p.compareAtPrice > p.price && (

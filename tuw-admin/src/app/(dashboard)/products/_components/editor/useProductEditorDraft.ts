@@ -36,7 +36,7 @@ export function useGeneralDraft(initialCategory: Category) {
   const [newChartName, setNewChartName] = React.useState('');
   const [formSizeChartId, setFormSizeChartId] = React.useState('');
   const [formPartner, setFormPartner] = React.useState<ProductItem['partner']>('Qikink Direct API');
-  const [formExchangePolicy, setFormExchangePolicy] = React.useState<NonNullable<ProductItem['exchangePolicy']>>('defects_only');
+  const [formExchangePolicy, setFormExchangePolicy] = React.useState<NonNullable<ProductItem['exchangePolicy']>>('exchangeable');
   const [formProductKind, setFormProductKind] = React.useState<NonNullable<ProductItem['productKind']>>('physical');
   const [formLowStock, setFormLowStock] = React.useState('');
   const [formStatus, setFormStatus] = React.useState<ProductItem['publicationStatus']>('published');

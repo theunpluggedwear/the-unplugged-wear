@@ -73,7 +73,7 @@ export default function UnsavedNotice({
           onClick={onSave}
           disabled={isSaving}
         >
-          {isSaving ? 'Saving...' : 'Save Changes'}
+          {isSaving ? 'Saving...' : 'Save changes'}
         </Button>
       </div>
     </div>

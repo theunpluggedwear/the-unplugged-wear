@@ -42,7 +42,7 @@ export default function VariantsTab(props: SectionProps) {
     writeAdjustment,
   } = props.vm;
   return (
-          <div data-field="variants" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div data-field="variants" className="flex flex-col gap-[12px]">
             <DrawerCard
               title="Price adjustments"
               description="Value upcharges added on top of the base price"
@@ -55,12 +55,12 @@ export default function VariantsTab(props: SectionProps) {
                 ) : undefined
               }
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="flex flex-col gap-[14px]">
                 {['Color', 'Size'].map((attrName) => {
                   const attr = formAttributes.find((a) => a.name === attrName);
                   if (!attr || attr.values.length === 0) return null;
                   return (
-                    <div key={attrName} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div key={attrName} className="flex flex-col gap-[8px]">
                       <div
                         style={{
                           fontSize: 11,
@@ -80,11 +80,11 @@ export default function VariantsTab(props: SectionProps) {
                           const committed = formAdjustments[key];
                           const draft = adjustmentDrafts[key];
                           return (
-                            <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                              <span style={{ flex: 1, fontSize: 13, color: 'var(--tuw-text-primary, #262626)' }}>
+                            <div key={key} className="flex items-center gap-[10px]">
+                              <span className="flex-1 text-[13px] text-primary">
                                 {value}
                               </span>
-                              <div style={{ width: 110, flexShrink: 0 }}>
+                              <div className="w-[110px] shrink-0">
                                 <Input
                                   aria-label={`${attrName} ${value} price adjustment`}
                                   type="text"
@@ -103,7 +103,7 @@ export default function VariantsTab(props: SectionProps) {
                     </div>
                   );
                 })}
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0, lineHeight: 1.5 }}>
+                <p className="text-[12px] text-secondary m-0 leading-[1.5]">
                   Upcharges only. Clearing a field — or removing the value — drops its adjustment.
                 </p>
               </div>
@@ -115,7 +115,7 @@ export default function VariantsTab(props: SectionProps) {
               isOpen={variantsMatrixCardOpen}
               onToggle={setVariantsMatrixCardOpen}
               action={
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="flex items-center gap-[10px]">
                   {variantSpread && variantLowest !== null && (
                     <Badge
                       size="sm"
@@ -132,10 +132,10 @@ export default function VariantsTab(props: SectionProps) {
                 </div>
               }
             >
-              <span style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+              <span className="text-[13px] text-secondary">
                 {formVariants.length} variants · {variantStockTotal(formVariants)} units in stock
               </span>
-            <Table>
+            <Table label="Variants" minWidth={0}>
               <TableHeader>
                 <TableRow hoverable={false}>
                   <TableHead style={{ padding: '12px 16px' }}>Color</TableHead>
@@ -188,8 +188,8 @@ export default function VariantsTab(props: SectionProps) {
                       />
                     </TableCell>
                     <TableCell style={{ padding: '10px 16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="flex items-center gap-[8px]">
+                        <div className="flex-1 min-w-0">
                           <Input
                             aria-label={`Price for ${v.color} ${v.size}`}
                             type="text"
@@ -216,13 +216,7 @@ export default function VariantsTab(props: SectionProps) {
 
 }
                         <div
-                          style={{
-                            width: 56,
-                            flexShrink: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'flex-end',
-                          }}
+                          className="w-[56px] shrink-0 flex items-center justify-end"
                         >
                           {!v.priceOverridden &&
                             (() => {
@@ -312,7 +306,7 @@ export default function VariantsTab(props: SectionProps) {
               onToggle={setVariantsStockCardOpen}
             >
               {editingProduct && stockMovements.some((m) => m.productId === editingProduct.id) ? (
-                <Table>
+                <Table label="Variants" minWidth={0}>
                   <TableHeader>
                     <TableRow hoverable={false}>
                       <TableHead style={{ padding: '10px 16px' }}>Date</TableHead>
@@ -343,7 +337,7 @@ export default function VariantsTab(props: SectionProps) {
                   </TableBody>
                 </Table>
               ) : (
-                <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                <div className="text-[13px] text-secondary">
                   No movements yet — edit stock and save to grow this ledger.
                 </div>
               )}

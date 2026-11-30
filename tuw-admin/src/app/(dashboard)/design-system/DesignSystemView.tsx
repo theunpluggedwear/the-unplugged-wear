@@ -82,7 +82,7 @@ export default function DesignSystemPage() {
             </div>
             <PageHeader
               variant="doc"
-              title="TUW Design System"
+              title="TUW design system"
               actions={
                 <>
                   <a
@@ -356,21 +356,21 @@ export default function DesignSystemPage() {
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
                   <StatCard
-                    label="Design Tokens"
+                    label="Design tokens"
                     value="18 Active"
                     trend="+100% V2 Compliant"
                     trendType="up"
                     subtitle="Figma V2 Light Mode"
                   />
                   <StatCard
-                    label="Component Primitives"
+                    label="Component primitives"
                     value="6 Libraries"
                     trend="Zero Dependencies"
                     trendType="up"
                     subtitle="Pure CSS Modules"
                   />
                   <StatCard
-                    label="Figma Sync"
+                    label="Figma sync"
                     value="Node 1:26969"
                     trend="Verified"
                     trendType="up"

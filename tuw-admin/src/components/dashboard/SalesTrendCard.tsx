@@ -82,7 +82,7 @@ export function SalesTrendCard({
             upClassName={styles.salesTotalUp}
             downClassName={styles.salesTotalDown}
           />
-          <TrendBadge value={`${delta.toFixed(1)}%`} iconSize={13} iconStrokeWidth={2.5} />
+          <TrendBadge value={Math.abs(delta) >= 1000 ? `${delta < 0 ? '−' : '+'}999%+` : `${delta < 0 ? '−' : '+'}${Math.abs(delta).toFixed(1)}%`} tone={delta < 0 ? 'down' : 'up'} iconSize={13} iconStrokeWidth={2.5} />
           <span className={styles.trendSubtext}>{compareLabel}</span>
         </div>
       }

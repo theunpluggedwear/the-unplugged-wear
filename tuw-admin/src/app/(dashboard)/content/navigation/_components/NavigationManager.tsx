@@ -125,8 +125,8 @@ function CapacityBar({ used, max, noun }: { used: number; max: number; noun: str
       ? 'var(--tuw-text-warning, #856300)'
       : 'var(--tuw-action-primary, #7539FF)';
   return (
-    <div style={{ minWidth: 96 }}>
-      <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap' }}>
+    <div className="min-w-[96px]">
+      <div className="text-[12px] text-secondary whitespace-nowrap">
         {used} / {max} {noun}
       </div>
       <div
@@ -135,13 +135,7 @@ function CapacityBar({ used, max, noun }: { used: number; max: number; noun: str
         aria-valuenow={used}
         aria-valuemin={0}
         aria-valuemax={max}
-        style={{
-          height: 6,
-          marginTop: 4,
-          borderRadius: 3,
-          background: 'var(--tuw-bg-canvas, #F7F8F9)',
-          overflow: 'hidden',
-        }}
+        className="h-[6px] mt-[4px] rounded-[3px] bg-canvas overflow-hidden"
       >
         <div style={{ width: `${percent}%`, height: '100%', background: colour }} />
       </div>
@@ -264,7 +258,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
   function renderActions(row: MatrixRow) {
     if (confirmId === row.id) {
       return (
-        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+        <div className="flex gap-[4px] items-center">
           <Button variant="danger" size="sm" onClick={() => remove(row)}>Confirm remove</Button>
           <IconButton label="Cancel remove" icon={<X size={14} />} size="sm" onClick={() => setConfirmId(null)} />
         </div>
@@ -298,7 +292,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
     );
     const hasChips = row.kind === 'item' || row.kind === 'column';
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
+      <div className="flex flex-col gap-[6px] items-start">
         {hasChips ? (
           <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 6, alignItems: 'center', minWidth: 0 }}>{chips}</div>
         ) : null}
@@ -318,7 +312,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Store Navigation"
+        title="Navigation"
         subtitle={`One menu for the phone drawer and the desktop header. Saved to the CMS — ${dirty ? 'unsaved changes' : 'up to date'}.`}
         actions={
           <Button variant="primary" size="md" disabled={busy} onClick={() => void save()}>
@@ -337,7 +331,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
       ) : null}
 
       <ContentCard>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', marginBottom: 16 }}>
+        <div className="flex flex-wrap gap-[12px] items-center mb-[16px]">
           <div style={{ flex: '1 1 300px' }}>
             <Input
               id="nav-search"
@@ -350,7 +344,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
             />
           </div>
           <Badge variant="neutral" size="md">{items.length} / {caps.items} items</Badge>
-          <span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+          <span className="text-[12px] text-secondary">
             {isSearching ? `${result.matches} matches · ancestors kept` : `${rows.length} rows`}
           </span>
           <Button variant="ghost" size="sm" disabled={isSearching} onClick={() => setCollapsed(new Set(rows.filter((row) => row.hasChildren).map((row) => row.id)))}>
@@ -383,8 +377,8 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                 return (
                   <TableRow key={row.id} className="tuw-nav-matrix-row">
                     <TableCell style={{ position: 'relative', padding: '10px 12px 10px 16px', borderTopLeftRadius: 'var(--radius-nav, 10px)', borderBottomLeftRadius: 'var(--radius-nav, 10px)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      <div className="flex items-center gap-[8px] min-w-0">
+                        <div className="flex items-center gap-[8px] shrink-0">
                         <TreeGuide
                           depth={row.depth}
                           ancestorHasNextSibling={row.ancestorHasNextSibling}
@@ -418,7 +412,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                     </TableCell>
                     <TableCell style={{ padding: '8px 12px' }}>
                       {row.kind === 'column' ? (
-                        <span style={{ fontSize: 14, color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
+                        <span className="text-[14px] text-secondary">—</span>
                       ) : (
                         <EditableField
                           id={`menu-${row.id}-href`}
@@ -434,7 +428,7 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
                       {row.capacity ? (
                         <CapacityBar used={row.capacity.used} max={row.capacity.max} noun={row.capacity.noun} />
                       ) : (
-                        <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>—</span>
+                        <span className="text-secondary">—</span>
                       )}
                     </TableCell>
                     <TableCell style={{ padding: '10px 12px', borderTopRightRadius: 'var(--radius-nav, 10px)', borderBottomRightRadius: 'var(--radius-nav, 10px)' }}>
@@ -448,12 +442,12 @@ export default function NavigationManager({ items: initial }: { items: MenuItem[
           </div>
         )}
 
-        <div style={{ marginTop: 16 }}>
+        <div className="mt-[16px]">
           <Button variant="secondary" size="md" disabled={items.length >= caps.items} onClick={addItem}>
             <Plus size={15} /> Add menu item
           </Button>
           {items.length >= caps.items ? (
-            <span style={{ marginLeft: 10, fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+            <span className="ml-[10px] text-[12px] text-secondary">
               Limit of {caps.items} items reached
             </span>
           ) : null}

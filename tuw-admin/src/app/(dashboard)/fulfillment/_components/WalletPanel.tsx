@@ -39,7 +39,7 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
       setSummaries(result.data.summaries);
       setLedger(result.data.ledger);
     } else {
-      onToast({ type: 'warning', title: 'Could Not Load The Wallet', description: result.error.message });
+      onToast({ type: 'warning', title: 'Could not load the wallet', description: result.error.message });
     }
   };
   useEffect(() => { void load();  }, []);
@@ -49,11 +49,11 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
   const record = async () => {
     const rupees = Number(amount);
     if (!Number.isFinite(rupees) || rupees <= 0) {
-      onToast({ type: 'warning', title: 'Amount Required', description: 'Enter the rupee amount of this entry.' });
+      onToast({ type: 'warning', title: 'Amount required', description: 'Enter the rupee amount of this entry.' });
       return;
     }
     if (note.trim().length < 3) {
-      onToast({ type: 'warning', title: 'Note Required', description: 'Say what this entry is for — the ledger is read months later.' });
+      onToast({ type: 'warning', title: 'Note required', description: 'Say what this entry is for — the ledger is read months later.' });
       return;
     }
     setBusy(true);
@@ -63,10 +63,10 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
     });
     setBusy(false);
     if (!result.ok) {
-      onToast({ type: 'warning', title: 'Entry Not Recorded', description: result.error.message });
+      onToast({ type: 'warning', title: 'Entry not recorded', description: result.error.message });
       return;
     }
-    onToast({ type: 'success', title: 'Wallet Updated', description: `${result.data.providerName} balance is now ${inr(result.data.balancePaise)}.` });
+    onToast({ type: 'success', title: 'Wallet updated', description: `${result.data.providerName} balance is now ${inr(result.data.balancePaise)}.` });
     setAmount(''); setNote(''); setExternalRef('');
     await load();
   };
@@ -84,7 +84,7 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
           {ledger.length === 0 ? (
             <EmptyState icon={<Wallet size={22} />} title={loading ? 'Loading…' : 'No entries yet'} description="Charges appear here as orders are printed; top-ups are recorded by hand." />
           ) : (
-            <Table>
+            <Table label="Wallet ledger">
               <TableHeader>
                 <TableRow>
                   <TableHead>Entry</TableHead>
@@ -98,8 +98,8 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
                 {ledger.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell>
-                      <div style={{ fontWeight: 600 }}>{KIND_LABEL[entry.kind] ?? entry.kind}</div>
-                      <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)' }}>{when(entry.createdAt)}</div>
+                      <div className="font-semibold">{KIND_LABEL[entry.kind] ?? entry.kind}</div>
+                      <div className="text-[12px] text-secondary">{when(entry.createdAt)}</div>
                     </TableCell>
                     <TableCell>{entry.orderNumber ?? '—'}</TableCell>
                     <TableCell style={{ maxWidth: 220, fontSize: 12 }}>{entry.note ?? entry.externalRef ?? '—'}</TableCell>
@@ -121,7 +121,7 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
           <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', margin: '0 0 14px' }}>
             Use this after topping the provider up outside the app, taking money back, or fixing a charge the partner got wrong.
           </p>
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className="grid gap-[10px]">
             <Select
               label="Entry" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}
               options={[{ value: 'recharge', label: 'Top-up (money in)' }, { value: 'withdrawal', label: 'Withdrawal (money back)' }, { value: 'adjustment', label: 'Correction' }]}
@@ -135,7 +135,7 @@ export default function WalletPanel({ onToast, canManage }: { onToast: (t: Omit<
             <Button variant="primary" size="md" disabled={busy || !canManage} onClick={() => void record()}>
               <span>{busy ? 'Saving…' : 'Record entry'}</span>
             </Button>
-            <p style={{ fontSize: 11, color: 'var(--tuw-text-secondary)', margin: 0 }}>
+            <p className="text-[11px] text-secondary m-0">
               The ledger is append-only: corrections are new rows, never edits. While Qikink runs as the simulator no real money moves.
             </p>
           </div>

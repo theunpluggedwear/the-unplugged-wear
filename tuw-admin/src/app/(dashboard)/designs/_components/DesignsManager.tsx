@@ -61,7 +61,7 @@ export default function DesignsManager({ initial }: { initial: Design[] }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Design Assets"
+        title="Design assets"
         subtitle="Artwork, embroidery, typography and label specifications."
         actions={<Button variant="primary" size="md" onClick={() => void save()}>{form.id ? 'Update design' : 'Save design'}</Button>}
       />
@@ -105,7 +105,7 @@ export default function DesignsManager({ initial }: { initial: Design[] }) {
         <EmptyState title="No design assets yet" description="Saved artwork and specifications will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="Design assets">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Name</TableHead>

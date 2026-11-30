@@ -111,9 +111,9 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
       const result = await listFulfillmentAction({ tab, q: searchTerm || undefined, page, perPage, ...over });
       if (mine !== request.current) return;
       if (result.ok) setList(result.data);
-      else showToast({ type: 'warning', title: 'Could Not Load Fulfilment', description: result.error.message });
+      else showToast({ type: 'warning', title: 'Could not load fulfilment', description: result.error.message });
     } catch {
-      if (mine === request.current) showToast({ type: 'warning', title: 'Could Not Load Fulfilment', description: 'The request failed. Please try again.' });
+      if (mine === request.current) showToast({ type: 'warning', title: 'Could not load fulfilment', description: 'The request failed. Please try again.' });
     } finally {
       if (mine === request.current) setLoading(false);
     }
@@ -168,9 +168,9 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
       const result = await getFulfillmentAction({ fulfillmentId: row.fulfillmentId });
       if (mine !== openRequest.current) return;
       if (result.ok) setDetail(result.data);
-      else showToast({ type: 'warning', title: 'Could Not Open The Order', description: result.error.message });
+      else showToast({ type: 'warning', title: 'Could not open the order', description: result.error.message });
     } catch {
-      if (mine === openRequest.current) showToast({ type: 'warning', title: 'Could Not Open The Order', description: 'The request failed. Please try again.' });
+      if (mine === openRequest.current) showToast({ type: 'warning', title: 'Could not open the order', description: 'The request failed. Please try again.' });
     } finally {
       openingInFlight.current = false;
       if (mine === openRequest.current) setOpeningId(null);
@@ -196,7 +196,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
     const result = await withBusy(() => submitWaitingAction({ orderNumber: row.orderNumber }), 'Not Sent');
     if (!result) return;
     if (!result.ok) {
-      showToast({ type: 'warning', title: 'Not Sent', description: result.error.message });
+      showToast({ type: 'warning', title: 'Not sent', description: result.error.message });
       return;
     }
     showToast({
@@ -223,7 +223,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
       }
       showToast({
         type: failed ? 'warning' : 'success',
-        title: 'Batch Submission Complete',
+        title: 'Batch submission complete',
         description: `${sent} sent · ${failed} refused. ${failed ? 'Open a refused order to read the partner message.' : ''}`.trim(),
       });
       await load();
@@ -232,9 +232,9 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
 
   const retry = async () => {
     if (!detail) return;
-    const result = await withBusy(() => retryFulfillmentAction({ fulfillmentId: detail.row.id }), 'Retry Failed');
+    const result = await withBusy(() => retryFulfillmentAction({ fulfillmentId: detail.row.id }), 'Retry failed');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Retry Failed', description: result.error.message }); return; }
+    if (!result.ok) { showToast({ type: 'warning', title: 'Retry failed', description: result.error.message }); return; }
     showToast({ type: result.data.failed ? 'warning' : 'success', title: result.data.failed ? 'Partner Refused' : 'Resubmitted', description: result.data.message });
     await refresh(detail.row.id);
   };
@@ -243,18 +243,18 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
     if (!detail) return;
     const result = await withBusy(() => syncFulfillmentAction({ fulfillmentId: detail.row.id }), 'Partner Did Not Answer');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Partner Did Not Answer', description: result.error.message }); return; }
-    showToast({ type: 'success', title: 'Partner Status', description: `${result.data.providerStatus}${result.data.awb ? ` · ${result.data.awb}` : ''}` });
+    if (!result.ok) { showToast({ type: 'warning', title: 'Partner did not answer', description: result.error.message }); return; }
+    showToast({ type: 'success', title: 'Partner status', description: `${result.data.providerStatus}${result.data.awb ? ` · ${result.data.awb}` : ''}` });
     await refresh(detail.row.id);
   };
 
   const cancelOrder = async () => {
     if (!detail) return;
-    const result = await withBusy(() => cancelFulfillmentAction({ fulfillmentId: detail.row.id, note: cancelNote || undefined }), 'Cancel Refused');
+    const result = await withBusy(() => cancelFulfillmentAction({ fulfillmentId: detail.row.id, note: cancelNote || undefined }), 'Cancel refused');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Cancel Refused', description: result.error.message }); return; }
+    if (!result.ok) { showToast({ type: 'warning', title: 'Cancel refused', description: result.error.message }); return; }
     showToast({
-      type: 'success', title: 'Cancelled With Partner',
+      type: 'success', title: 'Cancelled with partner',
       description: result.data.refundedPaise ? `${inr(result.data.refundedPaise)} credited back to the prepaid wallet.` : `Partner state: ${result.data.providerStatus}.`,
     });
     setConfirmCancel(false);
@@ -265,7 +265,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
     if (!detail) return;
     const result = await withBusy(() => reshipAction({ fulfillmentId: detail.row.id }), 'Re-ship Failed');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Re-ship Failed', description: result.error.message }); return; }
+    if (!result.ok) { showToast({ type: 'warning', title: 'Re-ship failed', description: result.error.message }); return; }
     showToast({
       type: result.data.status === 'sent' ? 'success' : 'warning',
       title: result.data.status === 'sent' ? 'Re-ship Sent' : 'Re-ship Failed',
@@ -278,8 +278,8 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
     if (!detail) return;
     const result = await withBusy(() => setProviderStateAction({ fulfillmentId: detail.row.id, status: manualState }), 'Could Not Move It');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Could Not Move It', description: result.error.message }); return; }
-    showToast({ type: 'success', title: 'Parcel Updated', description: `Marked ${STATUS_LABEL[manualState].toLowerCase()}.` });
+    if (!result.ok) { showToast({ type: 'warning', title: 'Could not move it', description: result.error.message }); return; }
+    showToast({ type: 'success', title: 'Parcel updated', description: `Marked ${STATUS_LABEL[manualState].toLowerCase()}.` });
     await refresh(detail.row.id);
   };
 
@@ -287,8 +287,8 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
     if (!detail) return;
     const result = await withBusy(() => createClaimAction({ fulfillmentId: detail.row.id, type: claimType, customerNote: claimNote || undefined }), 'Claim Not Raised');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Claim Not Raised', description: result.error.message }); return; }
-    showToast({ type: 'success', title: 'Claim Drafted', description: 'Evidence is attached from the customer request. Submit it once you have checked it.' });
+    if (!result.ok) { showToast({ type: 'warning', title: 'Claim not raised', description: result.error.message }); return; }
+    showToast({ type: 'success', title: 'Claim drafted', description: 'Evidence is attached from the customer request. Submit it once you have checked it.' });
     setClaimNote('');
     await refresh(detail.row.id);
   };
@@ -302,7 +302,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
         ? Math.round(Number(creditRupees) * 100) : undefined,
     }), 'Claim Not Updated');
     if (!result) return;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Claim Not Updated', description: result.error.message }); return; }
+    if (!result.ok) { showToast({ type: 'warning', title: 'Claim not updated', description: result.error.message }); return; }
     showToast({ type: 'success', title: `Claim ${result.data.status}`, description: result.data.resolution ? `Resolution: ${result.data.resolution.replace(/_/g, ' ')}.` : undefined });
     if (result.data.status === 'resolved') {
       setDecisionClaim(null);
@@ -314,7 +314,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
   };
 
   const exportCsv = () => {
-    if (!list.rows.length) { showToast({ type: 'warning', title: 'Nothing to Export', description: 'No orders match these filters.' }); return; }
+    if (!list.rows.length) { showToast({ type: 'warning', title: 'Nothing to export', description: 'No orders match these filters.' }); return; }
     const head = ['Order', 'Customer', 'Email', 'Partner', 'State', 'Provider state', 'Payment', 'COD (INR)', 'Cost (INR)', 'AWB', 'Items', 'Submitted'];
     const body = list.rows.map((r) => [
       r.orderNumber, r.customerName, r.customerEmail, r.provider ?? '—', r.status, r.providerStatus ?? '',
@@ -341,9 +341,9 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
   return (
     <>
       <PageHeader
-        title="Fulfilment & Shipping"
+        title="Fulfilment"
         actions={
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div className="flex gap-[8px]">
             <FilterPills
               variant="pills"
               ariaLabel="Fulfilment views"
@@ -364,31 +364,31 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
         <>
           <div className={styles.statGrid}>
             <StatCard label="Waiting" value={String(stats.waiting)} subtitle="Window closed → sent by the job" trendType={stats.waiting ? 'down' : 'up'} hoverable />
-            <StatCard label="At The Partner" value={String(stats.queue + stats.inProduction)} subtitle={`${stats.hold} on hold · ${stats.inProduction} in production`} trendType="neutral" hoverable />
-            <StatCard label="In Transit" value={String(stats.shipped)} subtitle={`${stats.delivered30d} delivered in 30 days`} trendType="up" hoverable />
-            <StatCard label="Needs A Human" value={String(stats.issues)} subtitle={stats.codPendingPaise ? `${inr(stats.codPendingPaise)} COD unremitted` : 'No provider errors'} trendType={stats.issues ? 'down' : 'up'} hoverable />
+            <StatCard label="At the partner" value={String(stats.queue + stats.inProduction)} subtitle={`${stats.hold} on hold · ${stats.inProduction} in production`} trendType="neutral" hoverable />
+            <StatCard label="In transit" value={String(stats.shipped)} subtitle={`${stats.delivered30d} delivered in 30 days`} trendType="up" hoverable />
+            <StatCard label="Needs a human" value={String(stats.issues)} subtitle={stats.codPendingPaise ? `${inr(stats.codPendingPaise)} COD unremitted` : 'No provider errors'} trendType={stats.issues ? 'down' : 'up'} hoverable />
           </div>
 
           <ContentCard>
             <PanelLayout
               scrollable={false}
               header={
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div className="flex flex-col gap-[12px] mb-[20px]">
+                  <div className="flex justify-between items-center flex-wrap gap-[12px]">
                     <FilterPills variant="pills" ariaLabel="Fulfilment queue" options={TABS} value={tab} onChange={(v) => setTab(v as BoardTab)} />
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <div className="flex gap-[8px] items-center">
                       {tab === 'waiting' && list.rows.length ? (
                         <Button variant="primary" size="md" icon={<Send size={15} />} onClick={submitAllWaiting} disabled={busy || !canManage}>
                           <span>{busy ? 'Sending…' : `Send all ${list.rows.length}`}</span>
                         </Button>
                       ) : null}
-                      <div style={{ maxWidth: 340, width: '100%' }}>
+                      <div className="max-w-[340px] w-full">
                         <Input placeholder="Order #, name, email or AWB…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} prefixIcon={<Search size={16} />} aria-label="Search fulfilment" />
                       </div>
                     </div>
                   </div>
                   {tab === 'waiting' ? (
-                    <p style={{ margin: 0, fontSize: 12, color: 'var(--tuw-text-secondary)' }}>
+                    <p className="m-0 text-[12px] text-secondary">
                       A paid order is sent to its print partner when its free-cancel window closes. Sending before then skips the customer&apos;s right to cancel.
                     </p>
                   ) : null}
@@ -397,7 +397,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                       Automatic submission is off in Settings → Fulfilment, so nothing leaves this page until you press “Send now”.
                     </p>
                   ) : null}
-                  <p style={{ margin: 0, fontSize: 11, color: 'var(--tuw-text-secondary)' }}>
+                  <p className="m-0 text-[11px] text-secondary">
                     {health.simulated
                       ? 'Simulator: no Qikink keys in env, so no order leaves the app.'
                       : `Qikink API: ${health.baseUrl.replace(/^https?:\/\//, '')} · keys configured server-side.`}
@@ -418,7 +418,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                   description={tab === 'waiting' ? 'No paid order is waiting for its cancel window.' : 'No order matches this filter.'}
                 />
               ) : (
-                <Table>
+                <Table label="Fulfilment orders">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Order</TableHead>
@@ -434,14 +434,14 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                     {list.rows.map((row) => (
                       <TableRow key={`${row.id}-${row.status}`} onClick={() => void openOrder(row)} style={{ cursor: 'pointer' }}>
                         <TableCell>
-                          <div style={{ fontWeight: 600 }}>{row.orderNumber}</div>
-                          <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)' }}>
+                          <div className="font-semibold">{row.orderNumber}</div>
+                          <div className="text-[12px] text-secondary">
                             {row.gateway === 'cod' ? `COD ${inr(row.codPaise)}` : 'Prepaid'}
                           </div>
                         </TableCell>
                         <TableCell>
                           <div>{row.customerName}</div>
-                          <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)' }}>{row.customerEmail}</div>
+                          <div className="text-[12px] text-secondary">{row.customerEmail}</div>
                         </TableCell>
                         <TableCell>{row.provider ?? '—'}</TableCell>
                         <TableCell>
@@ -451,7 +451,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                               {row.lastError.slice(0, 70)}
                             </div>
                           ) : row.providerStatus ? (
-                            <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', marginTop: 4 }}>{row.providerStatus}</div>
+                            <div className="text-[12px] text-secondary mt-[4px]">{row.providerStatus}</div>
                           ) : null}
                         </TableCell>
                         <TableCell>{row.awb ?? '—'}</TableCell>
@@ -477,7 +477,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
         title={openRow?.orderNumber ?? 'Order'}
         subtitle={openRow ? `${openRow.customerName} · ${STATUS_LABEL[status]}` : undefined}
         footer={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <div className="flex gap-[8px] flex-wrap justify-end">
             {status === 'waiting' && openRow ? (
               <Button variant="primary" size="md" icon={<Send size={15} />} disabled={busy || !canManage} onClick={() => void sendWaiting(openRow)}>
                 <span>{busy ? 'Sending…' : 'Send to partner now'}</span>
@@ -506,12 +506,12 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
           </div>
         }
       >
-        {openingId ? <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>Loading the partner record…</p> : null}
+        {openingId ? <p className="text-[13px] text-secondary">Loading the partner record…</p> : null}
 
         {openRow && !detail && !openingId ? (
           <DrawerSection title="Waiting for the free-cancel window">
             <ItemsRow title={openRow.orderNumber} meta={`${openRow.itemCount} printable line${openRow.itemCount === 1 ? '' : 's'} · ${openRow.gateway === 'cod' ? `COD ${inr(openRow.codPaise)}` : 'prepaid'}`} right={<Badge variant="neutral">Not sent</Badge>} />
-            <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)', marginTop: 12 }}>
+            <p className="text-[13px] text-secondary mt-[12px]">
               {openRow.cancellableUntil
                 ? `The customer can still cancel until ${when(openRow.cancellableUntil)}. The submit job sends it right after.`
                 : 'The window has closed — the next submit job run picks it up. You can send it now.'}
@@ -520,7 +520,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
         ) : null}
 
         {detail ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="flex flex-col gap-[20px]">
             <DrawerSection title="Partner order">
               <ItemsRow
                 title={`${detail.row.provider} · ${detail.row.providerStatus ?? STATUS_LABEL[detail.row.status]}`}
@@ -538,7 +538,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                 </div>
               ) : null}
               {detail.row.gateway === 'cod' ? (
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', marginTop: 10 }}>
+                <p className="text-[12px] text-secondary mt-[10px]">
                   Cash on delivery · {inr(detail.row.codPaise)} to collect. The courier pays this back as one remittance (COD tab).
                 </p>
               ) : null}
@@ -552,8 +552,8 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
 
             {detail.row.providerSlug === 'custom_atelier' || health.simulated ? (
               <DrawerSection title="Move the parcel by hand">
-                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
-                  <div style={{ flex: 1 }}>
+                <div className="flex gap-[8px] items-end">
+                  <div className="flex-1">
                     <Select
                       label="Move the parcel to"
                       value={manualState}
@@ -571,7 +571,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                     <span>Save</span>
                   </Button>
                 </div>
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', marginTop: 8 }}>
+                <p className="text-[12px] text-secondary mt-[8px]">
                   {detail.row.providerSlug === 'custom_atelier'
                     ? 'Custom Atelier has no API — you move it here and add the courier on Shipments.'
                     : 'No keys, or a row the simulator took: move it here. The partner will not be told.'}
@@ -581,17 +581,17 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
 
             <DrawerSection title={`Timeline (${detail.events.length})`}>
               {detail.events.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>No courier scan yet. Sync the partner to pull the latest.</p>
+                <p className="text-[13px] text-secondary">No courier scan yet. Sync the partner to pull the latest.</p>
               ) : (
                 [...detail.events].reverse().map((event, i) => (
-                  <ItemsRow key={`${event.at}-${i}`} title={event.status.replace(/_/g, ' ')} meta={`${when(event.at)}${event.location ? ` · ${event.location}` : ''}`} right={<span style={{ fontSize: 12 }}>{event.description ?? ''}</span>} />
+                  <ItemsRow key={`${event.at}-${i}`} title={event.status.replace(/_/g, ' ')} meta={`${when(event.at)}${event.location ? ` · ${event.location}` : ''}`} right={<span className="text-[12px]">{event.description ?? ''}</span>} />
                 ))
               )}
             </DrawerSection>
 
             <DrawerSection title={`Prepaid wallet (${detail.wallet.length})`}>
               {detail.wallet.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>Nothing charged for this order yet.</p>
+                <p className="text-[13px] text-secondary">Nothing charged for this order yet.</p>
               ) : (
                 detail.wallet.map((entry, i) => (
                   <ItemsRow key={`${entry.createdAt}-${i}`} title={entry.kind.replace(/_/g, ' ')} meta={`${when(entry.createdAt)}${entry.note ? ` · ${entry.note}` : ''}`} right={<span>{entry.direction === 'credit' ? '+' : '−'}{inr(entry.amountPaise)}</span>} />
@@ -601,21 +601,21 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
 
             <DrawerSection title={`Partner claims (${detail.claims.length})`}>
               {detail.claims.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>No claim raised. Claims need the customer&apos;s photos (and the unboxing video for wrong or missing items).</p>
+                <p className="text-[13px] text-secondary">No claim raised. Claims need the customer&apos;s photos (and the unboxing video for wrong or missing items).</p>
               ) : (
                 detail.claims.map((claim) => (
-                  <div key={claim.id} style={{ padding: 12, borderRadius: 8, background: 'var(--tuw-bg-canvas, #F7F8F9)', marginBottom: 8 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-                      <div style={{ fontSize: 14, fontWeight: 600 }}>{CLAIM_LABEL[claim.type] ?? claim.type}</div>
+                  <div key={claim.id} className="p-[12px] rounded-[8px] bg-canvas mb-[8px]">
+                    <div className="flex justify-between gap-[8px] items-center">
+                      <div className="text-[14px] font-semibold">{CLAIM_LABEL[claim.type] ?? claim.type}</div>
                       <Badge variant={CLAIM_BADGE[claim.status] ?? 'neutral'}>{claim.status}</Badge>
                     </div>
-                    <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', marginTop: 4 }}>
+                    <div className="text-[12px] text-secondary mt-[4px]">
                       {claim.evidenceCount} evidence file{claim.evidenceCount === 1 ? '' : 's'}
                       {claim.hasUnboxingVideo ? ' (unboxing video)' : ''}
                       {claim.claimDeadline ? ` · window closes ${claim.claimDeadline.slice(0, 10)}` : ''}
                       {claim.resolution ? ` · ${claim.resolution.replace(/_/g, ' ')}` : ''}
                     </div>
-                    <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+                    <div className="flex gap-[8px] mt-[8px] flex-wrap">
                       {claim.status === 'draft' ? (
                         <Button variant="secondary" size="sm" disabled={busy} onClick={() => void moveClaim(claim, 'submitted')}><span>Submit claim</span></Button>
                       ) : null}
@@ -632,7 +632,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                       ) : null}
                     </div>
                     {decisionClaim === claim.id ? (
-                      <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                      <div className="grid gap-[8px] mt-[10px]">
                         <Select
                           label="Partner agreed to"
                           value={decision}
@@ -655,7 +655,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                 ))
               )}
               {detail.row.status === 'delivered' || detail.row.status === 'shipped' ? (
-                <div style={{ display: 'grid', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--tuw-border-subtle, #ECEDEF)' }}>
+                <div className="grid gap-[8px] mt-[12px] pt-[12px] border-t border-subtle">
                   <Select
                     label="Raise a claim"
                     value={claimType}
@@ -673,7 +673,7 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
                   <Button variant="secondary" size="sm" icon={<AlertTriangle size={14} />} disabled={busy || !canManage} onClick={() => void raiseClaim()}>
                     <span>Create draft claim</span>
                   </Button>
-                  <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', margin: 0 }}>
+                  <p className="text-[12px] text-secondary m-0">
                     Evidence is copied from the customer&apos;s latest return request on this order.
                   </p>
                 </div>
@@ -682,11 +682,11 @@ export default function FulfillmentView({ initial, perms, autoSubmit, health }: 
 
             {confirmCancel ? (
               <DrawerSection title="Cancel with the partner">
-                <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>
+                <p className="text-[13px] text-secondary">
                   The partner decides: Qikink cancels while the order is still &ldquo;Live&rdquo;. Anything already charged is credited back to the prepaid wallet.
                 </p>
                 <Textarea label="Reason (kept internally)" rows={2} value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} placeholder="Why this order is being cancelled…" />
-                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                <div className="flex gap-[8px] mt-[8px]">
                   <Button variant="primary" size="md" disabled={busy} onClick={() => void cancelOrder()}><span>Confirm cancel</span></Button>
                   <Button variant="secondary" size="md" disabled={busy} onClick={() => setConfirmCancel(false)}><span>Keep it</span></Button>
                 </div>

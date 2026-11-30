@@ -123,8 +123,8 @@ export default function SpecsTab(props: SectionProps) {
               onToggle={setSpecsSizeChartCardOpen}
               bodyGap={16}
             >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                  <span style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                <div className="flex items-center justify-between gap-[12px]">
+                  <span className="text-[13px] text-secondary">
                     Associated Size Chart Template
                   </span>
                   <Link href="/content/pages" style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-action-primary, #7539FF)', textDecoration: 'none' }}>
@@ -132,7 +132,7 @@ export default function SpecsTab(props: SectionProps) {
                   </Link>
                 </div>
                 <div>
-                  <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tuw-text-primary, #262626)', display: 'block', marginBottom: 6 }}>
+                  <span className="text-[13px] font-medium text-primary block mb-[6px]">
                     Size Chart
                   </span>
                   <DropdownMenu
@@ -183,13 +183,13 @@ export default function SpecsTab(props: SectionProps) {
                   title={`Size charts (${sizeCharts.length})`}
                   subtitle="Measuring sets by garment. Columns vary — hoodies track sleeve, pants track waist."
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="flex flex-col gap-[10px]">
                     {sizeCharts.map((chart) => {
                       const cols = chartColumns(chart);
                       return (
                         <div key={chart.id} style={flatGroupStyle}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                            <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
+                          <div className="flex items-center justify-between gap-[12px]">
+                            <span className="text-[14px] font-semibold text-primary">
                               {chart.name}
                             </span>
                             <UpliftSurface active width={28} height={28} className="tuw-danger-hover" style={{ flexShrink: 0, color: 'var(--tuw-text-secondary, #5D6772)' }}>
@@ -199,7 +199,7 @@ export default function SpecsTab(props: SectionProps) {
                                 onClick={() => {
                                   const usedBy = products.find((p) => p.sizeChartId === chart.id);
                                   if (usedBy) {
-                                    showToast({ type: 'warning', title: 'Chart In Use', description: `"${chart.name}" is assigned to ${usedBy.name} — reassign first.` });
+                                    showToast({ type: 'warning', title: 'Chart in use', description: `"${chart.name}" is assigned to ${usedBy.name} — reassign first.` });
                                     return;
                                   }
                                   deleteSizeChart(chart.id);
@@ -211,7 +211,7 @@ export default function SpecsTab(props: SectionProps) {
                             </UpliftSurface>
                           </div>
                           {chart.rows.length > 0 ? (
-                            <Table>
+                            <Table label="Size chart" minWidth={0}>
                               <TableHeader>
                                 <TableRow hoverable={false}>
                                   <TableHead style={{ padding: '10px 16px' }}>Size</TableHead>
@@ -256,12 +256,12 @@ export default function SpecsTab(props: SectionProps) {
                               </TableBody>
                             </Table>
                           ) : (
-                            <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                            <div className="text-[13px] text-secondary">
                               No sizes yet — add the first one below.
                             </div>
                           )}
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <div style={{ flex: 1 }}>
+                          <div className="flex gap-[8px]">
+                            <div className="flex-1">
                               <Input
                                 aria-label={`Add size to ${chart.name}`}
                                 placeholder="Size, e.g. XXS"
@@ -291,8 +291,8 @@ export default function SpecsTab(props: SectionProps) {
                               Add
                             </Button>
                           </div>
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <div style={{ flex: 1 }}>
+                          <div className="flex gap-[8px]">
+                            <div className="flex-1">
                               <Input
                                 aria-label={`Add measurement column to ${chart.name}`}
                                 placeholder="Measurement, e.g. Chest"
@@ -317,8 +317,8 @@ export default function SpecsTab(props: SectionProps) {
                         </div>
                       );
                     })}
-                    <div style={{ display: 'flex', gap: 8 }}>
-                      <div style={{ flex: 1 }}>
+                    <div className="flex gap-[8px]">
+                      <div className="flex-1">
                         <Input
                           aria-label="New chart name"
                           placeholder="New chart, e.g. Kids Tops"

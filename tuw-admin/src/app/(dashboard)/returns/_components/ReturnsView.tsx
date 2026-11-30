@@ -28,8 +28,7 @@ import {
   PageHeader,
   PanelLayout,
   DrawerSection,
-  ItemsRow,
-} from '@/components/ui';
+  ItemsRow, TableEmptyRow } from '@/components/ui';
 import { useToast } from '@/components/providers/ToastProvider';
 import {
   getReturnAction,
@@ -135,7 +134,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
     if (mine !== request.current) return;
     setLoading(false);
     if (result.ok) setList(result.data);
-    else showToast({ type: 'warning', title: 'Could Not Load Returns', description: result.error.message });
+    else showToast({ type: 'warning', title: 'Could not load returns', description: result.error.message });
   };
   const first = useRef(true);
   useEffect(() => {
@@ -159,9 +158,9 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
       const result = await getReturnAction({ returnId: row.id });
       if (mine !== openRequest.current) return;
       if (result.ok) setDetail(result.data);
-      else showToast({ type: 'warning', title: 'Could Not Open Request', description: result.error.message });
+      else showToast({ type: 'warning', title: 'Could not open request', description: result.error.message });
     } catch (error) {
-      showToast({ type: 'warning', title: 'Could Not Open Request', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Could not open request', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       openingInFlight.current = false;
       if (mine === openRequest.current) setOpeningId(null);
@@ -178,7 +177,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
     void (async () => {
       const result = await listReturnsAction({ q: openRma, status: 'all', type: 'all', page: 1, perPage: 1 });
       if (result.ok && result.data.rows[0]) void openReturn(result.data.rows[0]);
-      else showToast({ type: 'warning', title: 'Request Not Found', description: `No request matches ${openRma}.` });
+      else showToast({ type: 'warning', title: 'Request not found', description: `No request matches ${openRma}.` });
     })();
     
   }, [openRma]);
@@ -191,7 +190,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
   const move = async (to: ReturnStatus) => {
     if (!detail) return;
     if (to === 'rejected' && rejectionReason.trim().length < 3) {
-      showToast({ type: 'warning', title: 'Reason Required', description: 'The customer reads why the request is refused.' });
+      showToast({ type: 'warning', title: 'Reason required', description: 'The customer reads why the request is refused.' });
       return;
     }
     setBusy(true);
@@ -201,7 +200,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         rejectionReason: to === 'rejected' ? rejectionReason : undefined,
       });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Could Not Update Request', description: result.error.message });
+        showToast({ type: 'warning', title: 'Could not update request', description: result.error.message });
         return;
       }
       const followUp = result.data.replacementOrderNumber;
@@ -211,7 +210,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         description: to === 'approved'
           ? followUp
             ? detail.type === 'exchange'
-              ? `${followUp} created — ${detail.duePaise > 0 ? `the customer pays ${rupees(detail.duePaise)} difference` : 'no difference to collect'} (demo pay link).`
+              ? `${followUp} created — ${detail.duePaise > 0 ? `the customer pays ${rupees(detail.duePaise)} difference` : 'no difference to collect'}.`
               : `${followUp} created as a free reprint.`
             : 'Request approved.'
           : undefined,
@@ -221,7 +220,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
       setNote('');
       await Promise.all([refreshDetail(detail.id), load()]);
     } catch (error) {
-      showToast({ type: 'warning', title: 'Could Not Update Request', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Could not update request', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       setBusy(false);
     }
@@ -233,13 +232,13 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
     try {
       const result = await setReturnItemAction({ returnId: detail.id, itemId, disposition: disposition as never });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Could Not Set Disposition', description: result.error.message });
+        showToast({ type: 'warning', title: 'Could not set disposition', description: result.error.message });
         return;
       }
-      showToast({ type: 'success', title: 'Disposition Saved', description: disposition === 'restock' ? 'Stock added back and a movement recorded.' : DISPOSITION_LABEL[disposition] });
+      showToast({ type: 'success', title: 'Disposition saved', description: disposition === 'restock' ? 'Stock added back and a movement recorded.' : DISPOSITION_LABEL[disposition] });
       await Promise.all([refreshDetail(detail.id), load()]);
     } catch (error) {
-      showToast({ type: 'warning', title: 'Could Not Set Disposition', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Could not set disposition', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       setBusy(false);
     }
@@ -248,7 +247,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
   const refund = async () => {
     if (!detail) return;
     if (refundMethod !== 'source' && refundDestination.trim().length < 4) {
-      showToast({ type: 'warning', title: 'Destination Required', description: 'Enter the UPI id or account this payout goes to.' });
+      showToast({ type: 'warning', title: 'Destination required', description: 'Enter the UPI id or account this payout goes to.' });
       return;
     }
     refundKey.current ??= crypto.randomUUID();
@@ -259,16 +258,16 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         destination: refundMethod === 'source' ? undefined : refundDestination.trim(),
       });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Refund Failed', description: result.error.message });
+        showToast({ type: 'warning', title: 'Refund failed', description: result.error.message });
         return;
       }
-      showToast({ type: 'success', title: 'Refund Issued', description: `${result.data.refundId.slice(0, 8)}… recorded on the demo gateway.` });
+      showToast({ type: 'success', title: 'Refund issued', description: `${result.data.refundId.slice(0, 8)}… recorded.` });
       refundKey.current = null;
       setRefundOpen(false);
       setRefundDestination('');
       await Promise.all([refreshDetail(detail.id), load()]);
     } catch (error) {
-      showToast({ type: 'warning', title: 'Refund Failed', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Refund failed', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       setBusy(false);
     }
@@ -276,7 +275,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
 
   const exportCsv = () => {
     if (!list.rows.length) {
-      showToast({ type: 'warning', title: 'Nothing to Export', description: 'No requests match these filters.' });
+      showToast({ type: 'warning', title: 'Nothing to export', description: 'No requests match these filters.' });
       return;
     }
     const head = ['RMA', 'Order', 'Customer', 'Email', 'Type', 'Status', 'Items', 'Difference (INR)', 'Due (INR)', 'Created'];
@@ -302,7 +301,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
   return (
     <>
       <PageHeader
-        title="Returns & Exchanges"
+        title="Returns & exchanges"
         actions={
           <Button variant="secondary" size="md" icon={<Download size={16} />} onClick={exportCsv}>
             <span>Export CSV</span>
@@ -311,9 +310,9 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
       />
 
       <div className={styles.statGrid}>
-        <StatCard label="Awaiting Decision" value={String(stats.requested)} subtitle="Needs an approve or reject" trendType={stats.requested > 0 ? 'down' : 'up'} hoverable />
+        <StatCard label="Awaiting decision" value={String(stats.requested)} subtitle="Needs an approve or reject" trendType={stats.requested > 0 ? 'down' : 'up'} hoverable />
         <StatCard label="Approved" value={String(stats.approved)} subtitle="Follow-up order created" trendType="neutral" hoverable />
-        <StatCard label="In Motion" value={String(stats.inFlight)} subtitle="Pickup, transit, received, inspected" trendType="neutral" hoverable />
+        <StatCard label="In motion" value={String(stats.inFlight)} subtitle="Pickup, transit, received, inspected" trendType="neutral" hoverable />
         <StatCard label="Completed" value={String(stats.completed)} subtitle={`${stats.rejected} rejected · ${stats.total} all time`} trendType="up" hoverable />
       </div>
 
@@ -321,8 +320,8 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         <PanelLayout
           scrollable={false}
           header={
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div className="flex flex-col gap-[12px] mb-[20px]">
+              <div className="flex justify-between items-center flex-wrap gap-[12px]">
                 <FilterPills
                   variant="pills"
                   ariaLabel="Return status tabs"
@@ -336,7 +335,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                   value={statusTab}
                   onChange={(v) => setStatusTab(v as StatusFilter)}
                 />
-                <div style={{ maxWidth: 360, width: '100%' }}>
+                <div className="max-w-[360px] w-full">
                   <Input placeholder="Search RMA, order #, name or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} prefixIcon={<Search size={16} />} aria-label="Search returns" />
                 </div>
               </div>
@@ -365,7 +364,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
             />
           }
         >
-          <Table aria-busy={loading || Boolean(openingId)}>
+          <Table label="Return requests" aria-busy={loading || Boolean(openingId)}>
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>RMA</TableHead>
@@ -381,20 +380,21 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
             </TableHeader>
             <TableBody>
               {list.rows.length === 0 ? (
-                <TableRow hoverable={false}>
-                  <TableCell colSpan={9}>
-                    <div style={{ padding: '28px 8px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 13 }}>
-                      {loading ? 'Loading requests…' : 'No return requests match these filters.'}
-                    </div>
-                  </TableCell>
-                </TableRow>
+                <TableEmptyRow
+                  colSpan={9}
+                  loading={loading}
+                  filtered
+                  filteredTitle="No return requests here"
+                  filteredDescription="Requests customers raise from their orders appear here. Try another tab or clear the search."
+                  title="No return requests yet"
+                />
               ) : list.rows.map((row) => (
                 <TableRow key={row.id} onClick={() => void openReturn(row)}>
                   <TableCell><span style={{ fontWeight: 600, fontFamily: 'ui-monospace, monospace' }}>{row.rmaNumber}</span></TableCell>
                   <TableCell>{row.orderNumber}</TableCell>
                   <TableCell>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>{row.customerName}</div>
-                    <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>{row.customerEmail}</div>
+                    <div className="text-[13px] font-semibold">{row.customerName}</div>
+                    <div className="text-[12px] text-secondary">{row.customerEmail}</div>
                   </TableCell>
                   <TableCell>{TYPE_LABEL[row.type]}</TableCell>
                   <TableCell>{row.itemCount}</TableCell>
@@ -403,7 +403,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                     {row.duePaise > 0 && <div style={{ fontSize: 12, color: 'var(--tuw-warning-600, #B45309)' }}>{rupees(row.duePaise)} due</div>}
                   </TableCell>
                   <TableCell><Badge variant={STATUS_BADGE[row.status]}>{STATUS_LABEL[row.status]}</Badge></TableCell>
-                  <TableCell><span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>{when(row.createdAt)}</span></TableCell>
+                  <TableCell><span className="text-[12px] text-secondary">{when(row.createdAt)}</span></TableCell>
                   <TableCell align="right">
                     <Button
                       variant="ghost"
@@ -430,13 +430,13 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         width="560px"
         footer={
           detail && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+            <div className="flex flex-col gap-[10px] w-full">
               {!canManage ? (
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
+                <p className="text-[12px] text-secondary m-0">
                   Read-only: approving, restocking and refunding need the return.manage permission.
                 </p>
               ) : refundOpen ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="flex flex-col gap-[10px]">
                   <Select
                     label="Refund method"
                     value={refundMethod}
@@ -456,16 +456,16 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                       maxLength={60}
                     />
                   )}
-                  <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
-                    Demo gateway — no money moves. Only a masked destination is stored.
+                  <p className="text-[12px] text-secondary m-0">
+                    Only a masked destination is stored.
                   </p>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="flex gap-[8px] flex-wrap">
                     <Button variant="danger" size="sm" disabled={busy} onClick={() => void refund()}>{busy ? 'Refunding…' : 'Issue refund'}</Button>
                     <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setRefundOpen(false); refundKey.current = null; }}>Not now</Button>
                   </div>
                 </div>
               ) : rejecting ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="flex flex-col gap-[8px]">
                   <Textarea
                     label="Why is it refused? (the customer sees this)"
                     placeholder="e.g. Photos show the print is undamaged; outside the 7-day window."
@@ -474,7 +474,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                     maxLength={255}
                     rows={3}
                   />
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="flex gap-[8px] flex-wrap">
                     <Button variant="danger" size="sm" disabled={busy || rejectionReason.trim().length < 3} onClick={() => void move('rejected')}>
                       {busy ? 'Rejecting…' : 'Reject request'}
                     </Button>
@@ -486,8 +486,8 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                   {detail.allowedNext.length > 0 && (
                     <Input label="Note for the history (optional)" placeholder="e.g. Pickup booked with Blue Dart" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
                   )}
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="flex gap-[8px] flex-wrap justify-between">
+                    <div className="flex gap-[8px] flex-wrap">
                       {canCancelHere && (
                         <Button variant="secondary" size="sm" disabled={busy} onClick={() => void move('cancelled')}>Cancel request</Button>
                       )}
@@ -498,7 +498,7 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                         <Button variant="secondary" size="sm" disabled={busy} onClick={() => setRefundOpen(true)}>Refund instead</Button>
                       )}
                     </div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <div className="flex gap-[8px] flex-wrap">
                       {decidable.filter((s) => s !== 'rejected').map((to) => (
                         <Button
                           key={to}
@@ -514,8 +514,8 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
                     </div>
                   </div>
                   {detail.status === 'approved' && detail.duePaise > 0 && (
-                    <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
-                      {rupees(detail.duePaise)} difference is due from the customer on {detail.replacementOrderNumber}; the account page collects it (demo checkout).
+                    <p className="text-[12px] text-secondary m-0">
+                      {rupees(detail.duePaise)} difference is due from the customer on {detail.replacementOrderNumber}; the customer pays it from their account page.
                     </p>
                   )}
                 </>
@@ -525,25 +525,25 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
         }
       >
         {detail && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <div className="flex flex-col gap-[24px]">
+            <div className="flex gap-[16px] items-start flex-wrap">
               <div>
-                <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Status</span>
+                <span className="text-[11px] uppercase text-secondary block">Status</span>
                 <Badge variant={STATUS_BADGE[detail.status]}>{STATUS_LABEL[detail.status]}</Badge>
               </div>
               <div>
-                <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Type</span>
+                <span className="text-[11px] uppercase text-secondary block">Type</span>
                 <Badge variant="info">{TYPE_LABEL[detail.type]}</Badge>
-                <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 4 }}>Resolution: {detail.resolution}</div>
+                <div className="text-[12px] text-secondary mt-[4px]">Resolution: {detail.resolution}</div>
               </div>
               <div>
-                <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Difference</span>
+                <span className="text-[11px] uppercase text-secondary block">Difference</span>
                 <span className="tuw-tabular-nums" style={{ fontSize: 14, fontWeight: 600 }}>{detail.priceDifferencePaise === 0 ? 'None' : rupees(detail.priceDifferencePaise)}</span>
                 {detail.duePaise > 0 && <div style={{ fontSize: 12, color: 'var(--tuw-warning-600, #B45309)' }}>{rupees(detail.duePaise)} unpaid</div>}
               </div>
               {detail.refundId && (
                 <div>
-                  <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Refund</span>
+                  <span className="text-[11px] uppercase text-secondary block">Refund</span>
                   <Badge variant="success">Issued</Badge>
                   <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 4, fontFamily: 'ui-monospace, monospace' }}>{detail.refundId.slice(0, 8)}…</div>
                 </div>
@@ -552,19 +552,19 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, fontSize: 13 }}>
               <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)' }}>Customer</div>
-                <div style={{ fontWeight: 600 }}>{detail.customerName}</div>
-                <div style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>{detail.customerEmail || '—'}</div>
+                <div className="text-[11px] uppercase text-secondary">Customer</div>
+                <div className="font-semibold">{detail.customerName}</div>
+                <div className="text-secondary">{detail.customerEmail || '—'}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)' }}>Order</div>
-                <div style={{ fontWeight: 600 }}>{detail.orderNumber}</div>
-                <div style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>{detail.orderStatus} · delivered {detail.deliveredAt ? when(detail.deliveredAt) : '—'}</div>
+                <div className="text-[11px] uppercase text-secondary">Order</div>
+                <div className="font-semibold">{detail.orderNumber}</div>
+                <div className="text-secondary">{detail.orderStatus} · delivered {detail.deliveredAt ? when(detail.deliveredAt) : '—'}</div>
               </div>
               <div>
-                <div style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)' }}>Pickup</div>
-                <div style={{ fontWeight: 600 }}>{detail.carrier || 'Not booked'}</div>
-                <div style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>{detail.trackingNumber || '—'}</div>
+                <div className="text-[11px] uppercase text-secondary">Pickup</div>
+                <div className="font-semibold">{detail.carrier || 'Not booked'}</div>
+                <div className="text-secondary">{detail.trackingNumber || '—'}</div>
               </div>
             </div>
 
@@ -575,32 +575,32 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
             )}
 
             {detail.rejectionReason && (
-              <DrawerSection title="Refusal Reason" titleGap={8}>
+              <DrawerSection title="Refusal reason" titleGap={8}>
                 <p style={{ fontSize: 13, margin: 0, color: 'var(--tuw-danger-700, #B91C1C)' }}>{detail.rejectionReason}</p>
               </DrawerSection>
             )}
 
             <DrawerSection title={`Items (${detail.lines.length})`} titleGap={12}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="flex flex-col gap-[10px]">
                 {detail.lines.map((line) => (
                   <ItemsRow
                     key={line.id}
                     left={
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{line.productName}</div>
-                        <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                        <div className="text-[14px] font-semibold text-primary">{line.productName}</div>
+                        <div className="text-[12px] text-secondary">
                           {line.variantLabel} · Qty {line.qty} · {REASON_LABEL[line.reasonCode] ?? line.reasonCode}
                         </div>
                         {line.exchangeVariantLabel && (
-                          <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>Wants instead: {line.exchangeVariantLabel}</div>
+                          <div className="text-[12px] text-secondary">Wants instead: {line.exchangeVariantLabel}</div>
                         )}
                         {line.conditionNote && (
-                          <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 2 }}>“{line.conditionNote}”</div>
+                          <div className="text-[12px] text-secondary mt-[2px]">“{line.conditionNote}”</div>
                         )}
                       </div>
                     }
                     right={
-                      <div style={{ minWidth: 170 }}>
+                      <div className="min-w-[170px]">
                         {canManage && !linesLocked ? (
                           <Select
                             aria-label={`Disposition for ${line.productName}`}
@@ -626,29 +626,31 @@ export default function ReturnsView({ initial, perms, openRma }: { initial: List
 
             <DrawerSection title={`Evidence (${detail.evidence.length})`} titleGap={12}>
               {detail.evidence.length === 0 ? (
-                <p style={{ fontSize: 13, margin: 0, color: 'var(--tuw-text-secondary, #5D6772)' }}>No photos attached.</p>
+                <p className="text-[13px] m-0 text-secondary">No photos attached.</p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div className="flex flex-col gap-[8px]">
                   {detail.evidence.map((file) => (
-                    <div key={file.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 }}>
+                    <div key={file.id} className="flex justify-between gap-[12px] text-[13px]">
                       <span>{file.filename ?? 'Photo'}</span>
                       <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, color: 'var(--tuw-text-secondary, #5D6772)' }} title={file.url}>{file.url}</span>
                     </div>
                   ))}
-                  <p style={{ fontSize: 12, margin: 0, color: 'var(--tuw-text-secondary, #5D6772)' }}>
-                    Demo uploads: files are recorded as demo:
-                  </p>
+                  {detail.evidence.some((f) => f.url.startsWith('demo:')) && (
+                    <p className="text-[12px] m-0 text-secondary">
+                      Photo uploads aren’t connected yet, so only the file names were recorded.
+                    </p>
+                  )}
                 </div>
               )}
             </DrawerSection>
 
             <DrawerSection title={`History (${detail.history.length})`} titleGap={12}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="flex flex-col gap-[8px]">
                 {detail.history.map((h, i) => (
-                  <div key={`${h.at}-${i}`} style={{ fontSize: 12, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <span style={{ color: 'var(--tuw-text-secondary, #5D6772)', minWidth: 140 }}>{when(h.at)}</span>
-                    <span style={{ fontWeight: 600 }}>{h.from ? `${STATUS_LABEL[h.from as ReturnStatus] ?? h.from} → ` : ''}{STATUS_LABEL[h.to as ReturnStatus] ?? h.to}</span>
-                    <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>{h.actor}{h.note ? ` — ${h.note}` : ''}</span>
+                  <div key={`${h.at}-${i}`} className="text-[12px] flex gap-[8px] flex-wrap">
+                    <span className="text-secondary min-w-[140px]">{when(h.at)}</span>
+                    <span className="font-semibold">{h.from ? `${STATUS_LABEL[h.from as ReturnStatus] ?? h.from} → ` : ''}{STATUS_LABEL[h.to as ReturnStatus] ?? h.to}</span>
+                    <span className="text-secondary">{h.actor}{h.note ? ` — ${h.note}` : ''}</span>
                   </div>
                 ))}
               </div>
