@@ -12,7 +12,6 @@ import { ReportCard, ShareBars, Tile, TabToolbar } from './ReportBits';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Two-part bar comparing new and returning buyers. */
 function Split({ a, b, aLabel, bLabel, format }: { a: number; b: number; aLabel: string; bLabel: string; format: (v: number) => string }) {
   const total = a + b;
   const pa = total ? (a / total) * 100 : 0;

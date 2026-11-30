@@ -11,11 +11,6 @@ const PREFIX = 'db:';
 
 const POLL_MS = 15_000;
 
-/**
- * Staff alerts, kept live: fetched on load, every 15 seconds while the tab is
- * visible, straight away when the tab comes back, and whenever the panel opens.
- * `fresh` lists alerts that arrived since the previous fetch (for toasts).
- */
 export function useStaffAlerts(open: boolean): { items: Notification[]; remote: RemoteReadState; fresh: Notification[]; refresh: () => void } {
   const [items, setItems] = React.useState<Notification[]>([]);
   const [readIds, setReadIds] = React.useState<ReadonlySet<string>>(new Set());
@@ -39,7 +34,6 @@ export function useStaffAlerts(open: boolean): { items: Notification[]; remote: 
         ...(n.link ? { href: n.link } : {}),
       })) as Notification[];
       const read = new Set(result.data.filter((n) => n.read).map((n) => `${PREFIX}${n.id}`));
-      // First load only records what exists; later loads report genuinely new unread alerts.
       if (seen.current) {
         const arrived = next.filter((n) => !seen.current!.has(n.id) && !read.has(n.id));
         if (arrived.length) setFresh(arrived);
@@ -58,7 +52,6 @@ export function useStaffAlerts(open: boolean): { items: Notification[]; remote: 
     const id = window.setInterval(tick, POLL_MS);
     document.addEventListener('visibilitychange', tick);
     window.addEventListener('focus', tick);
-    // The Notifications page or another admin tab changed something: refresh now.
     const offSync = onNotificationsChanged(() => void load());
     return () => {
       offSync();

@@ -19,7 +19,6 @@ const CATEGORIES = [
   { value: 'marketing', label: 'Marketing' },
 ] as const;
 
-/** Icon and colour per kind of alert. */
 const KIND_STYLE: Record<string, { icon: React.ElementType; bg: string; fg: string }> = {
   order: { icon: ShoppingBag, bg: 'var(--tuw-bg-selected, #F8F5FF)', fg: 'var(--tuw-action-primary, #7539FF)' },
   cart: { icon: ShoppingBag, bg: 'var(--tuw-bg-selected, #F8F5FF)', fg: 'var(--tuw-action-primary, #7539FF)' },
@@ -42,7 +41,6 @@ function dayGroup(iso: string): 'Today' | 'Yesterday' | 'Earlier' {
 }
 const fullTime = (iso: string) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
-/** Tells the bell and other tabs; they re-fetch straight away. */
 const announce = () => announceNotificationsChanged();
 
 export default function NotificationsView({ items, retentionDays }: { items: NotificationDto[]; retentionDays: number }) {
@@ -54,7 +52,6 @@ export default function NotificationsView({ items, retentionDays }: { items: Not
   const [updatedAt, setUpdatedAt] = React.useState<number>(() => Date.now());
   const [, tick] = React.useState(0);
 
-  // Live: pull new alerts every 15s while visible (and when the tab comes back).
   React.useEffect(() => {
     let live = true;
     const load = async (force = false) => {
@@ -63,11 +60,9 @@ export default function NotificationsView({ items, retentionDays }: { items: Not
       if (!live || !result.ok) return;
       setRows((current) => {
         const known = new Map(current.map((r) => [r.id, r]));
-        // The server is the source of truth for read state (the bell or another tab may have changed it).
         const merged = result.data.map((r) => ({ ...r, read: r.read }));
         void known;
         const ids = new Set(merged.map((r) => r.id));
-        // Keep older rows the short live list doesn't include.
         return [...merged, ...current.filter((r) => !ids.has(r.id))];
       });
       setUpdatedAt(Date.now());

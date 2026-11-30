@@ -16,7 +16,6 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
     customers.listCustomers({ q, page, perPage: perPage ?? 10 }),
     customers.customerStats(),
     validId ? customers.getCustomerDetail(validId).catch(() => null) : Promise.resolve(null),
-    // Order history needs order access too; without it the profile simply hides the list.
     validId && claims.perms.includes('order.view') ? adminCustomerOrders(validId).catch(() => null) : Promise.resolve(null),
   ]);
   return <CustomersView list={list} stats={stats} detail={detail} history={history ? { ...history, profileId: validId! } : null} storefrontOrigin={process.env.STOREFRONT_URL ?? ''} selectedId={params.customer ?? null} query={q ?? ''} />;

@@ -7,22 +7,17 @@ import EmptyState from './EmptyState';
 
 export interface TableEmptyRowProps {
   colSpan: number;
-  /** True when filters or a search are hiding rows (vs. nothing recorded yet). */
   filtered?: boolean;
-  /** Shown when nothing exists yet, e.g. "No orders yet". */
   title: string;
   description?: string;
-  /** Shown when filters hide everything. */
   filteredTitle?: string;
   filteredDescription?: string;
   icon?: React.ReactNode;
   actionLabel?: string;
   onAction?: () => void;
-  /** Rows are being fetched: shows a quiet loading line instead. */
   loading?: boolean;
 }
 
-/** One full-width row for an empty table: "nothing yet" and "no matches" read differently. */
 export default function TableEmptyRow({
   colSpan, filtered = false, title, description, filteredTitle = 'No matches', filteredDescription = 'Try a different search or clear the filters.',
   icon, actionLabel, onAction, loading = false,

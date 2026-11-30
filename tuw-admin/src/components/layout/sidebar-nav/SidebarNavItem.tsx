@@ -15,11 +15,9 @@ export interface SidebarNavItemDef {
   match: string[];
 }
 
-/** A live count beside a nav item. */
 export interface SidebarBadge {
   count: number;
   tone: 'brand' | 'danger';
-  /** Spoken with the count, e.g. "3 paid orders waiting to be confirmed". */
   hint: string;
 }
 

@@ -21,7 +21,6 @@ export const PAYMENT_LABEL: Record<AdminOrderDetail['paymentStatus'], string> = 
 const METHOD_LABEL: Record<string, string> = { card: 'Card', upi: 'UPI', cod: 'Cash on delivery', netbanking: 'Netbanking', wallet: 'Wallet' };
 const PROVIDER_LABEL: Record<string, string> = { mock: 'Sandbox', razorpay: 'Razorpay' };
 
-/** The happy path an order walks; the timeline lights each step as it happens. */
 const STEPS: { status: OrderStatus; label: string }[] = [
   { status: 'pending', label: 'Order placed' },
   { status: 'confirmed', label: 'Confirmed' },
@@ -93,7 +92,6 @@ function Thumb({ src, alt }: { src: string | null; alt: string }) {
   return (
     <div style={{ width: 56, height: 70, flexShrink: 0, borderRadius: 8, overflow: 'hidden', background: C.subtle, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       {src && !broken ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} width={56} height={70} onError={() => setBroken(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       ) : (
         <Package size={20} color={C.faint} aria-hidden="true" />
@@ -102,7 +100,6 @@ function Thumb({ src, alt }: { src: string | null; alt: string }) {
   );
 }
 
-/** Live order timeline: every step with its time, the current one pulsing, what's left greyed out. */
 function Timeline({ detail }: { detail: AdminOrderDetail }) {
   const reachedAt = new Map<OrderStatus, string>();
   reachedAt.set('pending', detail.createdAt);
@@ -114,7 +111,6 @@ function Timeline({ detail }: { detail: AdminOrderDetail }) {
   const currentIdx = stopped
     ? Math.max(0, ...STEPS.map((s, i) => (reachedAt.has(s.status) ? i : 0)))
     : Math.max(0, STEPS.findIndex((s) => s.status === detail.status));
-  // A step counts as done if the order passed it, even if the step was skipped (e.g. confirmed → shipped).
   const steps = STEPS.map((s, i) => ({ ...s, at: reachedAt.get(s.status) ?? null, state: i < currentIdx ? 'done' : i === currentIdx ? (stopped ? 'done' : detail.status === 'delivered' ? 'done' : 'current') : 'todo' }));
   if (stopped) steps.splice(currentIdx + 1, steps.length, { status: detail.status, label: STATUS_LABEL[detail.status], at: reachedAt.get(detail.status) ?? null, state: 'stopped' });
 

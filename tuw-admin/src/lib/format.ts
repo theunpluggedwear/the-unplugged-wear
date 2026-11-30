@@ -5,11 +5,6 @@ import type { CSSProperties } from 'react';
 import { formatINRFixed } from '@tuw/heart/platform/money';
 export { formatINRFixed as formatINR } from '@tuw/heart/platform/money';
 
-/**
- * Format an amount in rupees (₹1,234.50). Reports and dashboard figures come
- * straight from DECIMAL(12,2) columns, i.e. rupees; formatINR expects paise,
- * so passing rupees to it showed every figure 100× too small.
- */
 export const formatRupees = (rupees: number): string => formatINRFixed(Math.round(rupees * 100));
 
 
@@ -33,7 +28,6 @@ export function formatDateTime(d: string | Date): string {
   }).format(date);
 }
 
-/** Indian mobile for display: "+91 98765 43210". Anything else is shown as typed. */
 export function formatPhone(raw: string): string {
   const digits = raw.replace(/\D/g, "");
   const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 11 && digits.startsWith("0") ? digits.slice(1) : digits;

@@ -5,17 +5,12 @@ import React, { useId, useState } from 'react';
 export type KpiChartKind = 'area' | 'bar' | 'line';
 
 interface KpiChartProps {
-  /** One value per day, oldest first. */
   values: number[];
-  /** IST dates (YYYY-MM-DD) matching `values`. */
   days?: string[];
   kind: KpiChartKind;
-  /** Formats a value for the tooltip, e.g. rupees or a count. */
   format: (value: number) => string;
-  /** Accessible name, e.g. "Orders per day". */
   label: string;
   tone?: 'up' | 'down';
-  /** Sum the period under the chart (makes sense for revenue and orders, not averages or rates). */
   showTotal?: boolean;
 }
 
@@ -26,11 +21,6 @@ const PAD_TOP = 6;
 const dayLabel = (ymd?: string) =>
   ymd ? new Date(`${ymd}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
 
-/**
- * Small, real chart for a KPI card: bars for counts, an area for money, a line
- * for rates. Hover or focus a day to read its value; an all-zero period says
- * so instead of drawing a made-up curve.
- */
 export function KpiChart({ values, days, kind, format, label, tone = 'up', showTotal = false }: KpiChartProps) {
   const gradId = useId();
   const [active, setActive] = useState<number | null>(null);

@@ -12,10 +12,6 @@ export interface BreadcrumbProps {
   className?: string;
 }
 
-/**
- * Always one line: earlier steps keep their full width, the current page
- * (already the page title) shortens with an ellipsis when space runs out.
- */
 export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
   return (
     <nav aria-label="Breadcrumbs" className={className}>

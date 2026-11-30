@@ -16,9 +16,7 @@ function seconds(s: number | null): string {
   return `${m} min ${Math.round(s % 60)} s`;
 }
 
-/** Steps from visit to payment, each bar sized against the first step. */
 function Funnel({ steps, reliable }: { steps: Array<{ step: string; count: number }>; reliable: boolean }) {
-  // Normally sized against visits; when visits weren't tracked, against the biggest step so bars stay honest.
   const first = reliable ? (steps[0]?.count ?? 0) : Math.max(0, ...steps.map((s) => s.count));
   return (
     <ol className="m-0 flex list-none flex-col gap-2.5 p-0">

@@ -63,7 +63,6 @@ export default function SalesView({ data, period, storefrontOrigin }: { data: Re
                     <span className="w-5 text-right text-[12px] text-secondary tabular-nums">{i + 1}</span>
                     <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-canvas">
                       {p.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={img(p.image) ?? ''} alt="" width={40} height={40} className="size-full object-cover" />
                       ) : <Package size={16} className="text-secondary" aria-hidden="true" />}
                     </span>

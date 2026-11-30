@@ -62,7 +62,6 @@ export interface DashboardSummary {
   netCapturedRevenue: number;
   revenueMetric: RevenueMetricDefinition;
   deltas: { revenue: number; orders: number; averageOrder: number; conversion: number };
-  /** Day-by-day values behind each KPI card; `days` are IST dates (YYYY-MM-DD) when live. */
   kpiSeries: { days?: string[]; revenue: number[]; orders: number[]; averageOrder: number[]; conversion: number[] };
   trend: Array<{ day: string; value: number; previous: number }>;
   inventoryAlerts: Array<{ name: string; unitsLeft: number; threshold: number; velocityPerDay: number }>;
@@ -275,11 +274,6 @@ export type DashboardKpis = Pick<DashboardSummary,
 
 const IST_DAY = (column: ReturnType<typeof sql.raw>) => sql`(${column} AT TIME ZONE 'Asia/Kolkata')::date`;
 
-/**
- * Per-day KPI values read live from orders, payments, refunds and sessions
- * (the daily_stats rollup can lag). The chosen range is used when given,
- * capped to its last 31 days; otherwise the last 7 days ending today (IST).
- */
 export async function liveKpiSeries(db: ReturnType<typeof getDb>, range?: DateRangeFilter, maxDays = 31): Promise<DashboardSummary['kpiSeries']> {
   const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
   const end = range?.to && /^\d{4}-\d{2}-\d{2}$/.test(range.to) && range.to < today ? range.to : today;
@@ -353,7 +347,6 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
 
 export async function getDashboardSales(range?: DateRangeFilter): Promise<DashboardSummary['trend']> {
   const db = getDb();
-  // Live per-day net revenue for this period and the one just before it (same length).
   const current = await liveKpiSeries(db, range);
   const days = current.days ?? [];
   const len = days.length;
@@ -419,7 +412,6 @@ export async function getDashboardRecent(range?: DateRangeFilter): Promise<Dashb
     order_number: string; customer_name: string; total: string; status: DashboardOrderStatus;
   }>(sql`
     SELECT o.order_number,
-      -- Guest name, else the account holder's name, else the name on the address, else their email.
       COALESCE(NULLIF(o.guest_name, ''), NULLIF(trim(concat_ws(' ', pr.first_name, pr.last_name)), ''),
                NULLIF(o.shipping_address->>'fullName', ''), u.email, 'Customer') AS customer_name,
       o.grand_total AS total, o.status

@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { RotateCcw } from 'lucide-react';
 import { Button, ContentCard } from '@/components/ui';
 
-/** Browser-only preferences this admin keeps; clearing them restores the defaults. */
 const KEYS = ['tuw_admin_open_groups', 'tuw_admin_sidebar_collapsed', 'tuw_admin_v2_product_editor', 'tuw_search_frequent'];
 
 export default function ResetDemoCard() {

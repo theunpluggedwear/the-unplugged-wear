@@ -17,7 +17,6 @@ import { Plus } from 'lucide-react';
 import { useAccountPage } from './AccountShell';
 import { ADDRESS_LABELS, EMPTY_ADDRESS_FORM, type AddressForm } from './account-helpers';
 
-// Match the Input primitive used by the rest of this form.
 const FIELD_LABEL = 'text-xs font-semibold tracking-wider uppercase text-[#5A5A5A]';
 const FIELD_INPUT =
   'h-11 px-3.5 text-sm rounded-lg border border-[#E2DDCF] bg-white text-store-charcoal placeholder:text-[#A0AEC0] hover:border-[#B5AEA1] focus:border-store-charcoal focus:ring-2 focus:ring-store-charcoal/10 outline-none transition-colors';

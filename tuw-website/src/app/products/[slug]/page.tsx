@@ -123,17 +123,12 @@ export default async function ProductDetailPage({
     keys.forEach((k) => seen.add(k));
     return true;
   });
-  // Questions the page already answers (Care row, Delivery & returns block)
-  // are left out, so the FAQ only adds what isn't said elsewhere.
   const ANSWERED_ELSEWHERE = /\b(wash|washing|care|clean|iron|dry|return|exchange|refund|deliver|delivery|shipping|ship|arrive)\w*/i;
   const pageFaqs = faqs.filter((f) => !ANSWERED_ELSEWHERE.test(f.question));
 
   const type = productTypeOf(product);
   const categoryName = categoryLabel(product.category);
   const specTable = product.specTable ?? specTableFor(product, type);
-  // A plain two-column spec table becomes a compact row in the buy panel. Rows
-  // already shown elsewhere are left out: sizes and colours (subtitle), "Made"
-  // (delivery block), fabric/material and weight (the Fabric & weight row).
   const REPEATED = /^(sizes?|colou?rs?( offered)?|made|fabric( composition)?|material|composition|(approximate )?weight)$/i;
   const [labelKey, valueKey] = specTable.columns.map((c) => c.key);
   const panelSpecs =

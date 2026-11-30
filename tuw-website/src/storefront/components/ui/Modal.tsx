@@ -85,11 +85,6 @@ export default function Modal({
 
   if (!isOpen || typeof document === 'undefined') return null;
 
-  // Portalled to <body>: a page section with a transform (scroll-reveal,
-  // page-entrance animations) would otherwise pin this "fixed" overlay to
-  // that section instead of the screen, clipping the dialog and backdrop.
-  // The card centres with m-auto (not flex centring) so a dialog taller than
-  // the screen scrolls from its top instead of losing it above the edge.
   return createPortal(
     <div
       role="dialog"

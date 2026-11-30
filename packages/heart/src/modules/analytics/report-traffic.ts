@@ -8,11 +8,9 @@ const bounds = (p: ReportPeriod) => ({ from: new Date(`${p.from}T00:00:00+05:30`
 const IST = (col: string) => sql.raw(`(${col} AT TIME ZONE 'Asia/Kolkata')::date`);
 
 export interface ReportTraffic {
-  /** Whether the storefront is currently allowed to record visits (Settings → General). */
   trackingEnabled: boolean;
   totals: { sessions: number; visitors: number; pageViews: number; pagesPerSession: number | null; avgSeconds: number | null };
   daily: Array<{ day: string; sessions: number; pageViews: number }>;
-  /** Step counts for the period: visits → product views → bag adds → orders placed → paid. */
   funnel: Array<{ step: string; count: number }>;
   landingPages: Array<{ page: string; sessions: number }>;
   topPages: Array<{ page: string; views: number }>;
@@ -27,7 +25,6 @@ export interface ReportSearch {
   zeroResultTerms: Array<{ term: string; searches: number; lastAt: string }>;
 }
 
-/** Turns a referrer URL into a readable source: "google.com", "instagram.com" or "Direct". */
 function sourceOf(ref: string): string {
   try { return new URL(ref).hostname.replace(/^www\./, '') || 'Direct'; } catch { return ref.slice(0, 60) || 'Direct'; }
 }
@@ -76,7 +73,6 @@ export async function getReportTraffic(period: ReportPeriod): Promise<ReportTraf
   const t = totals.rows[0];
   const sessions = t?.sessions ?? 0;
   const views = t?.views ?? 0;
-  // Group referrers by site; internal and empty referrers count as direct visits.
   const bySource = new Map<string, number>();
   for (const r of refs.rows) {
     const src = r.referrer ? sourceOf(r.referrer) : 'Direct';

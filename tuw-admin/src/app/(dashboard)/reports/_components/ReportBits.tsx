@@ -3,7 +3,6 @@
 import React from 'react';
 import { ContentCard } from '@/components/ui';
 
-/** Card with a title row, used by every report tab. */
 export function ReportCard({ title, hint, action, children }: { title: string; hint?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <ContentCard>
@@ -19,7 +18,6 @@ export function ReportCard({ title, hint, action, children }: { title: string; h
   );
 }
 
-/** Small number tile for the top of a tab. */
 export function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-card border border-subtle bg-surface p-4">
@@ -32,7 +30,6 @@ export function Tile({ label, value, hint }: { label: string; value: string; hin
 
 export const PALETTE = ['#7539FF', '#175CD3', '#10B981', '#F59E0B', '#EC4899', '#0EA5E9', '#84CC16', '#5D6772'];
 
-/** Horizontal share bars: label, value and % of the total. */
 export function ShareBars({ rows, empty }: {
   rows: Array<{ key: string; label: React.ReactNode; value: number; display: string; sub?: string; color?: string }>;
   empty: string;
@@ -67,7 +64,6 @@ export function ShareBars({ rows, empty }: {
   );
 }
 
-/** Vertical bars for small ordered categories (e.g. sizes XS → XXL). */
 export function ColumnBars({ rows, empty, unit }: { rows: Array<{ key: string; label: string; value: number }>; empty: string; unit: string }) {
   const max = Math.max(0, ...rows.map((r) => r.value));
   if (!rows.length || max <= 0) return <p className="m-0 py-6 text-center text-[13px] text-secondary">{empty}</p>;
@@ -90,12 +86,10 @@ export type CsvSection = { title: string; header: string[]; rows: Array<Array<st
 
 const csvCell = (v: string | number | null | undefined) => {
   const s = v === null || v === undefined ? '' : String(v);
-  // Quote when needed; neutralise spreadsheet formulas.
   const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 };
 
-/** Downloads every section of a report tab as one CSV, sections separated by a blank line. */
 export function ExportCsvButton({ filename, sections }: { filename: string; sections: CsvSection[] }) {
   const download = () => {
     const lines: string[] = [];
@@ -125,7 +119,6 @@ export function ExportCsvButton({ filename, sections }: { filename: string; sect
   );
 }
 
-/** Row above a tab's content: what period it covers, and the CSV download. */
 export function TabToolbar({ label, filename, sections }: { label: string; filename: string; sections: CsvSection[] }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * Keeps every notification view in step: the sidebar bell, the Notifications
- * page and other open admin tabs. Call `announceNotificationsChanged()` after
- * marking anything read; `onNotificationsChanged()` re-fetches on any change.
- */
 const EVENT = 'tuw:notifications-changed';
 const CHANNEL = 'tuw-admin-notifications';
 

@@ -43,8 +43,6 @@ interface DashboardLiveViewProps {
 function deltaView(value: number) {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return {
-    // Against a near-empty previous period the percentage is huge and
-    // meaningless (₹2 → ₹4,398 is +219,800%); cap what we print.
     text: Math.abs(value) >= 1000 ? `${sign}999%+` : `${sign}${Math.abs(value).toFixed(1)}%`,
     tone: (value < 0 ? 'down' : 'up') as 'up' | 'down',
     vs: 'vs previous period',

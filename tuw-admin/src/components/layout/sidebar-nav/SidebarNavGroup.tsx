@@ -15,7 +15,6 @@ interface SidebarNavGroupProps {
   groupActive: boolean;
   stemIdx: number;
   onToggle: (key: string) => void;
-  /** Live counts inside this group, shown on the header while it is folded. */
   pending?: { count: number; tone: 'brand' | 'danger' };
   children: React.ReactNode;
 }

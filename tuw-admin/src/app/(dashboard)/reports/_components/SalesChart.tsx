@@ -13,7 +13,6 @@ const weekday = (ymd: string) => new Date(`${ymd}T00:00:00`).toLocaleDateString(
 const compactRupees = (v: number) =>
   v >= 1_00_000 ? `₹${(v / 1_00_000).toFixed(v >= 10_00_000 ? 0 : 1)}L` : v >= 1000 ? `₹${+(v / 1000).toFixed(1)}k` : `₹${Math.round(v)}`;
 
-/** Rounds the chart's top value up to a friendly number. */
 function niceMax(v: number): number {
   if (v <= 0) return 1000;
   const p = 10 ** Math.floor(Math.log10(v));
@@ -31,17 +30,12 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
   );
 }
 
-/**
- * Net revenue per day: a summary row, then one bar per day for this period
- * with the previous period as a faint bar behind it when comparing.
- */
 export default function SalesChart({ points, compare, previousLabel }: {
   points: Array<{ day: string; value: number; previous: number }>;
   compare: boolean;
   previousLabel: string;
 }) {
   const [active, setActive] = useState<number | null>(null);
-  // Draw at the container's real width so text never stretches.
   const boxRef = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(720);
   useEffect(() => {
@@ -67,7 +61,6 @@ export default function SalesChart({ points, compare, previousLabel }: {
   const y = (v: number) => PAD.top + ih - (Math.max(0, v) / max) * ih;
   const cx = (i: number) => PAD.left + slot * i + slot / 2;
   const ticks = [0, 0.5, 1].map((f) => f * max);
-  // Date labels: as many as fit (~70px each), always the last day, never overlapping.
   const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(iw / 70))));
   const labelled = new Set<number>();
   for (let i = 0; i < n; i += every) labelled.add(i);

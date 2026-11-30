@@ -455,7 +455,6 @@ export default function DesignSystemPage() {
                         }}
                       />
                       <span style={{ fontSize: '11px', color: 'var(--tuw-text-secondary)', fontFamily: 'monospace' }}>
-                        --tuw-space-{key}
                       </span>
                     </div>
                   ))}

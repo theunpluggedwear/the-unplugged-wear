@@ -14,7 +14,6 @@ export interface ReportOperations {
   };
   returns: {
     requests: number; units: number; open: number; rejected: number;
-    /** Returned units ÷ units sold in the period, %. */
     rate: number | null;
     byReason: Array<{ reason: string; units: number }>;
     byType: Array<{ type: string; count: number }>;
@@ -22,18 +21,14 @@ export interface ReportOperations {
   };
   delivery: {
     shipped: number; delivered: number;
-    /** Average hours from order placed to handed to the courier. */
     hoursToShip: number | null;
-    /** Average hours from shipped to delivered. */
     hoursInTransit: number | null;
-    /** Delivered on or before the promised date, of delivered orders that had a promise. */
     onTime: { onTime: number; late: number; rate: number | null };
     byCarrier: Array<{ carrier: string; shipments: number; delivered: number }>;
   };
   carts: { abandoned: number; value: number; reminded: number; recovered: number; recoveredValue: number; recoveryRate: number | null };
 }
 
-/** After-sale health for the period: refunds, returns, delivery speed and abandoned carts. */
 export async function getReportOperations(period: ReportPeriod): Promise<ReportOperations> {
   const db = getDb();
   const { from, to } = bounds(period);

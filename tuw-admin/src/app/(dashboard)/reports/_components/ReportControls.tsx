@@ -16,7 +16,6 @@ const TABS: { key: ReportTab; label: string }[] = [
   { key: 'search', label: 'Search' },
 ];
 
-/** Date range presets, a custom range, the compare toggle and the report tabs — all kept in the URL. */
 export default function ReportControls({ range, from, to, compare, tab, today }: {
   range: RangeKey; from: string; to: string; compare: boolean; tab: ReportTab; today: string;
 }) {

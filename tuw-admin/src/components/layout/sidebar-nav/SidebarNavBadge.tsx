@@ -1,7 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/cn';
 
-/** Live count pill; 99+ keeps it narrow. */
 export default function SidebarNavBadge({ count, tone }: { count: number; tone: 'brand' | 'danger' }) {
   return (
     <span

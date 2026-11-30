@@ -264,7 +264,6 @@ function WishlistButton({ productId, title }: { productId: string; title: string
   );
 }
 
-/** Sizing advice for pieces cut to an oversized fit; null when we have nothing reliable to say. */
 function fitNoteFor(product: Product): string | null {
   const text = `${product.title} ${product.subtitle ?? ''}`;
   if (/oversized/i.test(text)) return 'Oversized fit: take your usual size for the relaxed look, or one size down for a closer fit.';
@@ -272,7 +271,6 @@ function fitNoteFor(product: Product): string | null {
   return null;
 }
 
-/** Details bullets that only repeat the subtitle, badge or Specifications are left out. */
 function detailsWithoutRepeats(details: string[], specs: SpecRow[]): string[] {
   const specLabels = specs.map((s) => s.label.toLowerCase());
   return details.filter((d) => {
@@ -296,7 +294,6 @@ export default function ProductShowcase({
   /** Approved reviews only; null hides the summary. */
   rating?: { average: number; count: number } | null;
   personalizationEnabled?: boolean;
-  /** Compact specifications shown as a panel row (already de-duplicated by the page). */
   specs?: SpecRow[];
 }) {
   const [selectedColor, setSelectedColor] = useState<ProductColor | undefined>(

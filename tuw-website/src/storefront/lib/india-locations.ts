@@ -1,6 +1,3 @@
-// All 28 states and 8 union territories of India, each with its main cities
-// and towns. The city list is a convenience, not a whitelist: couriers deliver
-// to thousands of towns, so the City field also accepts any town typed in.
 
 export const INDIA_LOCATIONS: Record<string, string[]> = {
   'Andaman and Nicobar Islands': ['Port Blair', 'Car Nicobar', 'Diglipur', 'Mayabunder', 'Rangat'],
@@ -43,13 +40,11 @@ export const INDIA_LOCATIONS: Record<string, string[]> = {
 
 export const INDIA_STATES = Object.keys(INDIA_LOCATIONS).sort((a, b) => a.localeCompare(b));
 
-/** Cities for a state, alphabetical; every listed city when no state is chosen. */
 export function citiesFor(state: string): string[] {
   const list = INDIA_LOCATIONS[state] ?? [...new Set(Object.values(INDIA_LOCATIONS).flat())];
   return [...list].sort((a, b) => a.localeCompare(b));
 }
 
-/** The state a city belongs to, when the city is listed under exactly one. */
 export function stateOfCity(city: string): string | null {
   const key = city.trim().toLowerCase();
   const matches = INDIA_STATES.filter((s) => INDIA_LOCATIONS[s]!.some((c) => c.toLowerCase() === key));

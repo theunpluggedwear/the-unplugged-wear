@@ -196,7 +196,6 @@ export default function CustomerProfileBody({
                   >
                     <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-canvas">
                       {o.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={img(o.image) ?? ''} alt="" width={44} height={44} className="size-full object-cover" />
                       ) : <Package size={16} className="text-secondary" aria-hidden="true" />}
                     </span>

@@ -1,4 +1,3 @@
-/** Adds working days; the print floor works Monday–Saturday. */
 function addBusinessDays(from: Date, days: number): Date {
   const date = new Date(from);
   let added = 0;
@@ -9,10 +8,6 @@ function addBusinessDays(from: Date, days: number): Date {
   return date;
 }
 
-/**
- * Promised delivery window: 2–3 working days to print, then the courier —
- * 3–6 days standard, 1–2 express. Same rule the storefront shows.
- */
 export function deliveryWindow(speed: 'standard' | 'express', today = new Date()): { from: string; to: string } {
   const [min, max] = speed === 'express' ? [1, 2] : [3, 6];
   const iso = (d: Date) => d.toISOString().slice(0, 10);

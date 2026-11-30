@@ -22,7 +22,6 @@ const STATUS_COLOR: Record<string, string> = {
 };
 const METHOD_LABEL: Record<string, string> = { upi: 'UPI', card: 'Card', netbanking: 'Netbanking', wallet: 'Wallet', cod: 'Cash on delivery' };
 
-/** % change, or null when there is nothing to compare against. */
 function change(cur: number | null, prev: number | null): number | null {
   if (cur === null || prev === null) return null;
   if (prev === 0) return cur === 0 ? 0 : null;

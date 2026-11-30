@@ -5,7 +5,6 @@ import type { ReportPeriod } from './report-overview.ts';
 
 const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 const bounds = (p: ReportPeriod) => ({ from: new Date(`${p.from}T00:00:00+05:30`), to: new Date(`${p.to}T23:59:59.999+05:30`) });
-/** Paid (or since refunded) orders placed in the period — the sales base for every report here. */
 const SOLD = (from: Date, to: Date) => sql`o.payment_status IN ('paid','refunded') AND o.created_at BETWEEN ${from} AND ${to}`;
 
 export interface ReportSales {
@@ -17,7 +16,6 @@ export interface ReportSales {
   totals: { units: number; revenue: number; discountGiven: number; ordersWithDiscount: number; orders: number };
 }
 
-/** What sold in the period: products, product types, sizes, colours and discount codes. */
 export async function getReportSales(period: ReportPeriod): Promise<ReportSales> {
   const db = getDb();
   const { from, to } = bounds(period);
@@ -71,7 +69,6 @@ export async function getReportSales(period: ReportPeriod): Promise<ReportSales>
 
 export interface ReportCustomers {
   newVsReturning: { newCustomers: number; returningCustomers: number; newRevenue: number; returningRevenue: number };
-  /** Of customers who bought in the period, the share who have bought more than once (ever, up to period end). */
   repeatRate: number | null;
   buyers: number;
   topCustomers: Array<{ key: string; profileId: string | null; name: string; email: string | null; orders: number; spend: number; lastOrderAt: string }>;
@@ -79,11 +76,9 @@ export interface ReportCustomers {
   cities: Array<{ city: string; state: string | null; orders: number; revenue: number }>;
 }
 
-/** Who bought in the period: new vs returning, repeat rate, top customers, where orders went. */
 export async function getReportCustomers(period: ReportPeriod): Promise<ReportCustomers> {
   const db = getDb();
   const { from, to } = bounds(period);
-  // One buyer key per person: their profile, else their account, else the guest email.
   const WHO = sql`COALESCE(o.for_profile_id::text, o.placed_by_user_id::text, lower(o.guest_email))`;
   const [split, top, states, cities] = await Promise.all([
     db.execute<{ new_c: number; ret_c: number; new_rev: string; ret_rev: string; buyers: number; repeaters: number }>(sql`

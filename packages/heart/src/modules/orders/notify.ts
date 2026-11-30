@@ -5,11 +5,6 @@ import { notifyStaff } from '../notifications/index.ts';
 
 const inr = (rupees: string | number) => `₹${Number(rupees).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-/**
- * Tells everyone who can see orders that an order came in. Called once the
- * order is paid, or placed as cash on delivery. Safe to call twice: the
- * dedupe key makes the second call a no-op.
- */
 export async function notifyNewOrder(tx: Transaction, orderId: string): Promise<void> {
   const { rows: [o] } = await tx.execute<{ order_number: string; grand_total: string; payment_status: string; name: string | null; items: number; cod: boolean }>(sql`
     SELECT o.order_number, o.grand_total, o.payment_status,

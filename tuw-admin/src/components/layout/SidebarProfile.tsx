@@ -9,7 +9,6 @@ import { logoutAction } from '@/server/auth-actions';
 import { usePopoverAnimation } from '@/hooks/usePopoverAnimation';
 import { cn } from '@/lib/cn';
 
-/** Signed-in staff member at the foot of the sidebar; opens Settings and Log out. */
 export default function SidebarProfile({ railed }: { railed: boolean }) {
   const router = useRouter();
   const [staff, setStaff] = useState<{ name: string; email: string; roles: string[] } | null>(null);

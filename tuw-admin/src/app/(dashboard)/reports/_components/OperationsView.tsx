@@ -15,7 +15,6 @@ const REASON: Record<string, string> = {
 const REFUND_METHOD: Record<string, string> = { source: 'Original payment', upi: 'UPI payout', bank_transfer: 'Bank transfer' };
 const RETURN_TYPE: Record<string, string> = { exchange: 'Exchange (different size/colour)', replacement: 'Replacement (same item)' };
 
-/** "3 min", "5 h", "2.4 days". */
 function duration(hours: number | null): string {
   if (hours === null) return '—';
   if (hours < 1) return `${Math.max(1, Math.round(hours * 60))} min`;

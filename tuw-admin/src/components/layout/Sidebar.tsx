@@ -20,19 +20,12 @@ interface SidebarProps {
   onToggleCollapsed: () => void;
 }
 
-/**
- * Main admin navigation. Desktop: a sticky column that can shrink to an icon
- * rail. Phones: the same menu slides in as a drawer. Groups work as an
- * accordion: the current page's group opens, the rest stay folded.
- */
 export default function Sidebar({ mobileMenuOpen, onCloseMobileMenu, permissions, counts, collapsed, onToggleCollapsed }: SidebarProps) {
   const pathname = usePathname();
   const groups = visibleNavGroups(permissions);
   const footer = visibleFooterItems(permissions);
   const activeHref = activeNavItem(pathname, permissions)?.href ?? null;
   const activeGroup = getActiveGroupForPath(pathname);
-  // Accordion: one group open at a time. It follows the current page, and a
-  // click on another group header opens that one (or closes the open one).
   const [openGroup, setOpenGroup] = useState<string | null>(activeGroup);
   useEffect(() => { setOpenGroup(activeGroup); }, [activeGroup]);
 
@@ -57,7 +50,6 @@ export default function Sidebar({ mobileMenuOpen, onCloseMobileMenu, permissions
     return { count: badges.reduce((n, b) => n + b.count, 0), tone: badges.some((b) => b.tone === 'danger') ? 'danger' as const : 'brand' as const };
   };
 
-  // On phones the drawer always shows labels.
   const rail = collapsed && !mobileMenuOpen;
 
   return (
@@ -65,10 +57,8 @@ export default function Sidebar({ mobileMenuOpen, onCloseMobileMenu, permissions
       aria-label="Main navigation"
       className={cn(
         'z-[100] flex h-dvh shrink-0 flex-col overflow-visible border-r border-subtle bg-surface transition-[width,transform] duration-200',
-        // Phones: off-canvas drawer.
         'fixed left-0 top-0 w-[280px] max-w-[86vw] max-md:shadow-xl',
         mobileMenuOpen ? 'translate-x-0' : 'max-md:-translate-x-full',
-        // Desktop: sticky column.
         'md:translate-x-0',
         rail ? 'md:w-[72px]' : 'md:w-[248px]',
       )}

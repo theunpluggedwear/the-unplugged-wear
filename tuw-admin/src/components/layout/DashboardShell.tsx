@@ -9,7 +9,6 @@ interface DashboardShellProps {
   children: React.ReactNode;
   permissions: string[];
   counts: AdminNavCounts;
-  /** True while payments run on a sandbox gateway; the top bar says so. */
   sandbox: boolean;
 }
 

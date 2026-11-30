@@ -4,10 +4,6 @@ import { useEffect } from 'react';
 import { AlertTriangle, LayoutDashboard, RefreshCw } from 'lucide-react';
 import { Button, ContentCard, LinkButton } from '@/components/ui';
 
-/**
- * A failed page inside the admin: the sidebar and top bar stay put, only the
- * page area shows this, so staff can retry or move to another section.
- */
 export default function DashboardError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error('Admin page failed:', error);

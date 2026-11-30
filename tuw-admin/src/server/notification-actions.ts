@@ -6,7 +6,6 @@ import { guards } from './session';
 
 
 
-// Alerts are personal: every staff member reads and clears their own.
 const staff = true;
 
 export const listNotificationsAction = guards.action({ staff, input: z.object({}) }, async ({ ctx }) => notifications.listNotifications(ctx.user!.id));

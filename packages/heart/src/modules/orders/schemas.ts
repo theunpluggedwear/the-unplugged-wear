@@ -49,7 +49,6 @@ export const adminStatus = z.object({
   orderNumber: z.string().trim().max(30),
   to: status,
   note: z.string().trim().max(500).optional(),
-  // Required by the server when marking shipped without a tracked shipment.
   carrier: z.string().trim().max(50).optional(),
   trackingNumber: z.string().trim().max(100).optional(),
 });

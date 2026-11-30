@@ -3,7 +3,6 @@ import { sql } from 'drizzle-orm';
 import { getDb } from '../../platform/db/index.ts';
 import { liveKpiSeries } from './service.ts';
 
-/** A report period: inclusive IST dates (YYYY-MM-DD). */
 export interface ReportPeriod { from: string; to: string }
 
 export interface ReportOverviewTotals {
@@ -13,7 +12,6 @@ export interface ReportOverviewTotals {
   orders: number;         // paid orders
   averageOrder: number;   // gross ÷ paid orders
   sessions: number;
-  /** paid orders ÷ sessions, %; null when visits weren't tracked well enough to say. */
   conversion: number | null;
   newCustomers: number;   // accounts whose first paid order falls in the period
   refundRate: number;     // refunds ÷ gross, %
@@ -24,7 +22,6 @@ export interface ReportOverview {
   previous: ReportPeriod;
   current: ReportOverviewTotals;
   prior: ReportOverviewTotals;
-  /** Net revenue per day, this period and the one before, lined up by position. */
   sales: Array<{ day: string; value: number; previous: number }>;
   ordersByStatus: Array<{ status: string; count: number }>;
   paymentMethods: Array<{ method: string; orders: number; amount: number }>;
@@ -35,7 +32,6 @@ const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const at = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
 
-/** The same-length period immediately before `p`. */
 export function previousPeriod(p: ReportPeriod): ReportPeriod {
   const days = Math.round((at(p.to) - at(p.from)) / DAY) + 1;
   return { from: ymd(at(p.from) - days * DAY), to: ymd(at(p.from) - DAY) };
@@ -72,7 +68,6 @@ async function totals(p: ReportPeriod): Promise<ReportOverviewTotals> {
   };
 }
 
-/** Everything the Overview tab of Analytics & reports shows, for one period. */
 export async function getReportOverview(period: ReportPeriod): Promise<ReportOverview> {
   const db = getDb();
   const previous = previousPeriod(period);

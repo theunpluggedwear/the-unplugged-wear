@@ -392,7 +392,6 @@
     min-height: 100%;
     width: 100%;
     max-width: 100%;
-    /* clip (not hidden): stops sideways scroll without breaking position: sticky. */
     overflow-x: clip;
     font-family: var(--font-main);
     color: var(--tuw-text-primary);
@@ -2529,7 +2528,6 @@
   border-left-color: var(--color-nav-guide-active, #C4C4C4);
   border-bottom-color: var(--color-nav-guide-active, #C4C4C4);
 }
-/* Clickable table rows and scroll areas show a clear keyboard focus ring. */
 .tuw-row-clickable { cursor: pointer; }
 .tuw-row-clickable:focus-visible,
 .tuw-table-scroll:focus-visible {
@@ -2537,18 +2535,15 @@
   outline-offset: -2px;
 }
 
-/* Phones: two stat cards per row, compact. Inline sizes need !important to give way. */
 @media (max-width: 680px) {
   .tuw-stat { padding: 14px 14px !important; }
   .tuw-stat-label { font-size: 12px !important; }
   .tuw-stat-value { font-size: 22px !important; line-height: 28px !important; overflow-wrap: anywhere; }
 }
-/* Phones: the page already shows its title; the top bar keeps only the logo and actions. */
 @media (max-width: 767px) {
   .topBarTitle { display: none; }
 }
 
-/* KPI mini charts */
 .home-kpiChart { margin-top: 10px; }
 .home-kpiChartAxis {
   display: flex; justify-content: space-between; gap: 8px; margin-top: 6px;
@@ -2567,7 +2562,6 @@
   background: #fff; border: 2px solid var(--tuw-action-primary, #7539FF);
 }
 
-/* Notifications panel opened from the sidebar bell: sits beside the sidebar. */
 .sidebarNotificationPopover {
   position: fixed; top: 12px; left: 256px; z-index: 120;
   width: 400px; max-width: calc(100vw - 272px); max-height: calc(100dvh - 24px); overflow-y: auto;

@@ -11,10 +11,6 @@ export interface DynamicAccordionFaqProps {
   className?: string;
 }
 
-/**
- * Product questions as thin-line rows, matching the Details / Care rows in
- * the buy panel. All closed to start; one open at a time.
- */
 export default function DynamicAccordionFaq({
   faqs,
   title = 'Frequently asked questions',

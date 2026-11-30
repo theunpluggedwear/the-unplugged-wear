@@ -11,23 +11,14 @@ export interface ComboboxProps {
   options: string[];
   onChange: (value: string) => void;
   placeholder?: string;
-  /** Accept a typed value that isn't in the list (e.g. a small town). */
   allowCustom?: boolean;
   error?: string;
   required?: boolean;
-  /** Extra classes for the text field, so it matches the surrounding form. */
   inputClassName?: string;
-  /** Shown under the list when nothing matches. */
   emptyText?: string;
-  /** Override the label style to match the surrounding form. */
   labelClassName?: string;
 }
 
-/**
- * Searchable dropdown (WAI-ARIA combobox with a listbox popup). Type to filter,
- * ↑/↓ to move, Enter to pick, Escape to close. With `allowCustom`, whatever is
- * typed is kept on blur; without it, the field returns to the last valid pick.
- */
 export default function Combobox({
   id,
   label,
@@ -50,9 +41,6 @@ export default function Combobox({
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
-  // The list is portalled to <body> with fixed positioning, so a scrolling
-  // parent (a modal, a card with overflow) can never clip it. It sits under
-  // the field, or above it when there isn't room below.
   const [place, setPlace] = useState<{ left: number; width: number; top?: number; bottom?: number; maxHeight: number } | null>(null);
   useLayoutEffect(() => {
     if (!open) return;
@@ -74,12 +62,8 @@ export default function Combobox({
     };
   }, [open]);
 
-  // Keep the text in step when the value changes from outside (saved address,
-  // another field clearing this one).
   useEffect(() => setQuery(value), [value]);
 
-  // Latest values for the delayed blur commit, so it never acts on a stale
-  // render (e.g. overwriting a value another field just cleared).
   const latest = useRef({ query, value });
   latest.current = { query, value };
 

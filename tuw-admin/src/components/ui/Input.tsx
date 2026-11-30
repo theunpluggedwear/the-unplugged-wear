@@ -161,7 +161,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             }}
             className={inputClassName}
             {...props}
-            // Search boxes often have no visible label: fall back to the placeholder for screen readers.
             aria-label={props['aria-label'] ?? (label ? undefined : props.placeholder)}
           />
 

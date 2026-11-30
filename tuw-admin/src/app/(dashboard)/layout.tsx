@@ -8,11 +8,9 @@ import { session } from '@/server/session';
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const claims = await session.requireStaff(undefined, '/dashboard');
-  // Badge counts only for staff who can open those pages; a failed read hides the badges.
   const counts = claims.perms.includes('order.view') || claims.perms.includes('shipment.manage')
     ? await adminNavCounts().catch(() => ({ ordersToConfirm: 0, fulfilmentIssues: 0 }))
     : { ordersToConfirm: 0, fulfilmentIssues: 0 };
-  // Payments are "live" only with a real adapter and live keys; otherwise the whole admin is a sandbox.
   const sandbox = !(await getPaymentGateway().then((g) => g.liveReady()).catch(() => false));
   return (
     <DashboardShell

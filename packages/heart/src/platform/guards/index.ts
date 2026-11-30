@@ -28,7 +28,6 @@ export interface GuardOptions<S extends z.ZodTypeAny> {
   permission?: string;
   /** Admin: a role slug such as 'admin'. */
   role?: string;
-  /** Admin: any staff member, no specific permission (e.g. their own notifications). */
   staff?: boolean;
   /** Idempotency scope (DOC/backend/21). Requires an idempotency key. */
   idempotent?: { scope: string; ttlHours?: number };

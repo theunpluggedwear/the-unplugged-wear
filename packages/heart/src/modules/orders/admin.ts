@@ -42,16 +42,11 @@ export interface AdminOrderDetail extends AdminOrderRow {
   subtotalPaise: number;
   shippingPaise: number;
   taxPaise: number;
-  /** GST already inside tax-inclusive prices (from each product's GST rate), after the order discount. */
   includedTaxPaise: number;
   deliverySpeed: 'standard' | 'express';
-  /** Latest payment attempt: gateway reference and capture time. */
   payment: { provider: string; method: string; status: string; transactionId: string | null; paidAt: string | null } | null;
-  /** Customer profile for signed-in orders (opens Customers); null for guests. */
   customerProfileId: string | null;
-  /** Latest shipment, once the order has been handed to a courier. */
   shipment: { carrier: string | null; trackingNumber: string | null; shippedAt: string | null; deliveredAt: string | null } | null;
-  /** Window promised at checkout (YYYY-MM-DD); null on orders placed before it was recorded. */
   deliveryEstimate: { from: string; to: string } | null;
   discountPaise: number;
   discountCode: string | null;
@@ -189,8 +184,6 @@ export async function adminSetOrderStatus(change: StatusChange, actorId: string,
     }
     const note = change.note?.trim().slice(0, 500) || null;
 
-    // Shipping by hand records the parcel, so the customer gets the courier and
-    // tracking number, and delivery later has a date to start the exchange window.
     const carrier = change.carrier?.trim().slice(0, 50) || null;
     const trackingNumber = change.trackingNumber?.trim().slice(0, 100) || null;
     let shipmentId: string | null = null;
@@ -246,7 +239,6 @@ export async function adminSetOrdersStatus(orderNumbers: string[], to: OrderStat
   return { updated, refused };
 }
 
-/** GST inside tax-inclusive line prices: gross × rate / (100 + rate), on each line's share of the discounted subtotal. */
 function includedGst(lines: { qty: number; unit_price: string; tax_rate: string | null }[], subtotal: number, discount: number): number {
   if (subtotal <= 0) return 0;
   return lines.reduce((sum, l) => {
@@ -256,7 +248,6 @@ function includedGst(lines: { qty: number; unit_price: string; tax_rate: string 
   }, 0);
 }
 
-/** Counts for the admin sidebar badges: work waiting on staff right now. */
 export async function adminNavCounts(): Promise<{ ordersToConfirm: number; fulfilmentIssues: number }> {
   const { rows: [r] } = await getDb().execute<{ to_confirm: number; issues: number }>(sql`
     SELECT
@@ -276,10 +267,6 @@ export interface AdminCustomerOrder {
   image: string | null;
 }
 
-/**
- * A customer's orders for their admin profile (newest first), plus the contact
- * details on their latest order — used when the profile has no saved phone or address.
- */
 export async function adminCustomerOrders(profileId: string, limit = 10): Promise<{
   orders: AdminCustomerOrder[];
   total: number;

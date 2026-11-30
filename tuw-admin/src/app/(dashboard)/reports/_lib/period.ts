@@ -1,4 +1,3 @@
-/** Report date ranges. All dates are IST calendar days (YYYY-MM-DD), inclusive. */
 export type RangeKey = '7d' | '30d' | '90d' | 'month' | 'custom';
 export type ReportTab = 'overview' | 'sales' | 'customers' | 'operations' | 'traffic' | 'search';
 
@@ -25,7 +24,6 @@ export interface ResolvedRange {
   tab: ReportTab;
 }
 
-/** Reads ?range, ?from, ?to, ?compare, ?tab. Defaults: last 30 days, compare on, Overview. */
 export function resolveRange(params: Record<string, string | undefined>, now = Date.now()): ResolvedRange {
   const today = todayIst(now);
   const t = Date.parse(`${today}T00:00:00Z`);
@@ -36,7 +34,6 @@ export function resolveRange(params: Record<string, string | undefined>, now = D
     let [from, to] = params.from <= params.to ? [params.from, params.to] : [params.to, params.from];
     if (to > today) to = today;
     if (from > to) from = to;
-    // At most a year at a time.
     if (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`) > 365 * DAY) from = ymd(Date.parse(`${to}T00:00:00Z`) - 365 * DAY);
     return { key, from, to, compare, tab };
   }

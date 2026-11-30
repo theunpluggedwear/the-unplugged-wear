@@ -27,7 +27,6 @@ import {
   Users,
 } from 'lucide-react';
 
-/** Live counts the layout reads from the database; each badge names one. */
 export interface AdminNavCounts {
   ordersToConfirm: number;
   fulfilmentIssues: number;
@@ -38,7 +37,6 @@ export interface AdminNavItem {
   label: string;
   icon: LucideIcon;
   match: string[];
-  /** Shows the named live count when it is above zero. */
   badge?: { count: keyof AdminNavCounts; tone: 'brand' | 'danger'; hint: string };
 }
 
@@ -105,7 +103,6 @@ export const NAV_GROUPS: AdminNavGroup[] = [
   },
 ];
 
-/** Same permission each page checks on the server; the nav only hides what the page would refuse. */
 export const NAV_PERMISSIONS: Readonly<Record<string, string>> = {
   '/orders': 'order.view',
   '/customers': 'customer.view',
@@ -136,7 +133,6 @@ const allowed = (href: string, permissions: string[]) => {
   return !required || permissions.includes(required);
 };
 
-/** The most specific nav entry for a path (so /products/reviews wins over /products). */
 export function activeNavItem(pathname: string, permissions: string[]): { href: string; label: string; group: string | null } | null {
   let best: { href: string; label: string; group: string | null; len: number } | null = null;
   const consider = (item: AdminNavItem, group: string | null) => {

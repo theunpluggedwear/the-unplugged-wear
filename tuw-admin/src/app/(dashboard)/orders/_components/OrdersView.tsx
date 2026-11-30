@@ -78,8 +78,6 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
 
   const [detail, setDetail] = useState<AdminOrderDetail | null>(null);
   const [detailUpdatedAt, setDetailUpdatedAt] = useState<number | null>(null);
-  // Live drawer: re-read the open order every 15s while the tab is visible,
-  // so status moves, payments and tracking made elsewhere show up on their own.
   const openNumber = detail?.orderNumber ?? null;
   useEffect(() => {
     if (!openNumber) return;
@@ -99,7 +97,6 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
   }, [openNumber]);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [note, setNote] = useState('');
-  // Courier + tracking, asked for when the next step is "Mark shipped".
   const [shipCarrier, setShipCarrier] = useState('');
   const [shipTracking, setShipTracking] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -221,7 +218,6 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
     toCsv(rows.filter((o) => selectedIds.has(o.orderNumber)));
     clearSelection();
   };
-  // Printable order list for the packing table: opens the browser print dialog.
   const handlePrintSelected = () => {
     const picked = rows.filter((o) => selectedIds.has(o.orderNumber));
     const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

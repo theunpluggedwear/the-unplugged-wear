@@ -8,7 +8,6 @@ import { useNotifications, useStaffAlerts, NotificationPanel } from '@/component
 import { usePopoverAnimation } from '@/hooks/usePopoverAnimation';
 import { cn } from '@/lib/cn';
 
-/** Bell in the sidebar header: red unread count, panel opens beside the sidebar. */
 export default function SidebarBell({ railed }: { railed: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -18,7 +17,6 @@ export default function SidebarBell({ railed }: { railed: boolean }) {
   const unread = repo.unreadCount;
   const { showToast } = useToast();
 
-  // Pop a toast for alerts that just arrived (not on first load).
   useEffect(() => {
     if (!alerts.fresh.length) return;
     const list = alerts.fresh;
@@ -29,14 +27,12 @@ export default function SidebarBell({ railed }: { railed: boolean }) {
     }
   }, [alerts.fresh, showToast]);
 
-  // Unread count in the browser tab, e.g. "(3) The Unplugged Wear — Admin".
   const baseTitle = useRef<string | null>(null);
   useEffect(() => {
     const strip = (t: string) => t.replace(/^\(\d+\+?\)\s*/, '');
     baseTitle.current = strip(document.title);
     const apply = () => { document.title = unread > 0 ? `(${unread > 99 ? '99+' : unread}) ${strip(document.title)}` : strip(document.title); };
     apply();
-    // Page changes reset the title; put the count back.
     const obs = new MutationObserver(() => { if (unread > 0 && !/^\(\d/.test(document.title)) apply(); });
     const el = document.querySelector('title');
     if (el) obs.observe(el, { childList: true });
