@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { lockBodyScroll } from './scroll-lock';
 
@@ -82,13 +83,18 @@ export default function Modal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
+  // Portalled to <body>: a page section with a transform (scroll-reveal,
+  // page-entrance animations) would otherwise pin this "fixed" overlay to
+  // that section instead of the screen, clipping the dialog and backdrop.
+  // The card centres with m-auto (not flex centring) so a dialog taller than
+  // the screen scrolls from its top instead of losing it above the edge.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex p-4 sm:p-8 overflow-y-auto"
     >
       {/* Backdrop */}
       <div
@@ -101,7 +107,7 @@ export default function Modal({
       <div
         ref={surfaceRef}
         tabIndex={-1}
-        className={`relative w-full ${maxWidth} bg-white rounded-2xl p-6 sm:p-8 shadow-2xl z-10 my-8 overflow-hidden transition-all border border-[#E2DDCF] focus:outline-none ${className}`}
+        className={`relative w-full ${maxWidth} bg-white rounded-2xl p-6 sm:p-8 shadow-2xl z-10 m-auto overflow-hidden transition-all border border-[#E2DDCF] focus:outline-none ${className}`}
       >
         <button
           type="button"
@@ -125,6 +131,7 @@ export default function Modal({
 
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

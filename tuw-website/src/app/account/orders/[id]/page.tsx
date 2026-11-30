@@ -13,7 +13,9 @@ import { returnEligibilityAction } from '@/server/return-actions';
 import type { ReturnEligibility } from '@tuw/heart/modules/returns';
 import { toStoreOrder } from '@storefront/lib/orders';
 import type { FulfillmentStatus, Order, PaymentStatus } from '@storefront/lib/types';
-import { formatPaise, formatShortDate } from '@storefront/lib/format';
+import { formatPaise, formatShortDate, formatPhone } from '@storefront/lib/format';
+import { downloadInvoicePdf } from '@storefront/lib/invoice';
+import { useSiteSettings } from '@storefront/lib/site-settings';
 import { RETURN_WINDOW_DAYS, deliveryEstimate } from '@storefront/lib/product';
 import { AlertCircle, ArrowLeft, ArrowRight, Download, Undo2 } from 'lucide-react';
 
@@ -30,7 +32,7 @@ const PAYMENT_LABELS: Record<PaymentStatus, string> = {
 };
 
 const FULFILMENT_LABELS: Record<FulfillmentStatus, string> = {
-  queued: 'Queued for print',
+  queued: 'Order placed',
   printing: 'Printing',
   shipped: 'Shipped',
   delivered: 'Delivered',
@@ -51,6 +53,7 @@ export default function OrderDetailPage({ params }: PageProps) {
   const { id } = use(params);
   const orderNumber = decodeURIComponent(id);
   const { products } = useStore();
+  const { supportEmail } = useSiteSettings();
   const [order, setOrder] = useState<Order | null | undefined>(undefined);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -235,7 +238,7 @@ export default function OrderDetailPage({ params }: PageProps) {
                         {label}
                       </span>
                       <span className="block text-xs text-store-text-secondary">
-                        {idx === 1 ? '2–3 business days' : idx === 2 ? (hasShipped && order.carrier ? order.carrier : 'Courier assigned when it ships') : ''}
+                        {idx === 1 ? '2–3 business days' : idx === 2 ? (hasShipped && order.carrier ? `${order.carrier}${order.trackingNumber ? ` · Tracking ${order.trackingNumber}` : ''}` : 'Courier assigned when it ships') : ''}
                       </span>
                     </li>
                   ))}
@@ -380,7 +383,13 @@ export default function OrderDetailPage({ params }: PageProps) {
                   <Download size={14} aria-hidden="true" /> View payment invoice
                 </a>
               ) : (
-                <p className="mt-5 text-xs text-store-text-secondary">No payment invoice was issued for this order.</p>
+                <button
+                type="button"
+                onClick={() => void downloadInvoicePdf(order, undefined, supportEmail)}
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-store-charcoal underline-offset-4 decoration-store-gold hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-gold"
+              >
+                <Download size={14} aria-hidden="true" /> Download invoice (PDF)
+              </button>
               )}
             </section>
 
@@ -395,7 +404,7 @@ export default function OrderDetailPage({ params }: PageProps) {
                 <br />
                 {address.city}, {address.state} {address.postalCode}
                 <br />
-                {address.phone}
+                {formatPhone(address.phone)}
               </p>
             </section>
 

@@ -130,11 +130,8 @@ export default function ProductGallery({
 
   const overlays = (slide: Slide) => (
     <>
-      {slide.kind === 'image' && slide.label && (
-        <span className="absolute top-4 left-4 text-xs font-mono tracking-wider font-semibold uppercase text-store-charcoal/90 bg-white/90 backdrop-blur-xs px-2.5 py-1 pointer-events-none shadow-2xs border border-store-card-border/60 z-10">
-          {slide.label}
-        </span>
-      )}
+      {/* No angle label on the photo ("01 · FRONT"): sample drawings already carry
+          one, and real photos don't need it. It stays in the accessible name. */}
       {slide.kind === 'image' && (isPlaceholderImage(slide.alt) || shownColour) && (
         <span className="absolute bottom-0 inset-x-0 bg-store-charcoal/80 text-white text-xs px-4 py-2 pointer-events-none">
           {[
@@ -193,7 +190,7 @@ export default function ProductGallery({
                   setPosition({ key: colourKey, index: idx });
                   setIsZoomOpen(true);
                 }}
-                aria-label={`Enlarge photo ${idx + 1} of ${total}: ${slide.alt}`}
+                aria-label={`Enlarge photo ${idx + 1} of ${total}: ${slide.label ? `${slide.label}, ` : ''}${slide.alt}`}
                 className="block w-full h-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-store-gold"
               >
                 <ImageWithFallback

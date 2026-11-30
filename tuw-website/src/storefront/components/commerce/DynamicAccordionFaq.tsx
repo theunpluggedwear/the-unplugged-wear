@@ -7,77 +7,59 @@ import { ProductFaqItem } from '@storefront/lib/types';
 export interface DynamicAccordionFaqProps {
   faqs?: ProductFaqItem[];
   title?: string;
-  eyebrow?: string;
   description?: string;
   className?: string;
 }
 
+/**
+ * Product questions as thin-line rows, matching the Details / Care rows in
+ * the buy panel. All closed to start; one open at a time.
+ */
 export default function DynamicAccordionFaq({
   faqs,
-  title = 'Frequently Asked Questions',
-  eyebrow = 'Questions',
-  description = 'Clear transparency on how our slow-living garments and studio objects are milled, crafted, and delivered to your doorstep.',
+  title = 'Frequently asked questions',
+  description,
   className = '',
 }: DynamicAccordionFaqProps) {
-  // Data-driven conditional guard: strictly omit if no FAQs provided
-  if (!faqs || faqs.length === 0) {
-    return null;
-  }
-
-  const [activeFaq, setActiveFaq] = useState<number>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  if (!faqs || faqs.length === 0) return null;
 
   return (
-    <section className={`my-16 pt-12 border-t border-store-card-border ${className}`}>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Title & Context (5 cols on lg) */}
-        <div className="lg:col-span-5 space-y-3">
-          {eyebrow && (
-            <span className="text-xs uppercase tracking-widest text-store-gold font-semibold block">
-              {eyebrow}
-            </span>
-          )}
-          <h2 className="tuw-h2 text-store-text-primary">
+    <section aria-labelledby="pdp-faq-heading" className={`my-16 pt-12 border-t border-store-card-border ${className}`}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+        <div className="lg:col-span-4 space-y-2">
+          <h2 id="pdp-faq-heading" className="tuw-h2 text-store-charcoal">
             {title}
           </h2>
-          {description && (
-            <p className="text-sm text-store-text-secondary leading-relaxed">
-              {description}
-            </p>
-          )}
+          {description && <p className="text-sm text-store-text-secondary leading-relaxed">{description}</p>}
         </div>
 
-        {/* Right Accordion List (7 cols on lg) */}
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-8 border-t border-store-card-border">
           {faqs.map((faq, idx) => {
-            const isOpen = activeFaq === idx;
-
+            const isOpen = openIndex === idx;
+            const id = `pdp-faq-${idx}`;
             return (
-              <div
-                key={faq.id || idx}
-                className={`transition-all border ${
-                  isOpen
-                    ? 'bg-store-deep-teal text-white border-store-deep-teal p-6 shadow-xs'
-                    : 'bg-store-surface border-store-card-border p-5 text-store-text-primary hover:border-store-charcoal'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setActiveFaq(isOpen ? -1 : idx)}
-                  className="w-full flex items-center justify-between text-left cursor-pointer focus:outline-none"
-                >
-                  <span className="text-sm font-bold tracking-wide">
+              <div key={faq.id || idx} className="border-b border-store-card-border">
+                <h3>
+                  <button
+                    type="button"
+                    id={`${id}-trigger`}
+                    aria-expanded={isOpen}
+                    aria-controls={`${id}-panel`}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="w-full py-4 flex items-center justify-between gap-4 text-left text-sm font-medium text-store-charcoal cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-gold"
+                  >
                     {faq.question}
-                  </span>
-                  <ChevronDown
-                    size={18}
-                    className={`transition-transform duration-200 shrink-0 ${
-                      isOpen ? 'rotate-180 text-store-gold' : 'text-store-muted'
-                    }`}
-                  />
-                </button>
+                    <ChevronDown
+                      size={16}
+                      aria-hidden="true"
+                      className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : 'text-store-text-secondary'}`}
+                    />
+                  </button>
+                </h3>
                 {isOpen && (
-                  <div className="mt-3 text-xs leading-relaxed opacity-90 space-y-1.5">
-                    <p>{faq.answer}</p>
+                  <div id={`${id}-panel`} role="region" aria-labelledby={`${id}-trigger`} className="pb-4 text-sm text-store-text-secondary leading-relaxed">
+                    {faq.answer}
                   </div>
                 )}
               </div>
@@ -88,4 +70,3 @@ export default function DynamicAccordionFaq({
     </section>
   );
 }
-

@@ -12,7 +12,9 @@ import { usePaymentConfig } from '@storefront/lib/payment-config';
 import { toStoreOrder } from '@storefront/lib/orders';
 import { useSession } from '@storefront/lib/session';
 import type { Order } from '@storefront/lib/types';
-import { formatPaise, formatShortDate } from '@storefront/lib/format';
+import { formatPaise, formatShortDate, formatPhone } from '@storefront/lib/format';
+import { downloadInvoicePdf } from '@storefront/lib/invoice';
+import { useSiteSettings } from '@storefront/lib/site-settings';
 import { RETURN_WINDOW_DAYS, deliveryEstimate } from '@storefront/lib/product';
 
 import { AlertCircle, ArrowRight, Check, Clock, Download, Info, Mail } from 'lucide-react';
@@ -35,6 +37,7 @@ function OrderSuccessContent() {
   const receipt = searchParams.get('t') ?? undefined;
   const { products } = useStore();
   const { session } = useSession();
+  const { supportEmail } = useSiteSettings();
 
   // Hosted invoices do not reliably return to a merchant URL. If the shopper
   // comes back to /checkout/success, recover the last checkout from sessionStorage.
@@ -55,7 +58,7 @@ function OrderSuccessContent() {
   const [pollNotice, setPollNotice] = useState<string | null>(null);
   // Gateway mode is read once on the server in checkout/layout.tsx and shared
   // with the checkout screen (CLN-NXT-006).
-  const { testMode } = usePaymentConfig();
+  const { testMode, provider } = usePaymentConfig();
 
   useEffect(() => {
     if (!orderNumber) {
@@ -156,8 +159,10 @@ function OrderSuccessContent() {
           ? 'Demo payment completed - no real money was collected and nothing will be printed or shipped.'
           : order.paymentMethod === 'COD (Demo)'
           ? 'Demo checkout - payment is collected on delivery and nothing is printed or shipped in this environment.'
+          : isPaid && provider === 'mock'
+            ? 'Demo checkout sandbox — no payment was collected and nothing will be printed or shipped.'
           : isPaid && testMode
-            ? 'Razorpay test payment captured — no real money was collected. Fulfilment submission is disabled in local dev.'
+            ? `${provider === 'razorpay' ? 'Razorpay' : 'Payment gateway'} test payment captured — no real money was collected.`
             : isPaid
               ? 'Payment captured. We’ll send tracking as soon as it ships.'
               : 'Awaiting payment confirmation. This page updates once the payment is captured.'}
@@ -299,7 +304,13 @@ function OrderSuccessContent() {
                 <Download size={14} aria-hidden="true" /> View payment invoice
               </a>
             ) : (
-              <p className="mt-5 text-xs text-store-text-secondary">No payment invoice was issued for this order.</p>
+              <button
+                type="button"
+                onClick={() => void downloadInvoicePdf(order, session?.email, supportEmail)}
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-store-charcoal underline-offset-4 decoration-store-gold hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-gold"
+              >
+                <Download size={14} aria-hidden="true" /> Download invoice (PDF)
+              </button>
             )}
           </section>
 
@@ -313,7 +324,7 @@ function OrderSuccessContent() {
               <br />
               {address.city}, {address.state} {address.postalCode}
               <br />
-              {address.phone}
+              {formatPhone(address.phone)}
             </p>
           </section>
         </aside>

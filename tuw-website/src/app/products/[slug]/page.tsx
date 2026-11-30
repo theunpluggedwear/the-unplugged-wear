@@ -1,6 +1,4 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import Header from '@storefront/components/layout/Header';
 import Footer from '@storefront/components/layout/Footer';
 import Breadcrumb from '@storefront/components/ui/Breadcrumb';
@@ -8,7 +6,6 @@ import DynamicDataTable from '@storefront/components/commerce/DynamicDataTable';
 import DynamicAccordionFaq from '@storefront/components/commerce/DynamicAccordionFaq';
 import RelatedProductsSection from '@storefront/components/commerce/RelatedProductsSection';
 import ProductReviews from '@storefront/components/commerce/ProductReviews';
-import { EditorialFeatureSplit } from '@storefront/components/editorial';
 import { cachedReviews, getCatalog } from '@/server/catalog';
 import { cmsProductFaqs } from '@/server/cms';
 import { getStorefrontSettings } from '@/server/settings';
@@ -126,10 +123,25 @@ export default async function ProductDetailPage({
     keys.forEach((k) => seen.add(k));
     return true;
   });
+  // Questions the page already answers (Care row, Delivery & returns block)
+  // are left out, so the FAQ only adds what isn't said elsewhere.
+  const ANSWERED_ELSEWHERE = /\b(wash|washing|care|clean|iron|dry|return|exchange|refund|deliver|delivery|shipping|ship|arrive)\w*/i;
+  const pageFaqs = faqs.filter((f) => !ANSWERED_ELSEWHERE.test(f.question));
 
   const type = productTypeOf(product);
   const categoryName = categoryLabel(product.category);
   const specTable = product.specTable ?? specTableFor(product, type);
+  // A plain two-column spec table becomes a compact row in the buy panel. Rows
+  // already shown elsewhere are left out: sizes and colours (subtitle), "Made"
+  // (delivery block), fabric/material and weight (the Fabric & weight row).
+  const REPEATED = /^(sizes?|colou?rs?( offered)?|made|fabric( composition)?|material|composition|(approximate )?weight)$/i;
+  const [labelKey, valueKey] = specTable.columns.map((c) => c.key);
+  const panelSpecs =
+    specTable.columns.length === 2 && !specTable.unitToggle && !specTable.sideScale && labelKey && valueKey
+      ? specTable.rows
+          .map((row) => ({ label: String(row[labelKey] ?? '').trim(), value: String(row[valueKey] ?? '').trim() }))
+          .filter((row) => row.label && row.value && !REPEATED.test(row.label))
+      : [];
   const related = relatedProductsFor(product, products);
   // Approved reviews (cached, tag 'reviews'): the rating under the title and in search data.
   const reviewSummary = product.productId ? await cachedReviews(product.productId).catch(() => null) : null;
@@ -154,16 +166,20 @@ export default async function ProductDetailPage({
           />
         </div>
 
-        <ProductShowcase product={product} rating={rating} personalizationEnabled={settings.personalizationEnabled} />
+        <ProductShowcase product={product} rating={rating} personalizationEnabled={settings.personalizationEnabled} specs={panelSpecs} />
 
         {/* Stock, read fresh per request and handed to the buy box above. */}
         <Suspense fallback={null}>
           <LiveStock slug={product.slug} productId={product.productId} />
         </Suspense>
 
-        <section className="my-16 pt-8 border-t border-store-card-border">
-          <DynamicDataTable table={specTable} />
-        </section>
+        {/* Only a wide table (e.g. measurements) still needs the full-width section. */}
+        {!panelSpecs.length && (
+          <section className="my-16 pt-8 border-t border-store-card-border">
+            {/* Headings are sentence case site-wide; data titles like "Product Specifications" are normalised. */}
+            <DynamicDataTable table={{ ...specTable, title: specTable.title.charAt(0).toUpperCase() + specTable.title.slice(1).toLowerCase() }} />
+          </section>
+        )}
 
         {/* Real reviews only: delivered orders, approved by staff. */}
         {product.productId && <ProductReviews productId={product.productId} productTitle={product.title} />}
@@ -171,45 +187,20 @@ export default async function ProductDetailPage({
         {related.length > 0 && (
           <RelatedProductsSection
             products={related}
-            title="Pairs well with"
+            title="You may also like"
             catalogLink={`/shop?category=${product.category}`}
             catalogLabel={`More ${categoryName}`}
           />
         )}
 
-        <EditorialFeatureSplit
-          title="Printed when you order."
-          eyebrow="How it’s made"
-          description="Nothing is printed ahead of time. Your piece is made after you order by our print partner in India, so there’s no unsold stock waiting in a warehouse."
-          imageSrc="/images/editorial/products-made-with-love.png"
-        />
-
-        {faqs.length > 0 && (
+        {pageFaqs.length > 0 && (
           <DynamicAccordionFaq
-            faqs={faqs}
-            eyebrow="Questions"
+            faqs={pageFaqs}
             title="Frequently asked questions"
-            description="How this piece is printed, sized and delivered."
+            description="Sizing and printing, answered."
           />
         )}
 
-        <section className="relative my-16 overflow-hidden bg-store-deep-teal text-white min-h-64 flex items-center justify-center text-center p-8 sm:p-14">
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <h2 className="tuw-h2 text-white">Explore the collection</h2>
-            <p className="text-sm text-white/80 leading-relaxed max-w-lg mx-auto">
-              Hoodies, tees and everyday objects, each carrying the leaping deer.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-store-charcoal font-medium text-xs uppercase tracking-wider hover:bg-store-cream transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-store-gold"
-              >
-                Shop all
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
       <Footer />

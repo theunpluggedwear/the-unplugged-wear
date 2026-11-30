@@ -264,15 +264,40 @@ function WishlistButton({ productId, title }: { productId: string; title: string
   );
 }
 
+/** Sizing advice for pieces cut to an oversized fit; null when we have nothing reliable to say. */
+function fitNoteFor(product: Product): string | null {
+  const text = `${product.title} ${product.subtitle ?? ''}`;
+  if (/oversized/i.test(text)) return 'Oversized fit: take your usual size for the relaxed look, or one size down for a closer fit.';
+  if (/cropped|crop top/i.test(text)) return 'Cropped length: sits above the waist. Take your usual size.';
+  return null;
+}
+
+/** Details bullets that only repeat the subtitle, badge or Specifications are left out. */
+function detailsWithoutRepeats(details: string[], specs: SpecRow[]): string[] {
+  const specLabels = specs.map((s) => s.label.toLowerCase());
+  return details.filter((d) => {
+    const line = d.toLowerCase();
+    if (/^sizes?\s*[:\-–]/.test(line) || /^colou?rs?\s*[:\-–]/.test(line)) return false; // in the subtitle
+    if (/^printed to order/.test(line)) return false; // badge + delivery block (+ print areas in specs)
+    if (/weight/.test(line) && specLabels.some((l) => l.includes('weight'))) return false;
+    return true;
+  });
+}
+
+export type SpecRow = { label: string; value: string };
+
 export default function ProductShowcase({
   product,
   rating = null,
   personalizationEnabled = false,
+  specs = [],
 }: {
   product: Product;
   /** Approved reviews only; null hides the summary. */
   rating?: { average: number; count: number } | null;
   personalizationEnabled?: boolean;
+  /** Compact specifications shown as a panel row (already de-duplicated by the page). */
+  specs?: SpecRow[];
 }) {
   const [selectedColor, setSelectedColor] = useState<ProductColor | undefined>(
     product.colors && product.colors.length > 0 ? product.colors[0] : undefined
@@ -366,6 +391,7 @@ export default function ProductShowcase({
             onColorChange={setSelectedColor}
             selectedSize={selectedSize}
             onSizeChange={setSelectedSize}
+            fitNote={fitNoteFor(product)}
             personalizationEnabled={personalizationEnabled}
           />
         </div>
@@ -377,9 +403,9 @@ export default function ProductShowcase({
         <div className="border-t border-store-card-border">
           <AccordionItem id="pdp-details" title={SECTION_TITLES.details(type)} isOpen={openSection === 'details'} onToggle={() => toggle('details')}>
             <p className="text-store-charcoal">{product.description}</p>
-            {product.details.length > 0 && (
+            {detailsWithoutRepeats(product.details, specs).length > 0 && (
               <ul className="mt-3 space-y-1.5 list-disc list-inside">
-                {product.details.map((detail) => (
+                {detailsWithoutRepeats(product.details, specs).map((detail) => (
                   <li key={detail}>{detail}</li>
                 ))}
               </ul>
@@ -396,6 +422,18 @@ export default function ProductShowcase({
               ))}
             </ul>
           </AccordionItem>
+          {specs.length > 0 && (
+            <AccordionItem id="pdp-specs" title="Specifications" isOpen={openSection === 'specs'} onToggle={() => toggle('specs')}>
+              <dl className="divide-y divide-store-card-border">
+                {specs.map((row) => (
+                  <div key={row.label} className="py-2 grid grid-cols-[9rem_minmax(0,1fr)] gap-4">
+                    <dt className="text-store-text-secondary">{row.label}</dt>
+                    <dd className="text-store-charcoal">{row.value.charAt(0).toUpperCase() + row.value.slice(1)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </AccordionItem>
+          )}
         </div>
       </div>
     </div>
