@@ -45,7 +45,13 @@ export const adminList = z.object({
   page: z.number().int().min(1).max(100_000).default(1),
   perPage: z.number().int().min(1).max(5000).default(20),
 });
-export const adminStatus = z.object({ orderNumber: z.string().trim().max(30), to: status, note: z.string().trim().max(500).optional() });
+export const adminStatus = z.object({
+  orderNumber: z.string().trim().max(30),
+  to: status,
+  note: z.string().trim().max(500).optional(),
+  carrier: z.string().trim().max(50).optional(),
+  trackingNumber: z.string().trim().max(100).optional(),
+});
 export const adminBulkStatus = z.object({ orderNumbers: z.array(z.string().trim().max(30)).min(1).max(200), to: status });
 export const trackOrder = z.object({ orderNumber: z.string().trim().min(5, 'Enter your order number').max(30), email: z.string().trim().email('Enter the email used for the order').max(255) });
 

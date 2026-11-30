@@ -90,7 +90,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (chart.rows.some((r) => Object.values(r.measures).some((v) => cellValue(v) === null))) return;
       const rows = chart.rows.map((r) => ({ ...r, measures: Object.fromEntries(Object.entries(r.measures).map(([k, v]) => [k, cellValue(v)!])) }));
       void saveSizeChartAction({ id: chart.id, name: chart.name, columns: chart.columns, rows }).then((r) => {
-        if (!r.ok) showToast({ type: 'warning', title: 'Size Chart Not Saved', description: r.error.message });
+        if (!r.ok) showToast({ type: 'warning', title: 'Size chart not saved', description: r.error.message });
       });
     };
     chartTimers.current.set(chart.id, { timer: setTimeout(commit, delay), commit });
@@ -120,19 +120,19 @@ export default function ProductsView({ initialProducts, categories, perms, store
     const trimmed = name.trim();
     if (!trimmed) return false;
     if (sizeCharts.some((c) => c.name.toLowerCase() === trimmed.toLowerCase())) {
-      showToast({ type: 'warning', title: 'Duplicate Chart', description: `"${trimmed}" already exists.` });
+      showToast({ type: 'warning', title: 'Duplicate chart', description: `"${trimmed}" already exists.` });
       return false;
     }
     void saveSizeChartAction({ name: trimmed, columns: [], rows: [] }).then((r) => {
       if (r.ok) setSizeCharts(r.data);
-      else showToast({ type: 'warning', title: 'Size Chart Not Saved', description: r.error.message });
+      else showToast({ type: 'warning', title: 'Size chart not saved', description: r.error.message });
     });
     return true;
   };
   const deleteSizeChart = (id: string) => {
     void deleteSizeChartAction({ id }).then((r) => {
       if (r.ok) setSizeCharts(r.data);
-      else showToast({ type: 'warning', title: 'Not Deleted', description: r.error.message });
+      else showToast({ type: 'warning', title: 'Not deleted', description: r.error.message });
     });
   };
   const addSizeChartRow = (chartId: string, size: string) => {
@@ -140,7 +140,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     const chart = sizeCharts.find((c) => c.id === chartId);
     if (!trimmed || !chart) return false;
     if (chart.rows.some((r) => r.size.toLowerCase() === trimmed.toLowerCase())) {
-      showToast({ type: 'warning', title: 'Duplicate Size', description: `"${trimmed}" is already in ${chart.name}.` });
+      showToast({ type: 'warning', title: 'Duplicate size', description: `"${trimmed}" is already in ${chart.name}.` });
       return false;
     }
     
@@ -153,7 +153,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     const chart = sizeCharts.find((c) => c.id === chartId);
     if (!name || !chart) return false;
     if (chart.columns.some((c) => c.toLowerCase() === name.toLowerCase())) {
-      showToast({ type: 'warning', title: 'Duplicate Column', description: `"${name}" is already in ${chart.name}.` });
+      showToast({ type: 'warning', title: 'Duplicate column', description: `"${name}" is already in ${chart.name}.` });
       return false;
     }
     return updateChart(chartId, (c) => ({ ...c, columns: [...c.columns, name], rows: c.rows.map((r) => ({ ...r, measures: { ...r.measures, [name]: 0 } })) }));
@@ -164,7 +164,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
   const [chartColDrafts, setChartColDrafts] = useState<Record<string, string>>({});
   const can = (permission: string) => perms.includes(permission);
   const libId = (name: string) => initialLibrary.find((l) => l.name.toLowerCase() === name.toLowerCase())?.id;
-  const refused = (what: string) => showToast({ type: 'warning', title: 'Action Restricted', description: `You do not have permission to ${what}.` });
+  const refused = (what: string) => showToast({ type: 'warning', title: 'Action restricted', description: `You do not have permission to ${what}.` });
   
   
   const catalogVm = useCatalogFilters(products, categories);
@@ -254,7 +254,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       { name: 'Placements', values: ['Front'], builtin: true, displayType: 'radio', swatchHex: {}, libraryId: libId('Placements') },
     ]);
     setFormPartner('Qikink Direct API');
-    setFormExchangePolicy('defects_only');
+    setFormExchangePolicy('exchangeable'); // new products start as clothing; set Defects only for printed objects
     setFormProductKind('physical');
     setFormLowStock('');
     setFormStatus('published');
@@ -404,7 +404,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (f.size > MAX_UPLOAD_BYTES) {
         showToast({
           type: 'warning',
-          title: 'File Too Large',
+          title: 'File too large',
           description: `"${f.name}" exceeds the 25MB limit and was skipped.`,
         });
         return;
@@ -563,7 +563,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     const attr = formAttributes.find((a) => a.name === name);
     if (!attr) return false;
     if (attr.values.some((x) => x.toLowerCase() === value.toLowerCase())) {
-      showToast({ type: 'warning', title: 'Duplicate Value', description: `"${value}" is already a ${name} value.` });
+      showToast({ type: 'warning', title: 'Duplicate value', description: `"${value}" is already a ${name} value.` });
       return false;
     }
     const next = formAttributes.map((a) => (a.name === name ? { ...a, values: [...a.values, value] } : a));
@@ -595,7 +595,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (pruned.dropped.length > 0) {
       showToast({
         type: 'info',
-        title: 'Price Adjustment Cleared',
+        title: 'Price adjustment cleared',
         description: `The per-value adjustment for "${value}" was removed with the value.`,
       });
     }
@@ -608,7 +608,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     const name = newAttrName.trim();
     if (!name) return;
     if (formAttributes.some((a) => a.name.toLowerCase() === name.toLowerCase())) {
-      showToast({ type: 'warning', title: 'Duplicate Attribute', description: `"${name}" already exists.` });
+      showToast({ type: 'warning', title: 'Duplicate attribute', description: `"${name}" already exists.` });
       return;
     }
     
@@ -619,7 +619,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     setFormAttributes((prev) => [...prev, { name, values: [], builtin: false, displayType: 'pill', swatchHex: {}, libraryId: linkedId }]);
     setNewAttrName('');
     if (!lib) {
-      showToast({ type: 'info', title: 'New Library Attribute', description: `"${name}" joins the attribute library when you save this product.` });
+      showToast({ type: 'info', title: 'New library attribute', description: `"${name}" joins the attribute library when you save this product.` });
     }
   };
   const removeAttribute = (name: string) => {
@@ -643,7 +643,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
           )
         );
       }
-      showToast({ type: 'info', title: 'Already Linked', description: `"${lib.name}" is already on this product.` });
+      showToast({ type: 'info', title: 'Already linked', description: `"${lib.name}" is already on this product.` });
       return;
     }
     setFormAttributes((prev) => [
@@ -657,7 +657,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
         libraryId: lib.id,
       },
     ]);
-    showToast({ type: 'success', title: 'Linked From Library', description: `"${lib.name}" linked with ${lib.values.length} values.` });
+    showToast({ type: 'success', title: 'Linked from library', description: `"${lib.name}" linked with ${lib.values.length} values.` });
   };
 
   
@@ -771,17 +771,17 @@ export default function ProductsView({ initialProducts, categories, perms, store
 
     return (
       <div key={attr.name} role="group" aria-labelledby={rowTitleId} style={flatGroupStyle}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+        <div className="flex items-start justify-between gap-[8px] flex-wrap">
+          <div className="flex items-center gap-[8px] flex-wrap min-w-0">
             <span
               id={rowTitleId}
-              style={{ fontSize: 14, lineHeight: '22px', fontWeight: 600, color: 'var(--tuw-text-primary)' }}
+              className="text-[14px] leading-[22px] font-semibold text-primary"
             >
               {attr.name}
             </span>
             {attr.builtin ? <Badge variant="info" size="sm">Default</Badge> : null}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+          <div className="flex items-center gap-[6px] shrink-0">
             {internal ? (
               !lib ? <Badge variant="warning" size="sm">Unlinked</Badge> : null
             ) : lib ? (
@@ -803,16 +803,16 @@ export default function ProductsView({ initialProducts, categories, perms, store
           </div>
         </div>
         <span style={attributeMetaStyle}>{attributeMeta(attr, internal)}</span>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <div className="flex flex-wrap gap-[6px]">
           {attr.values.length > 0 ? (
             attr.values.map((value) => renderAttributeChip(attr, value, internal))
           ) : (
-            <span style={{ fontSize: 12, lineHeight: '18px', color: 'var(--tuw-text-secondary)' }}>
+            <span className="text-[12px] leading-[18px] text-secondary">
               No values yet
             </span>
           )}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <div className="flex items-center gap-[8px] flex-wrap">
           <div style={{ flex: '1 1 180px', minWidth: 0 }}>
             <Input
               aria-label={`Add ${attr.name} value`}
@@ -871,7 +871,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     try {
       const result = await getProductAction({ id: summary.id });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Could Not Open Product', description: result.error.message });
+        showToast({ type: 'warning', title: 'Could not open product', description: result.error.message });
         dispatchEditor({ type: 'OPEN_EDIT_FAIL', sequence });
         return;
       }
@@ -881,7 +881,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       loadEditDrawer(loaded);
       dispatchEditor({ type: 'OPEN_EDIT_DONE', product: loaded, sequence });
     } catch {
-      showToast({ type: 'warning', title: 'Could Not Open Product', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Could not open product', description: 'The request failed. Please try again.' });
       dispatchEditor({ type: 'OPEN_EDIT_FAIL', sequence });
     }
   };
@@ -1037,7 +1037,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
   const showSaveError = (error: { message: string; details: { field?: string }[] }) => {
     const fieldName = error.details[0]?.field ?? '';
     if (fieldName) revealField(fieldName);
-    showToast({ type: 'warning', title: 'Not Saved', description: error.message });
+    showToast({ type: 'warning', title: 'Not saved', description: error.message });
   };
 
   
@@ -1082,7 +1082,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       revealField('hsnCode');
       showToast({
         type: 'warning',
-        title: 'Check HSN Code',
+        title: 'Check HSN code',
         description: 'HSN/SAC must be 4–8 digits, or left blank.',
       });
       return;
@@ -1094,7 +1094,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (compare.error) {
         setFormCompareError(compare.error);
         revealField('compareAtPrice');
-        showToast({ type: 'warning', title: 'Check Compare-at Price', description: compare.error });
+        showToast({ type: 'warning', title: 'Check compare-at price', description: compare.error });
         return;
       }
       setFormCompareError(null);
@@ -1142,12 +1142,12 @@ export default function ProductsView({ initialProducts, categories, perms, store
       
       if (!created.ok) return showSaveError(created.error);
       setProducts((list) => [created.data.product as unknown as ProductItem, ...list]);
-      showToast({ type: 'success', title: 'Product Created', description: `"${created.data.product.name}" was saved. ${created.data.product.publicationStatus === 'published' ? storefrontNote(created.data.storefront) : 'It stays hidden until published.'}` });
+      showToast({ type: 'success', title: 'Product created', description: `"${created.data.product.name}" was saved. ${created.data.product.publicationStatus === 'published' ? storefrontNote(created.data.storefront) : 'It stays hidden until published.'}` });
       const droppedCount = formImages.filter((im) => !im.persisted).length;
       if (droppedCount > 0) {
         showToast({
           type: 'info',
-          title: 'Session Previews Dropped',
+          title: 'Session previews dropped',
           description: `${droppedCount} uploaded preview${droppedCount === 1 ? '' : 's'} can't persist as files — add URLs to keep them.`,
         });
       }
@@ -1166,7 +1166,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     
     const draftError = variantDraftError(formVariants);
     if (draftError) {
-      showToast({ type: 'warning', title: 'Check Variants', description: draftError });
+      showToast({ type: 'warning', title: 'Check variants', description: draftError });
       revealField('variants');
       return;
     }
@@ -1180,7 +1180,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (compare.error) {
       setFormCompareError(compare.error);
       revealField('compareAtPrice');
-      showToast({ type: 'warning', title: 'Check Compare-at Price', description: compare.error });
+      showToast({ type: 'warning', title: 'Check compare-at price', description: compare.error });
       return;
     }
     setFormCompareError(null);
@@ -1234,13 +1234,13 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (!updated) return;
     if (!updated.ok) return showSaveError(updated.error);
     setProducts((list) => list.map((p) => (p.id === editingProduct.id ? (updated.data.product as unknown as ProductItem) : p)));
-    showToast({ type: 'success', title: 'Product Updated', description: `Changes saved. ${storefrontNote(updated.data.storefront)}` });
+    showToast({ type: 'success', title: 'Product updated', description: `Changes saved. ${storefrontNote(updated.data.storefront)}` });
 
     const droppedCount = formImages.filter((im) => !im.persisted).length;
     if (droppedCount > 0) {
       showToast({
         type: 'info',
-        title: 'Session Previews Dropped',
+        title: 'Session previews dropped',
         description: `${droppedCount} uploaded preview${droppedCount === 1 ? '' : 's'} can't persist as files — add URLs to keep them.`,
       });
     }
@@ -1368,7 +1368,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (!/\.csv$/i.test(file.name)) {
       showToast({
         type: 'info',
-        title: 'Save As CSV First',
+        title: 'Save as CSV first',
         description: 'Binary .xls workbooks cannot be parsed — re-save the sheet as CSV and drop it here.',
       });
       return;
@@ -1377,7 +1377,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     reader.onload = () => {
       const grid = parseCsv(String(reader.result ?? ''));
       if (grid.length < 2) {
-        showToast({ type: 'warning', title: 'Empty Sheet', description: `"${file.name}" has no data rows.` });
+        showToast({ type: 'warning', title: 'Empty sheet', description: `"${file.name}" has no data rows.` });
         return;
       }
 
@@ -1394,7 +1394,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (headerRowIndex < 0) {
         showToast({
           type: 'warning',
-          title: 'Header Row Not Found',
+          title: 'Header row not found',
           description: 'Expected a Style column plus sizes or Base Price. Re-save the Final Listing sheet as CSV.',
         });
         return;
@@ -1455,7 +1455,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     }), 'Import Failed');
     if (importCancelledRef.current) return;
     if (!result) return;
-    if (!result.ok) return showToast({ type: 'warning', title: 'Import Failed', description: result.error.message });
+    if (!result.ok) return showToast({ type: 'warning', title: 'Import failed', description: result.error.message });
     setImportPreview(null);
     if (csvInputRef.current) csvInputRef.current.value = '';
     const { created, updated, failedRows } = result.data;
@@ -1515,7 +1515,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     setTimeout(() => URL.revokeObjectURL(url), 0);
     showToast({
       type: 'success',
-      title: 'Selected Products Exported',
+      title: 'Selected products exported',
       description: `${selected.length} product${selected.length === 1 ? '' : 's'} exported to CSV.`,
     });
     clearSelection();
@@ -1527,7 +1527,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (!can(status === 'archived' ? 'product.archive' : 'product.update')) return refused('change product status');
     const result = await runSaveGuarded('bulk-status', () => setProductsStatusAction({ ids, status }), 'Not Updated');
     if (!result) return;
-    if (!result.ok) return showToast({ type: 'warning', title: 'Not Updated', description: result.error.message });
+    if (!result.ok) return showToast({ type: 'warning', title: 'Not updated', description: result.error.message });
     const done = new Set(result.data.updated);
     setProducts((list) => list.map((p) => (done.has(p.id) ? { ...p, publicationStatus: status } : p)));
     if (editingProduct && done.has(editingProduct.id)) dispatchEditor({ type: 'PATCH_EDIT_PRODUCT', patch: { publicationStatus: status } });
@@ -1546,7 +1546,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (!can('product.archive')) { refused('delete products'); return false; }
     const result = await runSaveGuarded('bulk-delete', () => deleteProductsAction({ ids }), 'Not Deleted');
     if (!result) return false;
-    if (!result.ok) { showToast({ type: 'warning', title: 'Not Deleted', description: result.error.message }); return false; }
+    if (!result.ok) { showToast({ type: 'warning', title: 'Not deleted', description: result.error.message }); return false; }
     const gone = new Set(result.data.deleted);
     setProducts((list) => list.filter((p) => !gone.has(p.id)));
     return true;
@@ -1559,24 +1559,24 @@ export default function ProductsView({ initialProducts, categories, perms, store
     if (!(await removeProducts(ids))) return;
     if (editingProduct && selectedIds.has(editingProduct.id)) closeEditor();
     setCurrentPage(1);
-    showToast({ type: 'success', title: 'Bulk Delete Applied', description: `${ids.length} product${ids.length === 1 ? '' : 's'} removed from the catalog.` });
+    showToast({ type: 'success', title: 'Bulk delete applied', description: `${ids.length} product${ids.length === 1 ? '' : 's'} removed from the catalog.` });
     clearSelection();
   };
 
   
   const stageIndexClamped = Math.min(stageIndex, Math.max(0, gallerySlides.length - 1));
   const stageHeader = (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+    <div className="flex items-center justify-between gap-[12px]">
       <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', color: 'var(--tuw-text-secondary, #5D6772)' }}>
         MEDIA STAGE & LIVE PREVIEW
       </span>
-      <span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+      <span className="text-[12px] text-secondary">
         {gallerySlides.length > 0 ? `${stageIndexClamped + 1} of ${gallerySlides.length} assets` : 'No assets'}
       </span>
     </div>
   );
   const stageCarousel = !formPhoto.showPhotos ? (
-    <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', padding: '12px 0' }}>
+    <div className="text-[13px] text-secondary py-[12px] px-0">
       Gallery hidden — shoppers see no photos until Show photos is on.
     </div>
   ) : gallerySlides.length > 0 && formPhoto.layout === 'grid' ? (
@@ -1624,7 +1624,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       onIndexChange={setStageIndex}
     />
   ) : (
-    <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', padding: '12px 0' }}>
+    <div className="text-[13px] text-secondary py-[12px] px-0">
       No gallery images yet — add a URL below or upload photos.
     </div>
   );
@@ -1661,7 +1661,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
         {}
         <ImageWithFallback src={assetSrc(im.src)} alt="" optimized fill sizes="40px" fallbackTone="neutral" style={{ objectFit: 'cover' }} />
       </MediaFrame>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="flex-1 min-w-0">
         <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--tuw-text-primary, #262626)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {im.name}
         </div>
@@ -1676,7 +1676,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       ) : (
         <>
           {!im.persisted ? (
-            <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--tuw-text-warning, #856300)', backgroundColor: 'var(--tuw-bg-warning, #FEFBF5)', borderRadius: 4, padding: '2px 6px', flexShrink: 0 }}>
+            <span className="text-[10px] font-bold text-warning-text bg-warning-bg rounded-[4px] py-[2px] px-[6px] shrink-0">
               Preview only
             </span>
           ) : null}
@@ -1737,14 +1737,14 @@ export default function ProductsView({ initialProducts, categories, perms, store
           <MediaFrame height={72} width={72} radius={8} style={{ flexShrink: 0 }}>
             <ImageWithFallback src={assetSrc(im.src)} alt="" optimized fill sizes="72px" fallbackTone="neutral" style={{ objectFit: 'cover' }} />
           </MediaFrame>
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="flex-1 min-w-0">
             <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {im.name}
             </div>
             <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {im.src}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
+            <div className="flex items-center gap-[6px] flex-wrap mt-[4px]">
               {idx === 0 ? (
                 <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', color: '#FFFFFF', backgroundColor: 'var(--tuw-action-primary, #7539FF)', borderRadius: 4, padding: '2px 6px' }}>
                   COVER
@@ -1752,7 +1752,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
               ) : (
                 <>
                   {!im.persisted ? (
-                    <span style={{ fontSize: 10, fontWeight: 700, color: 'var(--tuw-text-warning, #856300)', backgroundColor: 'var(--tuw-bg-warning, #FEFBF5)', borderRadius: 4, padding: '2px 6px' }}>
+                    <span className="text-[10px] font-bold text-warning-text bg-warning-bg rounded-[4px] py-[2px] px-[6px]">
                       Preview only
                     </span>
                   ) : null}
@@ -1785,15 +1785,15 @@ export default function ProductsView({ initialProducts, categories, perms, store
   );
   const panelHeader = (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
+      <div className="flex items-center justify-between gap-[12px]">
+        <span className="text-[14px] font-semibold text-primary">
           Uploaded Assets
         </span>
         <Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => photoInputRef.current?.click()}>
           Add Media
         </Button>
       </div>
-      <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', margin: '4px 0 0 0' }}>
+      <p className="text-[13px] text-secondary mt-[4px] mr-0 mb-0 ml-0">
         Drag or click to reorder. Set the primary cover photo for your storefront.
       </p>
     </div>
@@ -1830,13 +1830,13 @@ export default function ProductsView({ initialProducts, categories, perms, store
         backgroundColor: dragActive ? 'var(--tuw-bg-selected, #F8F5FF)' : 'transparent',
       }}
     >
-      <span style={{ display: 'inline-flex', color: 'var(--tuw-action-primary, #7539FF)' }}>
+      <span className="inline-flex text-action-primary">
         <Upload size={20} />
       </span>
-      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', marginTop: 8 }}>
+      <div className="text-[14px] font-semibold text-primary mt-[8px]">
         Click to upload photos, or drag files here
       </div>
-      <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 4 }}>
+      <div className="text-[12px] text-secondary mt-[4px]">
         PNG, JPG, or WEBP (Max 25MB each)
       </div>
     </div>
@@ -1845,7 +1845,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
   
   const presentationSection = (
     <DrawerSection title="Presentation" titleGap={10}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="flex flex-col gap-[12px]">
         <ViewToggle
           ariaLabel="Gallery layout"
           variant="labeled"
@@ -1910,8 +1910,8 @@ export default function ProductsView({ initialProducts, categories, perms, store
     </DrawerSection>
   );
   const addUrlRow = (
-    <div style={{ display: 'flex', gap: 8 }}>
-      <div style={{ flex: 1 }}>
+    <div className="flex gap-[8px]">
+      <div className="flex-1">
         <Input
           aria-label="Image URL to add"
           placeholder="Paste image URL, then Add"
@@ -1994,10 +1994,10 @@ export default function ProductsView({ initialProducts, categories, perms, store
       <Drawer
         isOpen={isEditorOpen(editorState)}
         onClose={closeEditor}
-        title={editingProduct ? `Manage ${editingProduct.name}` : 'Add New Product'}
+        title={editingProduct ? `Manage ${editingProduct.name}` : 'Add product'}
         subtitle={
           editingProduct ? (
-            <span style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+            <span className="text-[13px] text-secondary">
               {`ID: ${editingProduct.id} · ${editingProduct.partner} · `}
               <Badge
                 variant={
@@ -2043,17 +2043,17 @@ export default function ProductsView({ initialProducts, categories, perms, store
         }
         footer={
           isCreating ? (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, width: '100%' }}>
+            <div className="flex justify-end gap-[10px] w-full">
               <Button variant="secondary" size="sm" onClick={closeEditor}>
                 Cancel
               </Button>
               <Button variant="primary" size="sm" onClick={handleEditSubmit}>
-                Create Product
+                Create product
               </Button>
             </div>
           ) : (
           editingProduct && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+            <div className="flex justify-between w-full">
               <Button
                 variant="danger"
                 size="sm"
@@ -2064,7 +2064,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
                   if (window.confirm(`Delete "${editingProduct.name}" from the catalog? It disappears from the store; past orders keep their records.`)) {
                     void removeProducts([editingProduct.id]).then((ok) => {
                       if (!ok) return;
-                      showToast({ type: 'info', title: 'Product Deleted', description: `"${editingProduct.name}" was removed from the catalog.` });
+                      showToast({ type: 'info', title: 'Product deleted', description: `"${editingProduct.name}" was removed from the catalog.` });
                       closeEditor();
                     });
                   }
@@ -2072,12 +2072,12 @@ export default function ProductsView({ initialProducts, categories, perms, store
               >
                 Delete
               </Button>
-              <div style={{ display: 'flex', gap: 10 }}>
+              <div className="flex gap-[10px]">
                 <Button variant="secondary" size="sm" onClick={closeEditor}>
                   Cancel
                 </Button>
                 <Button variant="primary" size="sm" onClick={handleEditSubmit} disabled={saving}>
-                  {saving ? 'Saving…' : 'Save Changes'}
+                  {saving ? 'Saving…' : 'Save changes'}
                 </Button>
               </div>
             </div>

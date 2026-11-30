@@ -40,7 +40,7 @@ export default function MediaManager({ initial }: { initial: Media[] }) {
     if (!res.ok) { setNotice({ text: res.error.message, tone: 'error' }); return; }
     setItems((list) => [res.data, ...list.filter((m) => m.id !== res.data.id)]);
     setForm({ ...empty });
-    setNotice({ text: 'Saved. Files are not uploaded yet — this is a demo metadata library.', tone: 'success' });
+    setNotice({ text: 'Saved. Files are kept as links until uploads are connected.', tone: 'success' });
   }
 
   async function remove(id: string) {
@@ -53,10 +53,10 @@ export default function MediaManager({ initial }: { initial: Media[] }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Media Library"
+        title="Media library"
         subtitle="Metadata and URLs only until the storage integration is connected."
         actions={
-          <Badge variant="warning">Demo storage</Badge>
+          <Badge variant="warning">Links only</Badge>
         }
       />
 
@@ -93,7 +93,7 @@ export default function MediaManager({ initial }: { initial: Media[] }) {
         <EmptyState title="No media assets yet" description="Saved metadata and URLs will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="Media">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Asset</TableHead>

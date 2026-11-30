@@ -113,7 +113,7 @@ export default function CollectionsView({ initialCollections, products, canManag
       description: col.description,
       productIds: [...col.productIds],
     });
-    if (!copied.ok) showToast({ type: 'warning', title: 'Not Duplicated', description: copied.message });
+    if (!copied.ok) showToast({ type: 'warning', title: 'Not duplicated', description: copied.message });
   };
 
   const handleRowAction = (col: CollectionItem, action: string) => {
@@ -127,12 +127,12 @@ export default function CollectionsView({ initialCollections, products, canManag
     if (!deleteTarget) return;
     const result = await deleteCollectionAction({ id: deleteTarget.id });
     if (!result.ok) {
-      showToast({ type: 'warning', title: 'Not Deleted', description: result.error.message });
+      showToast({ type: 'warning', title: 'Not deleted', description: result.error.message });
       return;
     }
     setCollections(result.data.collections as CollectionItem[]);
     if (selectedColId === deleteTarget.id) setSelectedColId(null);
-    showToast({ type: 'info', title: 'Collection Deleted', description: `"${deleteTarget.name}" was removed. ${storefrontNote(result.data.storefront)}` });
+    showToast({ type: 'info', title: 'Collection deleted', description: `"${deleteTarget.name}" was removed. ${storefrontNote(result.data.storefront)}` });
     setDeleteTarget(null);
   };
 
@@ -148,7 +148,7 @@ export default function CollectionsView({ initialCollections, products, canManag
   return (
     <>
       <PageHeader
-        title="Apparel Collections"
+        title="Collections"
         actions={
           <Button
             variant="primary"
@@ -164,15 +164,15 @@ export default function CollectionsView({ initialCollections, products, canManag
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-        <StatCard label="Active Collections" value={`${collections.length} Series`} subtitle="Organized lookbooks" trendType="neutral" hoverable />
-        <StatCard label="Live on Storefront" value={String(collections.filter((c) => c.visibility === 'published').length)} trend="Published & visible" trendType="up" hoverable />
-        <StatCard label="Scheduled Releases" value={String(collections.filter((c) => c.visibility === 'scheduled').length)} subtitle="Upcoming drops" trendType="neutral" hoverable />
-        <StatCard label="Draft Formats" value={String(collections.filter((c) => c.visibility === 'draft').length)} subtitle="In curation" trendType="neutral" hoverable />
+        <StatCard label="Active collections" value={`${collections.length} Series`} subtitle="Organized lookbooks" trendType="neutral" hoverable />
+        <StatCard label="Live on storefront" value={String(collections.filter((c) => c.visibility === 'published').length)} trend="Published & visible" trendType="up" hoverable />
+        <StatCard label="Scheduled releases" value={String(collections.filter((c) => c.visibility === 'scheduled').length)} subtitle="Upcoming drops" trendType="neutral" hoverable />
+        <StatCard label="Draft formats" value={String(collections.filter((c) => c.visibility === 'draft').length)} subtitle="In curation" trendType="neutral" hoverable />
       </div>
 
       <ContentCard>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
-          <div style={{ maxWidth: 360, width: '100%' }}>
+        <div className="flex justify-between items-center flex-wrap gap-[16px] mb-[20px]">
+          <div className="max-w-[360px] w-full">
             <Input
               placeholder="Search collections..."
               value={searchTerm}
@@ -182,7 +182,7 @@ export default function CollectionsView({ initialCollections, products, canManag
           </div>
         </div>
 
-        <Table>
+        <Table label="Collections">
           <TableHeader style={{ borderBottom: '1px solid var(--tuw-border-subtle, #E2E4E6)' }}>
             <TableRow hoverable={false}>
               <TableHead style={{ padding: '12px 16px' }}>Collection</TableHead>
@@ -285,13 +285,13 @@ export default function CollectionsView({ initialCollections, products, canManag
               Cancel
             </Button>
             <Button variant="danger" size="md" onClick={confirmDelete}>
-              Delete Collection
+              Delete collection
             </Button>
           </>
         }
       >
-        <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
-          This removes <strong style={{ color: 'var(--tuw-text-primary, #262626)' }}>{deleteTarget?.name}</strong> from
+        <p className="text-[14px] leading-[1.6] text-secondary m-0">
+          This removes <strong className="text-primary">{deleteTarget?.name}</strong> from
           the store. Products stay in the catalog. This can&apos;t be undone.
         </p>
       </Modal>

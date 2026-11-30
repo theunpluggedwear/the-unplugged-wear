@@ -1,0 +1,5 @@
+import { GiftCardsSkeleton } from '@/components/layout/page-skeletons';
+
+export default function Loading() {
+  return <GiftCardsSkeleton />;
+}

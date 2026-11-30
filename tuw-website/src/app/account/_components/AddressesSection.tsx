@@ -1,9 +1,13 @@
 'use client';
 
+import { formatPhone } from '@storefront/lib/format';
+
 import React, { useState } from 'react';
 import Badge from '@storefront/components/ui/Badge';
 import Button from '@storefront/components/ui/Button';
 import Input from '@storefront/components/ui/Input';
+import Combobox from '@storefront/components/ui/Combobox';
+import { INDIA_STATES, citiesFor, stateOfCity } from '@storefront/lib/india-locations';
 import Checkbox from '@storefront/components/ui/Checkbox';
 import Modal from '@storefront/components/ui/Modal';
 import { useStore } from '@storefront/mocks/store';
@@ -12,6 +16,10 @@ import type { Address } from '@storefront/lib/types';
 import { Plus } from 'lucide-react';
 import { useAccountPage } from './AccountShell';
 import { ADDRESS_LABELS, EMPTY_ADDRESS_FORM, type AddressForm } from './account-helpers';
+
+const FIELD_LABEL = 'text-xs font-semibold tracking-wider uppercase text-[#5A5A5A]';
+const FIELD_INPUT =
+  'h-11 px-3.5 text-sm rounded-lg border border-[#E2DDCF] bg-white text-store-charcoal placeholder:text-[#A0AEC0] hover:border-[#B5AEA1] focus:border-store-charcoal focus:ring-2 focus:ring-store-charcoal/10 outline-none transition-colors';
 
 /** /account/addresses — the saved address book with add, edit, default and remove. */
 export default function AddressesSection() {
@@ -116,7 +124,7 @@ export default function AddressesSection() {
                   <br />
                   {addr.country}
                 </p>
-                <p className="text-sm text-store-text-secondary">Phone: {addr.phone}</p>
+                <p className="text-sm text-store-text-secondary">Phone: {formatPhone(addr.phone)}</p>
               </div>
 
               <div className="pt-5 border-t border-store-card-border mt-5 flex flex-wrap gap-2">
@@ -201,8 +209,37 @@ export default function AddressesSection() {
           <Input label="Address line 1" value={addressForm.addressLine1} onChange={(e) => updateAddressForm({ addressLine1: e.target.value })} required />
           <Input label="Address line 2 (optional)" value={addressForm.addressLine2 ?? ''} onChange={(e) => updateAddressForm({ addressLine2: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
-            <Input label="City" value={addressForm.city} onChange={(e) => updateAddressForm({ city: e.target.value })} required />
-            <Input label="State" value={addressForm.state} onChange={(e) => updateAddressForm({ state: e.target.value })} required />
+            {/* Same searchable dropdowns as checkout: state first, the city list follows it. */}
+            <Combobox
+              id="address-state"
+              label="State"
+              value={addressForm.state}
+              options={INDIA_STATES}
+              onChange={(next) => {
+                const keepCity = citiesFor(next).some((c) => c.toLowerCase() === addressForm.city.toLowerCase());
+                updateAddressForm(keepCity ? { state: next } : { state: next, city: '' });
+              }}
+              placeholder="Choose state"
+              emptyText="No state matches"
+              labelClassName={FIELD_LABEL}
+              inputClassName={FIELD_INPUT}
+              required
+            />
+            <Combobox
+              id="address-city"
+              label="City"
+              value={addressForm.city}
+              options={citiesFor(addressForm.state)}
+              onChange={(next) => {
+                const found = addressForm.state ? null : stateOfCity(next);
+                updateAddressForm(found ? { city: next, state: found } : { city: next });
+              }}
+              placeholder={addressForm.state ? 'Choose or type city' : 'Choose state first, or type'}
+              allowCustom
+              labelClassName={FIELD_LABEL}
+              inputClassName={FIELD_INPUT}
+              required
+            />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Input

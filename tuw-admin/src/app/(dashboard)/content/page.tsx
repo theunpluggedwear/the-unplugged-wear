@@ -15,14 +15,14 @@ export default async function ContentOverviewPage() {
   ]);
   const sections = [
     {
-      title: 'Journal & Stories',
+      title: 'Journal & stories',
       description: 'Editorial blog posts, lookbook essays and behind-the-scenes narratives.',
       href: '/content/journal',
       icon: <BookOpen size={24} color="var(--tuw-action-primary)" />,
       badge: `${published.total} Published`,
     },
     {
-      title: 'Store Navigation',
+      title: 'Navigation',
       description: 'One menu for the phone drawer and the desktop header.',
       href: '/content/navigation',
       icon: <Menu size={24} color="var(--tuw-action-primary)" />,
@@ -32,22 +32,22 @@ export default async function ContentOverviewPage() {
 
   return (
     <>
-      <PageHeader title="Content & CMS" />
+      <PageHeader title="Content" />
 
       <div className="grid gap-5 md:grid-cols-2">
         {sections.map((sec) => (
           <Link key={sec.title} href={sec.href} style={{ textDecoration: 'none' }}>
             <ContentCard>
               <div className="flex items-start justify-between gap-4">
-                <div style={{ padding: 10, borderRadius: 10, background: 'var(--tuw-bg-canvas)' }}>
+                <div className="p-[10px] rounded-[10px] bg-canvas">
                   {sec.icon}
                 </div>
                 <Badge variant="info">{sec.badge}</Badge>
               </div>
-              <h3 style={{ fontSize: 18, fontWeight: 600, color: 'var(--tuw-text-primary)' }}>
+              <h3 className="text-[18px] font-semibold text-primary">
                 {sec.title}
               </h3>
-              <p style={{ fontSize: 14, color: 'var(--tuw-text-secondary)' }}>
+              <p className="text-[14px] text-secondary">
                 {sec.description}
               </p>
               <div className="flex items-center gap-2" style={{ color: 'var(--tuw-action-primary)', fontWeight: 600, fontSize: 14 }}>

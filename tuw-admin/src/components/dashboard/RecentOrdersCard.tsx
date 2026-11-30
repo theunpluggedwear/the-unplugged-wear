@@ -1,3 +1,4 @@
+import { formatRupees } from '@/lib/format';
 import React from 'react';
 import Link from 'next/link';
 import { DashboardCard } from './DashboardCard';
@@ -59,7 +60,7 @@ export function RecentOrdersCard({ orders }: RecentOrdersCardProps) {
                   {order.customerName}
                 </TableCell>
                 <TableCell className="tuw-tabular-nums" style={{ padding: '14px 14px', fontWeight: 600 }}>
-                  ₹{order.total.toFixed(2)}
+                  {formatRupees(order.total)}
                 </TableCell>
                 <TableCell style={{ padding: '14px 14px', textAlign: 'right' }}>
                   <Badge variant={badge.variant} style={STATUS_BADGE_STYLE}>{badge.label}</Badge>

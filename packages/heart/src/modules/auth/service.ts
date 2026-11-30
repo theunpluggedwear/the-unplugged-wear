@@ -460,6 +460,17 @@ export async function setUserStatus(userId: string, status: 'active' | 'disabled
   });
 }
 
+export async function removeStaff(userId: string, actorId: string): Promise<void> {
+  if (userId === actorId) throw new AppError('RULE_VIOLATION', 'You cannot remove yourself.');
+  await withTransaction(async (tx) => {
+    await tx.execute(sql`DELETE FROM user_roles ur USING roles r WHERE ur.role_id = r.id AND ur.user_id = ${userId} AND r.slug <> 'customer'`);
+    const customer = await one<{ n: number }>(tx, sql`SELECT count(*)::int AS n FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = ${userId} AND r.slug = 'customer'`);
+    await tx.execute(sql`UPDATE users SET status = ${customer && customer.n > 0 ? 'active' : 'disabled'} WHERE id = ${userId}`);
+    await logoutEverywhere(userId, tx);
+    await assertAnAdminRemains(tx);
+  });
+}
+
 async function assertAnAdminRemains(tx: Transaction): Promise<void> {
   const row = await one<{ n: number }>(tx, sql`SELECT count(*)::int AS n FROM users u JOIN user_roles ur ON ur.user_id = u.id JOIN roles r ON r.id = ur.role_id
                                                WHERE r.slug = 'admin' AND u.status = 'active'`);

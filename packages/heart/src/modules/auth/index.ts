@@ -23,6 +23,7 @@ export {
   createCustomerAccount,
   setStaffRole,
   setUserStatus,
+  removeStaff,
   bootstrapAdmin,
   loadClaims,
   normalizeEmail,

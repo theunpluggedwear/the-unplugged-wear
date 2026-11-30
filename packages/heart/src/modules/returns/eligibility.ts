@@ -4,6 +4,7 @@ import { getDb } from '../../platform/db/index.ts';
 import { AppError } from '../../platform/errors/index.ts';
 import { profileIdForUser } from '../customers/index.ts';
 import { getSetting } from '../settings/index.ts';
+import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
 // What a shopper may ask for on one delivered order (DOC/backend/06):
 // only after delivery, only inside the exchange window, exchanges only for
@@ -106,7 +107,7 @@ async function loadOrder(userId: string, orderNumber: string) {
   }>(sql`
     SELECT o.id, o.order_number, o.status, o.order_type, o.placed_by_user_id, o.for_profile_id, o.for_household_id,
            o.shipping_address,
-           (SELECT max(s.delivered_at) FROM shipments s WHERE s.order_id = o.id) AS delivered_at
+           ${DELIVERED_AT_SQL} AS delivered_at
     FROM orders o
     WHERE o.order_number = ${orderNumber}
       AND (o.placed_by_user_id = ${userId}
@@ -172,11 +173,16 @@ export async function returnEligibility(userId: string, orderNumber: string): Pr
 /** Every delivered order of this account that still has something to ask for. */
 export async function returnableOrders(userId: string): Promise<{ orderNumber: string; deliveredAt: string; deadline: string | null; itemCount: number }[]> {
   const { rows } = await getDb().execute<{ order_number: string; delivered_at: string; deadline: string | null; items: number }>(sql`
-    SELECT o.order_number, max(s.delivered_at) AS delivered_at,
-           max(s.delivered_at) + (${await getSetting('exchange.window_days')} || ' days')::interval AS deadline,
-           (SELECT count(*)::int FROM order_items oi WHERE oi.order_id = o.id) AS items
-    FROM orders o JOIN shipments s ON s.order_id = o.id
-    WHERE o.placed_by_user_id = ${userId} AND o.status = 'delivered'
-    GROUP BY o.id, o.order_number ORDER BY max(s.delivered_at) DESC LIMIT 50`);
+    SELECT d.order_number, d.delivered_at,
+           d.delivered_at + (${await getSetting('exchange.window_days')} || ' days')::interval AS deadline,
+           d.items
+    FROM (
+      SELECT o.order_number, ${DELIVERED_AT_SQL} AS delivered_at,
+             (SELECT count(*)::int FROM order_items oi WHERE oi.order_id = o.id) AS items
+      FROM orders o
+      WHERE o.placed_by_user_id = ${userId} AND o.status = 'delivered'
+    ) d
+    WHERE d.delivered_at IS NOT NULL
+    ORDER BY d.delivered_at DESC LIMIT 50`);
   return rows.map((r) => ({ orderNumber: r.order_number, deliveredAt: new Date(r.delivered_at).toISOString(), deadline: r.deadline ? new Date(r.deadline).toISOString() : null, itemCount: r.items }));
 }

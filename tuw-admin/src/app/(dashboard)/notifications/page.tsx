@@ -5,7 +5,7 @@ import { session } from '@/server/session';
 import NotificationsView from './_components/NotificationsView';
 
 export default async function NotificationsPage() {
-  const claims = await session.requireStaff('product.update', '/notifications');
+  const claims = await session.requireStaff(undefined, '/notifications');
   const items = await listNotifications(claims.sub, 200);
   return <NotificationsView items={items} retentionDays={NOTIFICATION_RETENTION_DAYS} />;
 }

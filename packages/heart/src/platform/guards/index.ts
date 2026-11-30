@@ -28,6 +28,7 @@ export interface GuardOptions<S extends z.ZodTypeAny> {
   permission?: string;
   /** Admin: a role slug such as 'admin'. */
   role?: string;
+  staff?: boolean;
   /** Idempotency scope (DOC/backend/21). Requires an idempotency key. */
   idempotent?: { scope: string; ttlHours?: number };
 }
@@ -42,8 +43,8 @@ export function isFrameworkSignal(error: unknown): boolean {
   return typeof digest === 'string' && digest.startsWith('NEXT_');
 }
 
-export function authorize(ctx: RequestContext, opts: Pick<GuardOptions<z.ZodTypeAny>, 'access' | 'permission' | 'role'>): void {
-  const staffOnly = Boolean(opts.permission || opts.role);
+export function authorize(ctx: RequestContext, opts: Pick<GuardOptions<z.ZodTypeAny>, 'access' | 'permission' | 'role' | 'staff'>): void {
+  const staffOnly = Boolean(opts.permission || opts.role || opts.staff);
   if (staffOnly) {
     if (!ctx.user) throw new AppError('UNAUTHENTICATED', 'Please sign in.');
     const isStaff = ctx.user.roles.some((r) => r !== 'customer');

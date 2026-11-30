@@ -55,10 +55,10 @@ export default function ImportPreviewModal(props: SectionProps) {
           </>
         }
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="flex flex-col gap-[12px]">
           {importPreview && importPreview.groups.length > 0 ? (
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', marginBottom: 6 }}>
+              <div className="text-[13px] font-semibold text-primary mb-[6px]">
                 Ready to stage ({importPreview.groups.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
@@ -68,7 +68,7 @@ export default function ImportPreviewModal(props: SectionProps) {
                       ? Math.min(...group.variants.map((variant) => variant.costPaise)) / 100
                       : 0;
                   return (
-                    <div key={i} style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                    <div key={i} className="text-[13px] text-secondary">
                       {group.name} · {group.variants.length} variant
                       {group.variants.length === 1 ? '' : 's'} · partner cost from ₹{fromPrice.toLocaleString()}
                       {group.styleCode ? ` · ${group.styleCode}` : ''}
@@ -77,16 +77,16 @@ export default function ImportPreviewModal(props: SectionProps) {
                   );
                 })}
                 {importPreview.groups.length > 20 ? (
-                  <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                  <div className="text-[12px] text-secondary">
                     …and {importPreview.groups.length - 20} more
                   </div>
                 ) : null}
               </div>
-              <div style={{ marginTop: 8, fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+              <div className="mt-[8px] text-[12px] text-secondary">
                 Base Price is treated as the partner’s cost. Drafts get a draft retail price (cost × 2.5, rounded up to ₹_99, minimum ₹299) that you can change before publishing.
               </div>
               {!importPreview.hasCategoryColumn ? (
-                <div style={{ marginTop: 8, fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                <div className="mt-[8px] text-[12px] text-secondary">
                   No Category column found — these drafts stage as {UNCATEGORIZED_CATEGORY}. Assign
                   categories from the catalog before publishing.
                 </div>
@@ -95,13 +95,13 @@ export default function ImportPreviewModal(props: SectionProps) {
           ) : null}
           {importPreview && importPreview.errors.length > 0 ? (
             <div>
-              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-error, #C91818)', marginBottom: 6 }}>
+              <div className="text-[13px] font-semibold text-error-text mb-[6px]">
                 Issues ({importPreview.errors.length}) — rows are rejected; group conflicts keep the
                 first value
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 180, overflowY: 'auto' }}>
                 {importPreview.errors.map((e, i) => (
-                  <div key={i} style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+                  <div key={i} className="text-[13px] text-secondary">
                     Row {e.row}: {e.message}
                   </div>
                 ))}
@@ -109,7 +109,7 @@ export default function ImportPreviewModal(props: SectionProps) {
             </div>
           ) : null}
           {importPreview && importPreview.groups.length === 0 && importPreview.errors.length === 0 ? (
-            <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>
+            <div className="text-[13px] text-secondary">
               No rows found.
             </div>
           ) : null}

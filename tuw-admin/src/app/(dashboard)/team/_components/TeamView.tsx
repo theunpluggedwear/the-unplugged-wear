@@ -2,9 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ContentCard, StatCard, Badge, Button, Input, Select, Modal, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, PageHeader } from '@/components/ui';
+import { ContentCard, StatCard, Badge, Button, Input, Select, Modal, Drawer, Pagination, Table, TableHeader, TableBody, TableRow, TableHead, TableCell, PageHeader, TableEmptyRow } from '@/components/ui';
 import { UserPlus, Search, Trash2, AlertTriangle, RotateCcw } from 'lucide-react';
-import { inviteStaffAction, revokeInviteAction, setStaffRoleAction, setStaffStatusAction } from '@/server/auth-actions';
+import { inviteStaffAction, removeStaffAction, revokeInviteAction, setStaffRoleAction, setStaffStatusAction } from '@/server/auth-actions';
 import type { StaffMember, PendingInvite, StaffRole } from '@tuw/heart/modules/auth';
 
 const ROLE_OPTIONS: { value: StaffRole; label: string }[] = [
@@ -112,14 +112,14 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
     if (!rowToRemove) return;
     const ok = rowToRemove.kind === 'invite'
       ? await run(() => revokeInviteAction({ inviteId: rowToRemove.id }), `Invitation for ${rowToRemove.email} revoked.`)
-      : await run(() => setStaffStatusAction({ userId: rowToRemove.id, status: 'disabled' }), `${rowToRemove.name} can no longer sign in.`);
+      : await run(() => removeStaffAction({ userId: rowToRemove.id }), `${rowToRemove.name} was removed from the team.`);
     if (ok) setRowToRemove(null);
   };
 
   return (
     <>
       <PageHeader
-        title="Team & Permissions"
+        title="Team"
         actions={
           <Button variant="primary" size="md" icon={<UserPlus size={16} />} onClick={openInvite}>
             Invite Member
@@ -130,20 +130,20 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
       {message && (
         <div role={message.tone === 'error' ? 'alert' : 'status'} style={{ padding: 12, borderRadius: 8, fontSize: 13, background: message.tone === 'error' ? 'var(--tuw-bg-error, #FEF4F4)' : 'var(--tuw-bg-subtle, #F5F6F7)', color: 'var(--tuw-text-primary, #262626)' }}>
           {message.text}{' '}
-          {message.link && <a href={message.link} style={{ fontWeight: 600, textDecoration: 'underline', wordBreak: 'break-all' }}>{message.link}</a>}
+          {message.link && <a href={message.link} className="font-semibold underline break-all">{message.link}</a>}
         </div>
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16 }}>
-        <StatCard label="Total Staff" value={`${members.length} Members`} subtitle="Admin, support and warehouse roles" trendType="neutral" hoverable />
-        <StatCard label="Active Accounts" value={String(members.filter((m) => m.status !== 'disabled').length)} trend="Can sign in" trendType="up" hoverable />
-        <StatCard label="Pending Invites" value={String(invites.length)} subtitle="Awaiting acceptance" trendType="neutral" hoverable />
-        <StatCard label="RBAC Policy" value="Enforced" trend="Checked on every action" trendType="up" hoverable />
+        <StatCard label="Total staff" value={`${members.length} Members`} subtitle="Admin, support and warehouse roles" trendType="neutral" hoverable />
+        <StatCard label="Active accounts" value={String(members.filter((m) => m.status !== 'disabled').length)} trend="Can sign in" trendType="up" hoverable />
+        <StatCard label="Pending invites" value={String(invites.length)} subtitle="Awaiting acceptance" trendType="neutral" hoverable />
+        <StatCard label="Roles" value="Enforced" trend="Checked on every action" trendType="up" hoverable />
       </div>
 
       <ContentCard>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 20 }}>
-          <div style={{ maxWidth: 360, width: '100%' }}>
+        <div className="flex justify-between items-center flex-wrap gap-[16px] mb-[20px]">
+          <div className="max-w-[360px] w-full">
             <Input
               placeholder="Search by name, email, or role..."
               value={searchTerm}
@@ -153,32 +153,30 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
           </div>
         </div>
 
-        <Table>
+        <Table label="Team members">
           <TableHeader style={{ borderBottom: '1px solid var(--tuw-border-subtle, #E2E4E6)' }}>
             <TableRow hoverable={false}>
               <TableHead style={{ padding: '12px 16px' }}>Member</TableHead>
-              <TableHead style={{ padding: '12px 16px' }}>Role Scope</TableHead>
+              <TableHead style={{ padding: '12px 16px' }}>Role scope</TableHead>
               <TableHead style={{ padding: '12px 16px' }}>Status</TableHead>
-              <TableHead style={{ padding: '12px 16px' }}>Last Active</TableHead>
+              <TableHead style={{ padding: '12px 16px' }}>Last active</TableHead>
               <TableHead style={{ padding: '12px 16px', textAlign: 'right' }}>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {page.length === 0 && (
-              <TableRow hoverable={false}>
-                <TableCell style={{ padding: '20px 16px', fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>No team members match your search.</TableCell>
-              </TableRow>
+              <TableEmptyRow colSpan={5} filtered={Boolean(searchTerm)} title="No team members yet" description="Invite staff to give them access." filteredTitle="No team members match" />
             )}
             {page.map((row, index) => (
               <TableRow key={`${row.kind}-${row.id}`} hoverable={false} style={{ borderBottom: '1px solid var(--tuw-border-subtle, #E2E4E6)' }}>
                 <TableCell style={{ padding: '14px 16px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="flex items-center gap-[12px]">
                     <div style={{ width: 36, height: 36, borderRadius: '50%', backgroundColor: AVATAR_BG[index % AVATAR_BG.length], color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 600 }}>
                       {row.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{row.name}{row.id === currentUserId ? ' (you)' : ''}</div>
-                      <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>{row.email}</div>
+                      <div className="text-[14px] font-semibold text-primary">{row.name}{row.id === currentUserId ? ' (you)' : ''}</div>
+                      <div className="text-[13px] text-secondary">{row.email}</div>
                     </div>
                   </div>
                 </TableCell>
@@ -231,20 +229,20 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
       <Drawer
         isOpen={isInviteOpen}
         onClose={() => setIsInviteOpen(false)}
-        title="Invite New Staff Member"
+        title="Invite new staff member"
         subtitle="They get a link to set their name and password"
         width="540px"
         footer={
           <>
             <Button variant="secondary" size="md" type="button" onClick={() => setIsInviteOpen(false)}>Cancel</Button>
             <Button variant="primary" size="md" type="submit" form="team-invite-form" disabled={pending}>
-              {pending ? 'Sending…' : 'Send Invitation'}
+              {pending ? 'Sending…' : 'Send invitation'}
             </Button>
           </>
         }
       >
-        <form id="team-invite-form" onSubmit={handleInviteSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {message?.tone === 'error' && <p role="alert" style={{ margin: 0, fontSize: 13, color: 'var(--tuw-text-error, #C91818)' }}>{message.text}</p>}
+        <form id="team-invite-form" onSubmit={handleInviteSubmit} className="flex flex-col gap-[14px]">
+          {message?.tone === 'error' && <p role="alert" className="m-0 text-[13px] text-error-text">{message.text}</p>}
           <Input label="Staff Work Email" type="email" placeholder="e.g. tariq@theunpluggedwear.com" value={formEmail} onChange={(e) => setFormEmail(e.target.value)} required />
           <Select label="Role Scope" value={formRole} onChange={(e) => setFormRole(e.target.value as StaffRole)} options={ROLE_OPTIONS} />
         </form>
@@ -253,24 +251,24 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
       <Modal
         isOpen={Boolean(rowToRemove)}
         onClose={() => setRowToRemove(null)}
-        title={rowToRemove?.kind === 'invite' ? 'Revoke Invitation' : 'Remove Staff Access'}
-        subtitle={rowToRemove?.kind === 'invite' ? 'The invitation link stops working immediately' : 'Signs them out everywhere and blocks sign-in'}
+        title={rowToRemove?.kind === 'invite' ? 'Revoke invitation' : 'Remove from team'}
+        subtitle={rowToRemove?.kind === 'invite' ? 'The invitation link stops working immediately' : 'They lose admin access and are signed out everywhere'}
         footer={
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="flex gap-[10px]">
             <Button variant="secondary" size="md" onClick={() => setRowToRemove(null)}>Cancel</Button>
             <Button variant="danger" size="md" onClick={() => void handleConfirmRemoval()} disabled={pending}>
-              {rowToRemove?.kind === 'invite' ? 'Revoke Invitation' : 'Remove Access'}
+              {rowToRemove?.kind === 'invite' ? 'Revoke invitation' : 'Remove from team'}
             </Button>
           </div>
         }
       >
         {rowToRemove && (
-          <div style={{ padding: 14, backgroundColor: 'var(--tuw-bg-error, #FEF4F4)', borderRadius: 8, display: 'flex', gap: 12 }}>
+          <div className="p-[14px] bg-error-bg rounded-[8px] flex gap-[12px]">
             <AlertTriangle size={20} color="var(--tuw-text-error, #C91818)" style={{ flexShrink: 0, marginTop: 2 }} />
-            <div style={{ fontSize: 13, color: 'var(--tuw-text-primary, #262626)', lineHeight: 1.5 }}>
+            <div className="text-[13px] text-primary leading-[1.5]">
               {rowToRemove.kind === 'invite'
                 ? <>Revoke the pending invitation for <strong>{rowToRemove.email}</strong>?</>
-                : <>Remove access for <strong>{rowToRemove.name}</strong> ({rowToRemove.email})? Their account is kept (orders and history stay) and can be restored later.</>}
+                : <>Remove access for <strong>{rowToRemove.name}</strong> ({rowToRemove.email})? They disappear from this list. If they shop on the store, their customer account keeps working; to bring them back, invite them again.</>}
             </div>
           </div>
         )}

@@ -22,7 +22,7 @@ export const PAYMENT_LABELS: Record<PaymentStatus, string> = {
 };
 
 export const FULFILLMENT_LABELS: Record<FulfillmentStatus, string> = {
-  queued: 'Queued for print',
+  queued: 'Order placed',
   printing: 'Printing',
   shipped: 'Shipped',
   delivered: 'Delivered',

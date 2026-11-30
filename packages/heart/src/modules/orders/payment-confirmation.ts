@@ -6,6 +6,7 @@ import { AppError } from '../../platform/errors/index.ts';
 import { toRupees } from '../../platform/money/index.ts';
 import * as giftCards from '../gift-cards/index.ts';
 import { release } from '../inventory/index.ts';
+import { notifyNewOrder } from './notify.ts';
 import { canTransitionOrder } from '../../platform/status/index.ts';
 import type { OrderStatus } from '../../platform/status/index.ts';
 
@@ -57,6 +58,7 @@ export async function confirmPaidOrder(input: ConfirmPaidInput): Promise<{ order
       signature_verified_at=now(), paid_at=now(), confirmed_at=now(), updated_at=now() WHERE id=${intent.id}::uuid`);
 
     await issueGiftCards(tx, intent.order_id, order.placed_by_user_id, order.guest_email);
+    await notifyNewOrder(tx, intent.order_id);
     return { orderId: intent.order_id, orderNumber: order.order_number };
   });
 }

@@ -1,4 +1,6 @@
 import 'server-only';
+import { deliveryWindow } from './delivery-estimate.ts';
+import { notifyNewOrder } from './notify.ts';
 import './events.ts';
 import { sql } from 'drizzle-orm';
 import { withTransaction, type Transaction } from '../../platform/db/index.ts';
@@ -118,13 +120,14 @@ export async function placeOrder(buyer: Buyer, input: PlaceOrderInput): Promise<
         const profileId = await profileIdForUser(userId, tx);
         account = { profileId, householdId: (await getMyHousehold(profileId, tx)).householdId };
       }
+      const eta = deliveryWindow(input.speed);
       const cancellableUntil = new Date(Date.now() + windowMinutes * 60_000).toISOString();
       await tx.execute(sql`INSERT INTO orders (id, placed_by_user_id, for_profile_id, for_household_id, guest_email, guest_name, guest_phone, order_number, status,
-          subtotal, shipping_fee, tax, discount, gift_card_amount, grand_total, payment_status, shipping_address, billing_address, discount_code_id, idempotency_key, cancellable_until)
+          subtotal, shipping_fee, tax, discount, gift_card_amount, grand_total, payment_status, shipping_address, billing_address, discount_code_id, idempotency_key, cancellable_until, delivery_speed, delivery_estimate_from, delivery_estimate_to)
         VALUES (${orderId}, ${account ? userId : null}, ${account?.profileId ?? null}, ${account?.householdId ?? null},
           ${guestEmail ?? null}, ${isGuest ? input.shippingAddress.fullName : null}, ${isGuest ? input.shippingAddress.phone : null}, ${orderNumber}, 'pending',
           ${toRupees(totals.subtotalPaise)}, ${toRupees(totals.shippingPaise)}, ${toRupees(totals.taxPaise)}, ${toRupees(totals.discountPaise)}, 0, ${toRupees(totals.grandTotalPaise)},
-          'pending', ${address}::jsonb, ${address}::jsonb, ${discount?.id ?? null}, ${input.checkoutKey}, ${cancellableUntil})`);
+          'pending', ${address}::jsonb, ${address}::jsonb, ${discount?.id ?? null}, ${input.checkoutKey}, ${cancellableUntil}, ${input.speed}, ${eta.from}, ${eta.to})`);
 
       const items = bag.lines.map((l) => ({ id: uuidv7(), line: l, facts: facts.get(l.variantId!)! }));
       await tx.execute(sql`INSERT INTO order_items (id, order_id, product_id, variant_id, product_name, sku, unit_price, qty, line_total, options, exchange_policy, personalization, preview_image_url, preview_approved_at)
@@ -162,6 +165,7 @@ export async function placeOrder(buyer: Buyer, input: PlaceOrderInput): Promise<
         payment = await takePayment(tx, gateway, { orderId, method: input.method, amountPaise: payable, reference: orderId, simulate: input.simulate });
       }
       await tx.execute(sql`UPDATE orders SET payment_status = ${payment.captured ? 'paid' : 'pending'}, gift_card_amount = ${toRupees(giftCardApplied)} WHERE id = ${orderId}`);
+      await notifyNewOrder(tx, orderId);
 
       if (payment.captured) {
         const { rows: giftLines } = await tx.execute<{ id: string; qty: number; unit_price: string; personalization: { recipientName?: string; recipientEmail?: string; message?: string } | null }>(sql`
@@ -290,13 +294,14 @@ export async function createPendingOrder(buyer: Buyer, input: PlaceOrderInput): 
       const profileId = await profileIdForUser(userId, tx);
       account = { profileId, householdId: (await getMyHousehold(profileId, tx)).householdId };
     }
-    const cancellableUntil = new Date(Date.now() + settings['orders.cancel_window_minutes'] * 60_000).toISOString();
+    const eta = deliveryWindow(input.speed);
+      const cancellableUntil = new Date(Date.now() + settings['orders.cancel_window_minutes'] * 60_000).toISOString();
     await tx.execute(sql`INSERT INTO orders (id, placed_by_user_id, for_profile_id, for_household_id, guest_email, guest_name, guest_phone, order_number, status,
-        subtotal, shipping_fee, tax, discount, gift_card_amount, grand_total, payment_status, shipping_address, billing_address, discount_code_id, idempotency_key, cancellable_until)
+        subtotal, shipping_fee, tax, discount, gift_card_amount, grand_total, payment_status, shipping_address, billing_address, discount_code_id, idempotency_key, cancellable_until, delivery_speed, delivery_estimate_from, delivery_estimate_to)
       VALUES (${orderId}, ${account ? userId : null}, ${account?.profileId ?? null}, ${account?.householdId ?? null},
         ${guestEmail ?? null}, ${isGuest ? input.shippingAddress.fullName : null}, ${isGuest ? input.shippingAddress.phone : null}, ${orderNumber}, 'pending',
         ${toRupees(totals.subtotalPaise)}, ${toRupees(totals.shippingPaise)}, ${toRupees(totals.taxPaise)}, ${toRupees(totals.discountPaise)}, 0,
-        ${toRupees(totals.grandTotalPaise)}, 'pending', ${address}::jsonb, ${address}::jsonb, ${discount?.id ?? null}, ${input.checkoutKey}, ${cancellableUntil})`);
+        ${toRupees(totals.grandTotalPaise)}, 'pending', ${address}::jsonb, ${address}::jsonb, ${discount?.id ?? null}, ${input.checkoutKey}, ${cancellableUntil}, ${input.speed}, ${eta.from}, ${eta.to})`);
 
     const items = bag.lines.map((l) => ({
       id: uuidv7(),

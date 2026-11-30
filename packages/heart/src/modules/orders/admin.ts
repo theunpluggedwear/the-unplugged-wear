@@ -38,10 +38,16 @@ export interface AdminOrderRow {
 export interface AdminOrderDetail extends AdminOrderRow {
   /** Provider-hosted payment invoice, when one was issued. */
   invoiceUrl: string | null;
-  lines: { id: string; title: string; variant: string; qty: number; unitPaise: number; sku: string }[];
+  lines: { id: string; title: string; variant: string; qty: number; unitPaise: number; sku: string; image: string | null }[];
   subtotalPaise: number;
   shippingPaise: number;
   taxPaise: number;
+  includedTaxPaise: number;
+  deliverySpeed: 'standard' | 'express';
+  payment: { provider: string; method: string; status: string; transactionId: string | null; paidAt: string | null } | null;
+  customerProfileId: string | null;
+  shipment: { carrier: string | null; trackingNumber: string | null; shippedAt: string | null; deliveredAt: string | null } | null;
+  deliveryEstimate: { from: string; to: string } | null;
   discountPaise: number;
   discountCode: string | null;
   cancellableUntil: string | null;
@@ -118,13 +124,18 @@ export async function adminListOrders(input: { q?: string; tab?: AdminOrderTab; 
 
 export async function adminGetOrder(orderNumber: string): Promise<AdminOrderDetail> {
   const db = getDb();
-  const { rows: [r] } = await db.execute<RowSql & { subtotal: string; shipping_fee: string; tax: string; discount: string; code: string | null; cancellable_until: string | null }>(sql`
-    ${SELECT}, o.subtotal, o.shipping_fee, o.tax, o.discount, o.cancellable_until, (SELECT d.code FROM discount_codes d WHERE d.id = o.discount_code_id) AS code
+  const { rows: [r] } = await db.execute<RowSql & { subtotal: string; shipping_fee: string; tax: string; discount: string; code: string | null; cancellable_until: string | null; delivery_speed: 'standard' | 'express'; ef: string | null; et: string | null; profile_id: string | null; ship: { carrier: string | null; tracking_number: string | null; shipped_at: string | null; delivered_at: string | null } | null; pay: { provider: string; method: string; status: string; transaction_id: string | null; paid_at: string | null } | null }>(sql`
+    ${SELECT}, o.subtotal, o.shipping_fee, o.tax, o.discount, o.cancellable_until, o.delivery_speed, o.delivery_estimate_from::text AS ef, o.delivery_estimate_to::text AS et, COALESCE(o.for_profile_id, pr.id) AS profile_id,
+    (SELECT json_build_object('carrier', s.carrier, 'tracking_number', s.tracking_number, 'shipped_at', s.shipped_at, 'delivered_at', s.delivered_at) FROM shipments s WHERE s.order_id = o.id ORDER BY s.created_at DESC LIMIT 1) AS ship,
+    (SELECT json_build_object('provider', p.provider, 'method', p.method, 'status', p.status, 'transaction_id', p.transaction_id, 'paid_at', p.paid_at) FROM payments p WHERE p.order_id = o.id ORDER BY p.created_at DESC LIMIT 1) AS pay, (SELECT d.code FROM discount_codes d WHERE d.id = o.discount_code_id) AS code
     ${FROM} WHERE o.order_number = ${orderNumber}`);
   if (!r) throw new AppError('NOT_FOUND', 'That order does not exist.');
   const [{ rows: lines }, { rows: history }] = await Promise.all([
-    db.execute<{ id: string; product_name: string; options: Record<string, string> | null; qty: number; unit_price: string; sku: string }>(sql`
-      SELECT id, product_name, options, qty, unit_price, sku FROM order_items WHERE order_id = ${r.id} ORDER BY created_at, id`),
+    db.execute<{ id: string; product_name: string; options: Record<string, string> | null; qty: number; unit_price: string; sku: string; image: string | null; tax_rate: string | null }>(sql`
+      SELECT oi.id, oi.product_name, oi.options, oi.qty, oi.unit_price, oi.sku,
+             (SELECT p.tax_rate FROM products p WHERE p.id = oi.product_id) AS tax_rate,
+             COALESCE(oi.preview_image_url, (SELECT i.url FROM product_images i WHERE i.product_id = oi.product_id ORDER BY (i.variant_id = oi.variant_id) DESC NULLS LAST, i.is_primary DESC, i.sort_order LIMIT 1)) AS image
+      FROM order_items oi WHERE oi.order_id = ${r.id} ORDER BY oi.created_at, oi.id`),
     db.execute<{ from_status: OrderStatus | null; to_status: OrderStatus; note: string | null; actor: string; created_at: string; actor_name: string | null }>(sql`
       SELECT h.from_status, h.to_status, h.note, h.actor, h.created_at,
              (SELECT COALESCE(NULLIF(trim(concat_ws(' ', p.first_name, p.last_name)), ''), u.email) FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.id::text = h.actor) AS actor_name
@@ -133,15 +144,25 @@ export async function adminGetOrder(orderNumber: string): Promise<AdminOrderDeta
   return {
     ...toRow(r),
     invoiceUrl: r.invoice_url,
-    lines: lines.map((l) => ({ id: l.id, title: l.product_name, variant: [l.options?.Color, l.options?.Size].filter(Boolean).join(' / ') || 'Standard', qty: l.qty, unitPaise: paise(l.unit_price), sku: l.sku })),
+    lines: lines.map((l) => ({ id: l.id, title: l.product_name, variant: [l.options?.Color, l.options?.Size].filter(Boolean).join(' / ') || 'Standard', qty: l.qty, unitPaise: paise(l.unit_price), sku: l.sku, image: l.image })),
     subtotalPaise: paise(r.subtotal), shippingPaise: paise(r.shipping_fee), taxPaise: paise(r.tax), discountPaise: paise(r.discount), discountCode: r.code,
+    deliverySpeed: r.delivery_speed,
+    payment: r.pay ? { provider: r.pay.provider, method: r.pay.method, status: r.pay.status, transactionId: r.pay.transaction_id, paidAt: r.pay.paid_at ? new Date(r.pay.paid_at).toISOString() : null } : null,
+    customerProfileId: r.guest ? null : r.profile_id,
+    shipment: r.ship ? {
+      carrier: r.ship.carrier, trackingNumber: r.ship.tracking_number,
+      shippedAt: r.ship.shipped_at ? new Date(r.ship.shipped_at).toISOString() : null,
+      deliveredAt: r.ship.delivered_at ? new Date(r.ship.delivered_at).toISOString() : null,
+    } : null,
+    deliveryEstimate: r.ef && r.et ? { from: r.ef, to: r.et } : null,
+    includedTaxPaise: paise(r.tax) > 0 ? 0 : includedGst(lines, paise(r.subtotal), paise(r.discount)),
     cancellableUntil: r.cancellable_until ? new Date(r.cancellable_until).toISOString() : null,
     history: history.map((h) => ({ from: h.from_status, to: h.to_status, note: h.note, actor: h.actor_name ?? h.actor, at: new Date(h.created_at).toISOString() })),
     allowedNext: NEXT_STATUS[r.status],
   };
 }
 
-export interface StatusChange { orderNumber: string; to: OrderStatus; note?: string }
+export interface StatusChange { orderNumber: string; to: OrderStatus; note?: string; carrier?: string; trackingNumber?: string }
 
 /**
  * One staff status change. Cancelling releases stock and, when money was
@@ -162,8 +183,38 @@ export async function adminSetOrderStatus(change: StatusChange, actorId: string,
       throw new AppError('FORBIDDEN', 'Cancelling a paid order refunds it, and you do not have permission to refund.');
     }
     const note = change.note?.trim().slice(0, 500) || null;
+
+    const carrier = change.carrier?.trim().slice(0, 50) || null;
+    const trackingNumber = change.trackingNumber?.trim().slice(0, 100) || null;
+    let shipmentId: string | null = null;
+    if (change.to === 'shipped') {
+      const { rows: [existing] } = await tx.execute<{ id: string; tracking_number: string | null }>(sql`
+        SELECT id, tracking_number FROM shipments WHERE order_id = ${order.id} ORDER BY created_at DESC LIMIT 1`);
+      if (!existing?.tracking_number && (!carrier || !trackingNumber)) {
+        throw new AppError('VALIDATION_FAILED', 'Add the courier and tracking number to mark this order shipped.', [
+          ...(!carrier ? [{ field: 'carrier', message: 'Enter the courier.' }] : []),
+          ...(!trackingNumber ? [{ field: 'trackingNumber', message: 'Enter the tracking number.' }] : []),
+        ]);
+      }
+      shipmentId = existing?.id ?? null;
+    }
+
     const moved = await tx.execute(sql`UPDATE orders SET status = ${change.to}, updated_at = now() WHERE id = ${order.id} AND status = ${order.status}`);
     if (moved.rowCount !== 1) throw new AppError('CONFLICT', 'This order changed while you were deciding. Reload and try again.', [{ field: 'status', message: 'Concurrent status change.' }]);
+    if (change.to === 'shipped') {
+      if (shipmentId) {
+        await tx.execute(sql`UPDATE shipments SET
+            carrier = COALESCE(${carrier}, carrier), tracking_number = COALESCE(${trackingNumber}, tracking_number),
+            status = 'shipped', shipped_at = COALESCE(shipped_at, now()), updated_at = now()
+          WHERE id = ${shipmentId}`);
+      } else {
+        await tx.execute(sql`INSERT INTO shipments (id, order_id, carrier, tracking_number, status, shipped_at)
+          VALUES (${uuidv7()}, ${order.id}, ${carrier}, ${trackingNumber}, 'shipped', now())`);
+      }
+    } else if (change.to === 'delivered') {
+      await tx.execute(sql`UPDATE shipments SET status = 'delivered', delivered_at = COALESCE(delivered_at, now()), updated_at = now()
+        WHERE order_id = ${order.id} AND delivered_at IS NULL`);
+    }
     if (change.to === 'cancelled') {
       await afterCancel(tx, gateway!, { orderId: order.id, actorId, from: order.status, note: note ?? 'Cancelled by staff' });
     } else {
@@ -186,4 +237,59 @@ export async function adminSetOrdersStatus(orderNumbers: string[], to: OrderStat
     }
   }
   return { updated, refused };
+}
+
+function includedGst(lines: { qty: number; unit_price: string; tax_rate: string | null }[], subtotal: number, discount: number): number {
+  if (subtotal <= 0) return 0;
+  return lines.reduce((sum, l) => {
+    const rate = l.tax_rate === null ? 0 : Number(l.tax_rate);
+    const gross = Math.round((paise(l.unit_price) * l.qty * (subtotal - discount)) / subtotal);
+    return sum + Math.round((gross * rate) / (100 + rate));
+  }, 0);
+}
+
+export async function adminNavCounts(): Promise<{ ordersToConfirm: number; fulfilmentIssues: number }> {
+  const { rows: [r] } = await getDb().execute<{ to_confirm: number; issues: number }>(sql`
+    SELECT
+      (SELECT count(*)::int FROM orders o WHERE o.status = 'pending'
+         AND (o.payment_status = 'paid' OR EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.id AND p.method = 'cod'))) AS to_confirm,
+      (SELECT count(*)::int FROM orders o WHERE o.status = 'failed') AS issues`);
+  return { ordersToConfirm: r?.to_confirm ?? 0, fulfilmentIssues: r?.issues ?? 0 };
+}
+
+export interface AdminCustomerOrder {
+  orderNumber: string;
+  createdAt: string;
+  status: OrderStatus;
+  paymentStatus: AdminOrderRow['paymentStatus'];
+  totalPaise: number;
+  itemCount: number;
+  image: string | null;
+}
+
+export async function adminCustomerOrders(profileId: string, limit = 10): Promise<{
+  orders: AdminCustomerOrder[];
+  total: number;
+  lastShipping: { name: string | null; phone: string | null; city: string | null; address: string } | null;
+}> {
+  const db = getDb();
+  const mine = sql`(o.for_profile_id = ${profileId} OR o.placed_by_user_id = (SELECT p.user_id FROM profiles p WHERE p.id = ${profileId}))`;
+  const [{ rows }, { rows: [count] }] = await Promise.all([
+    db.execute<{ order_number: string; created_at: string; status: OrderStatus; payment_status: AdminOrderRow['paymentStatus']; grand_total: string; items: number; image: string | null; shipping_address: Record<string, string> | null }>(sql`
+      SELECT o.order_number, o.created_at, o.status, o.payment_status, o.grand_total, o.shipping_address,
+        (SELECT coalesce(sum(oi.qty), 0)::int FROM order_items oi WHERE oi.order_id = o.id) AS items,
+        (SELECT i.url FROM order_items oi JOIN product_images i ON i.product_id = oi.product_id
+           WHERE oi.order_id = o.id ORDER BY oi.created_at, i.is_primary DESC, i.sort_order LIMIT 1) AS image
+      FROM orders o WHERE ${mine} ORDER BY o.created_at DESC LIMIT ${Math.min(Math.max(limit, 1), 50)}`),
+    db.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM orders o WHERE ${mine}`),
+  ]);
+  const a = rows[0]?.shipping_address ?? null;
+  return {
+    orders: rows.map((r) => ({
+      orderNumber: r.order_number, createdAt: new Date(r.created_at).toISOString(), status: r.status, paymentStatus: r.payment_status,
+      totalPaise: paise(r.grand_total), itemCount: r.items, image: r.image,
+    })),
+    total: count?.n ?? 0,
+    lastShipping: a ? { name: a.fullName ?? null, phone: a.phone ?? null, city: a.city ?? null, address: [a.line1, a.line2, a.city, a.state, a.postalCode].filter(Boolean).join(', ') } : null,
+  };
 }

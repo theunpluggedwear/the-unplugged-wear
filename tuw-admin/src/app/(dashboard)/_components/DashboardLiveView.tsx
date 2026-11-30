@@ -12,7 +12,7 @@ import {
 } from '@/components/dashboard';
 import { ContentCard, Skeleton } from '@/components/ui';
 import type { DashboardKpis, DashboardSummary } from '@tuw/heart/modules/analytics';
-import { formatINR } from '@/lib/format';
+import { formatRupees } from '@/lib/format';
 import {
   SALES_RANGES,
   isSalesRange,
@@ -43,7 +43,7 @@ interface DashboardLiveViewProps {
 function deltaView(value: number) {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return {
-    text: `${sign}${Math.abs(value).toFixed(1)}%`,
+    text: Math.abs(value) >= 1000 ? `${sign}999%+` : `${sign}${Math.abs(value).toFixed(1)}%`,
     tone: (value < 0 ? 'down' : 'up') as 'up' | 'down',
     vs: 'vs previous period',
   };
@@ -71,12 +71,16 @@ function KpiCards({ data }: { data: Promise<DashboardKpis> }) {
     <section className={styles.kpiGrid} aria-label="Key Performance Indicators">
       <MetricCard
         label={summary.revenueMetric.label}
-        value={formatINR(summary.revenueToday)}
+        value={formatRupees(summary.revenueToday)}
         delta={revenue.text}
         deltaTone={revenue.tone}
         vsText={revenue.vs}
         sparkTone={revenue.tone}
         sparkValues={summary.kpiSeries.revenue}
+        sparkDays={summary.kpiSeries.days}
+        chartKind="area"
+        formatValue={formatRupees}
+        showTotal
       />
       <MetricCard
         label="Orders"
@@ -87,15 +91,22 @@ function KpiCards({ data }: { data: Promise<DashboardKpis> }) {
         vsText={orders.vs}
         sparkTone={orders.tone}
         sparkValues={summary.kpiSeries.orders}
+        sparkDays={summary.kpiSeries.days}
+        chartKind="bar"
+        formatValue={(v) => `${v} ${v === 1 ? 'order' : 'orders'}`}
+        showTotal
       />
       <MetricCard
         label="Average order"
-        value={formatINR(summary.averageOrder)}
+        value={formatRupees(summary.averageOrder)}
         delta={average.text}
         deltaTone={average.tone}
         vsText={average.vs}
         sparkTone={average.tone}
         sparkValues={summary.kpiSeries.averageOrder}
+        sparkDays={summary.kpiSeries.days}
+        chartKind="area"
+        formatValue={formatRupees}
       />
       <MetricCard
         label="Conversion rate"
@@ -105,6 +116,9 @@ function KpiCards({ data }: { data: Promise<DashboardKpis> }) {
         vsText={conversion.vs}
         sparkTone={conversion.tone}
         sparkValues={summary.kpiSeries.conversion}
+        sparkDays={summary.kpiSeries.days}
+        chartKind="line"
+        formatValue={(v) => `${v.toFixed(1)}%`}
       />
     </section>
   );

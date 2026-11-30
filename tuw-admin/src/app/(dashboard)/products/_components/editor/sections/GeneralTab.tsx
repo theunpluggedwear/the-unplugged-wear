@@ -145,14 +145,9 @@ export default function GeneralTab(props: SectionProps) {
               </div>
               {formSerialNo ? (
                 <p
-                  style={{
-                    margin: 0,
-                    fontSize: 12,
-                    lineHeight: '18px',
-                    color: 'var(--tuw-text-secondary)',
-                  }}
+                  className="m-0 text-[12px] leading-[18px] text-secondary"
                 >
-                  Internal S.No <strong style={{ color: 'var(--tuw-text-primary)' }}>{formSerialNo}</strong>{' '}
+                  Internal S.No <strong className="text-primary">{formSerialNo}</strong>{' '}
                   — workbook reference only, never shown to customers.
                 </p>
               ) : null}
@@ -258,11 +253,11 @@ export default function GeneralTab(props: SectionProps) {
               }
             >
               {formDiscounts.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: 'var(--tuw-text-secondary)' }}>
+                <p className="m-0 text-[13px] leading-[20px] text-secondary">
                   No scheduled discounts. The product uses its normal selling price.
                 </p>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div className="flex flex-col gap-[12px]">
                   {formDiscounts.map((d, index) => {
                     const rowTitleId = `discount-${d.id}-title`;
                     return (
@@ -270,37 +265,18 @@ export default function GeneralTab(props: SectionProps) {
                         key={d.id}
                         role="group"
                         aria-labelledby={rowTitleId}
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 12,
-                          padding: 12,
-                          border: '1px solid var(--tuw-border-subtle)',
-                          borderRadius: 8,
-                        }}
+                        className="flex flex-col gap-[12px] p-[12px] border border-subtle rounded-[8px]"
                       >
                         <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: 8,
-                            flexWrap: 'wrap',
-                          }}
+                          className="flex items-center justify-between gap-[8px] flex-wrap"
                         >
                           <h5
                             id={rowTitleId}
-                            style={{
-                              margin: 0,
-                              fontSize: 14,
-                              lineHeight: '22px',
-                              fontWeight: 600,
-                              color: 'var(--tuw-text-primary)',
-                            }}
+                            className="m-0 text-[14px] leading-[22px] font-semibold text-primary"
                           >
                             Discount {index + 1}
                           </h5>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div className="flex items-center gap-[8px]">
                             <Switch
                               label="Active"
                               ariaLabel={`Discount ${index + 1} active`}
@@ -397,7 +373,7 @@ export default function GeneralTab(props: SectionProps) {
                   })}
                 </div>
               )}
-              <div ref={addDiscountRef} data-field="discounts" style={{ display: 'flex' }}>
+              <div ref={addDiscountRef} data-field="discounts" className="flex">
                 <Button variant="secondary" size="sm" icon={<Plus size={14} />} type="button" onClick={addDiscount}>
                   Add Discount
                 </Button>
@@ -484,10 +460,10 @@ export default function GeneralTab(props: SectionProps) {
               onToggle={setAttributesCardOpen}
               className="tuw-pedit-general-wide"
             >
-              <div data-field="attributes" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div data-field="attributes" className="flex flex-col gap-[8px]">
+                <div className="flex items-center gap-[8px]">
                   {libraryAttributes.filter((a) => a.enabled).length > 0 ? (
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="flex-1 min-w-0">
                       <DropdownMenu
                         ariaLabel="Link attribute from library"
                         fullWidth
@@ -540,8 +516,8 @@ export default function GeneralTab(props: SectionProps) {
                     Manage library
                   </LinkButton>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="flex items-center gap-[8px]">
+                  <div className="flex-1 min-w-0">
                     <Input
                       aria-label="New attribute name"
                       placeholder="New attribute name, e.g. Fabric"
@@ -570,7 +546,7 @@ export default function GeneralTab(props: SectionProps) {
               </div>
 
               {storefrontAttributes.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div className="flex flex-col gap-[10px]">
                   <h5 style={attributeGroupLabelStyle}>Storefront</h5>
                   <div className="tuw-pedit-attribute-grid">
                     {storefrontAttributes.map((attr) => renderAttributeRow(attr))}
@@ -589,14 +565,14 @@ export default function GeneralTab(props: SectionProps) {
                   }}
                 >
                   <h5 style={attributeGroupLabelStyle}>
-                    Internal only <span style={{ fontWeight: 500 }}>({internalAttributes.length})</span>
+                    Internal only <span className="font-medium">({internalAttributes.length})</span>
                   </h5>
                   {internalAttributes.map((attr) => renderAttributeRow(attr, true))}
                 </div>
               ) : null}
 
               {formAttributes.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, lineHeight: '20px', color: 'var(--tuw-text-secondary)' }}>
+                <p className="m-0 text-[13px] leading-[20px] text-secondary">
                   No attributes yet. Link one from the library or add one above.
                 </p>
               ) : null}

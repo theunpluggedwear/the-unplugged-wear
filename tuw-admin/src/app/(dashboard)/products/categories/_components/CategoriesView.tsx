@@ -72,9 +72,9 @@ export default function CategoriesView({ initialCategories, canManage }: { initi
   return (
     <>
       <PageHeader
-        title="Product Categories"
+        title="Categories"
         eyebrow={<Link href="/products" style={{ color: 'var(--tuw-text-secondary, #5D6772)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4, fontSize: 13 }}><ArrowLeft size={14} /> Back to Products</Link>}
-        actions={canManage ? <Button variant="primary" size="md" icon={<Plus size={16} />} onClick={() => open('new')}>New Category</Button> : undefined}
+        actions={canManage ? <Button variant="primary" size="md" icon={<Plus size={16} />} onClick={() => open('new')}>New category</Button> : undefined}
       />
       <SkuImport canManage={canManage} />
       <CategoryPreviewConfig categories={categories} canManage={canManage} />
@@ -84,7 +84,7 @@ export default function CategoriesView({ initialCategories, canManage }: { initi
         </div>
       )}
       <ContentCard>
-        <Table>
+        <Table label="Categories">
           <TableHeader>
             <TableRow>
               <TableHead>Category</TableHead>
@@ -99,8 +99,8 @@ export default function CategoriesView({ initialCategories, canManage }: { initi
             {categories.map((c) => (
               <TableRow key={c.id}>
                 <TableCell>
-                  <div style={{ fontWeight: 600 }}>{c.name}</div>
-                  <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>/{c.slug}</div>
+                  <div className="font-semibold">{c.name}</div>
+                  <div className="text-[12px] text-secondary">/{c.slug}</div>
                 </TableCell>
                 <TableCell>{c.productCount}</TableCell>
                 <TableCell>{c.sortOrder}</TableCell>
@@ -108,7 +108,7 @@ export default function CategoriesView({ initialCategories, canManage }: { initi
                 <TableCell><Switch checked={c.showInMegamenu} disabled={!canManage || busy} ariaLabel={`Show ${c.name} in the storefront menu`} onChange={(v) => void toggle(c, { showInMegamenu: v })} /></TableCell>
                 <TableCell align="right">
                   {canManage && (
-                    <div style={{ display: 'inline-flex', gap: 8 }}>
+                    <div className="inline-flex gap-[8px]">
                       <Button variant="secondary" size="sm" onClick={() => open(c)}>Edit</Button>
                       <Button variant="ghost" size="sm" icon={<Trash2 size={14} />} aria-label={`Delete ${c.name}`} disabled={busy} onClick={() => void remove(c)} />
                     </div>
@@ -122,11 +122,11 @@ export default function CategoriesView({ initialCategories, canManage }: { initi
       <Drawer
         isOpen={editing !== null}
         onClose={() => setEditing(null)}
-        title={editing === 'new' ? 'New Category' : 'Edit Category'}
+        title={editing === 'new' ? 'New category' : 'Edit category'}
         width="440px"
         footer={<><Button variant="secondary" size="md" onClick={() => setEditing(null)}>Cancel</Button><Button variant="primary" size="md" type="submit" form="category-form" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button></>}
       >
-        <form id="category-form" onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <form id="category-form" onSubmit={submit} noValidate className="flex flex-col gap-[16px]">
           <Input label="Name" value={form.name} required error={fieldErrors.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <Input label="URL slug" value={form.slug} error={fieldErrors.slug} helperText="Leave blank to build it from the name" onChange={(e) => setForm({ ...form, slug: e.target.value })} />
           <Input label="Sort order" inputMode="numeric" value={form.sortOrder} error={fieldErrors.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} />

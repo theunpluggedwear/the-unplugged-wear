@@ -1,6 +1,7 @@
 import React from 'react';
 import SurfaceCard from '@/components/ui/SurfaceCard';
-import { Sparkline, type SparklineTone } from './Sparkline';
+import { type SparklineTone } from './Sparkline';
+import { KpiChart, type KpiChartKind } from './KpiChart';
 import { TrendBadge } from './TrendBadge';
 
 const styles = new Proxy<Record<string, string>>({}, { get: (_t, p) => 'home-' + String(p) });
@@ -14,6 +15,10 @@ interface MetricCardProps {
   vsText?: string;
   sparkTone: SparklineTone;
   sparkValues?: number[];
+  sparkDays?: string[];
+  chartKind?: KpiChartKind;
+  formatValue?: (value: number) => string;
+  showTotal?: boolean;
 }
 
 export function MetricCard({
@@ -25,20 +30,28 @@ export function MetricCard({
   vsText = 'vs yesterday',
   sparkTone,
   sparkValues,
+  sparkDays,
+  chartKind = 'area',
+  formatValue = (v) => String(Math.round(v)),
+  showTotal = false,
 }: MetricCardProps) {
   return (
     <SurfaceCard padding="20px 24px" gap="8px" hoverable className={styles.kpiCard}>
       <span className={styles.kpiLabel}>{label}</span>
-      <div className={styles.kpiMiddleRow}>
-        <span className={tabular ? `${styles.kpiValue} tuw-tabular-nums` : styles.kpiValue}>
-          {value}
-        </span>
-        <Sparkline tone={sparkTone} label={`${label} trend`} values={sparkValues} />
-      </div>
+      <span className={tabular ? `${styles.kpiValue} tuw-tabular-nums` : styles.kpiValue}>{value}</span>
       <div className={styles.kpiBottomRow}>
         <TrendBadge value={delta} tone={deltaTone} />
         <span className={styles.trendVs}>{vsText}</span>
       </div>
+      <KpiChart
+        values={sparkValues ?? []}
+        days={sparkDays}
+        kind={chartKind}
+        format={formatValue}
+        label={`${label} per day`}
+        tone={sparkTone}
+        showTotal={showTotal}
+      />
     </SurfaceCard>
   );
 }

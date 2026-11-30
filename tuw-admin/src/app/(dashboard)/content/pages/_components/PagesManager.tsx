@@ -45,7 +45,7 @@ export default function PagesManager({ initial }: { initial: Page[] }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="CMS Pages"
+        title="Pages"
         subtitle="Static storefront pages and their content blocks."
         actions={<Button variant="primary" size="md" disabled={!slug || !title} onClick={() => void save()}>Save page</Button>}
       />
@@ -73,7 +73,7 @@ export default function PagesManager({ initial }: { initial: Page[] }) {
         <EmptyState title="No CMS pages yet" description="Saved pages will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="Pages">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Page</TableHead>

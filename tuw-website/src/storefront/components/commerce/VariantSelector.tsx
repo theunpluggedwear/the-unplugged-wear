@@ -34,6 +34,8 @@ export interface VariantSelectorProps {
   selectedSize?: ProductSize | null;
   onSizeChange?: (size: ProductSize | null) => void;
   personalizationEnabled?: boolean;
+  /** Short sizing advice shown under the sizes (e.g. for oversized pieces). */
+  fitNote?: string | null;
 }
 
 export default function VariantSelector({
@@ -43,6 +45,7 @@ export default function VariantSelector({
   selectedSize: controlledSize,
   onSizeChange,
   personalizationEnabled = false,
+  fitNote = null,
 }: VariantSelectorProps) {
   const router = useRouter();
   const { addToCart, buyNow, sizeCharts } = useStore();
@@ -269,6 +272,7 @@ export default function VariantSelector({
           sizeGuideLabel="Size guide"
           validationError={validationError}
         />
+        {fitNote && <p className="mt-2.5 text-xs text-store-text-secondary leading-relaxed">{fitNote}</p>}
         </div>
       )}
 

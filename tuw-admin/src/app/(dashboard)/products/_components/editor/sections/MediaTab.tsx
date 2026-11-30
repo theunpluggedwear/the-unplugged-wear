@@ -34,7 +34,7 @@ export default function MediaTab(props: SectionProps) {
     stageHeader,
   } = props.vm;
   return (
-          <div ref={mediaWrapRef} data-field="images" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div ref={mediaWrapRef} data-field="images" className="flex flex-col gap-[16px]">
             <div style={{ display: 'grid', gridTemplateColumns: mediaWide ? '9fr 11fr' : '1fr', gap: mediaWide ? 20 : 16, alignItems: 'start' }}>
               <DrawerCard
                 title="Gallery & cover"

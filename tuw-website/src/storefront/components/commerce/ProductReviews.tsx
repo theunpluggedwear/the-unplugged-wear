@@ -65,6 +65,7 @@ export default function ProductReviews({ productId, productTitle = 'this piece' 
   };
 
   const summary = data?.summary;
+  if (!data || ((!summary || summary.count === 0) && !data.canReview && !data.mine)) return null;
   return (
     <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-28 my-16 pt-8 border-t border-store-card-border">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

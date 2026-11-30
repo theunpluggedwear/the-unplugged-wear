@@ -114,7 +114,7 @@ export default function JournalManager({ initial, meta }: { initial: Post[]; met
         <EmptyState title="No posts yet" description="Saved stories will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="Journal posts">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Title</TableHead>

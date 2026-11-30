@@ -52,11 +52,12 @@ export function StatCard({
       padding="20px 24px"
       gap="6px"
       hoverable={hoverable}
-      className={className}
+      className={['tuw-stat', className].filter(Boolean).join(' ')}
       style={style}
       {...props}
     >
       <span
+        className="tuw-stat-label"
         style={{
           fontSize: '14px',
           fontWeight: 500,
@@ -75,7 +76,7 @@ export function StatCard({
           fontFamily: 'var(--font-main)',
           lineHeight: '40px',
         }}
-        className="tabular-nums"
+        className="tabular-nums tuw-stat-value"
       >
         {value}
       </span>

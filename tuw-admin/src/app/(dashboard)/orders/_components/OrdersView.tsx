@@ -1,8 +1,9 @@
 'use client';
 
+import OrderDetailBody from './OrderDetailBody';
 import React, { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import { Download, Search, Eye, RotateCcw, Clock, Printer, ChevronDown } from 'lucide-react';
+import { Download, Search, Eye, RotateCcw, Printer, ChevronDown } from 'lucide-react';
 import type { AdminOrderDetail, AdminOrderRow, AdminOrderStats, AdminOrderTab, OrderStatus } from '@tuw/heart/modules/orders';
 import {
   StatCard,
@@ -22,10 +23,7 @@ import {
   TableCell,
   PageHeader,
   DropdownMenu,
-  PanelLayout,
-  DrawerSection,
-  ItemsRow,
-} from '@/components/ui';
+  PanelLayout, TableEmptyRow } from '@/components/ui';
 import { useToast } from '@/components/providers/ToastProvider';
 import { getOrderAction, listOrdersAction, setOrderStatusAction, setOrdersStatusAction } from '@/server/order-actions';
 
@@ -41,7 +39,7 @@ const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { 
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' });
 
 const STATUS_LABEL: Record<OrderStatus, string> = {
-  pending: 'Pending', confirmed: 'Confirmed', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', failed: 'Partner sync failed', refunded: 'Refunded',
+  pending: 'Placed · awaiting confirmation', confirmed: 'Confirmed · queued for print', processing: 'Processing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', failed: 'Partner sync failed', refunded: 'Refunded',
 };
 const STATUS_BADGE: Record<OrderStatus, 'success' | 'warning' | 'info' | 'danger' | 'neutral'> = {
   pending: 'warning', confirmed: 'neutral', processing: 'warning', shipped: 'success', delivered: 'info', cancelled: 'neutral', failed: 'danger', refunded: 'neutral',
@@ -52,7 +50,9 @@ const METHOD_LABEL: Record<string, string> = { card: 'Card', upi: 'UPI', cod: 'C
 
 const MOVE_LABEL: Partial<Record<OrderStatus, string>> = { confirmed: 'Confirm order', processing: 'Mark processing', shipped: 'Mark shipped', delivered: 'Mark delivered', cancelled: 'Cancel order' };
 
-export default function OrdersView({ initial, perms, openOrder: openFromLink, query, tab, page: pageParam, perPage }: {
+
+export default function OrdersView({ initial, perms, openOrder: openFromLink, query, tab, page: pageParam, perPage, storefrontOrigin }: {
+  storefrontOrigin: string;
   initial: ListResult;
   perms: string[];
   openOrder?: string;
@@ -77,8 +77,28 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const [detail, setDetail] = useState<AdminOrderDetail | null>(null);
+  const [detailUpdatedAt, setDetailUpdatedAt] = useState<number | null>(null);
+  const openNumber = detail?.orderNumber ?? null;
+  useEffect(() => {
+    if (!openNumber) return;
+    setDetailUpdatedAt(Date.now());
+    const tick = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const result = await getOrderAction({ orderNumber: openNumber });
+      if (result.ok) {
+        setDetail((d) => (d && d.orderNumber === openNumber ? result.data : d));
+        setDetailUpdatedAt(Date.now());
+      }
+    };
+    const id = window.setInterval(() => void tick(), 15_000);
+    const onVisible = () => { if (document.visibilityState === 'visible') void tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, [openNumber]);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [shipCarrier, setShipCarrier] = useState('');
+  const [shipTracking, setShipTracking] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [moving, setMoving] = useState(false);
 
@@ -123,14 +143,16 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
     try {
       const result = await getOrderAction({ orderNumber });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Could Not Open Order', description: result.error.message });
+        showToast({ type: 'warning', title: 'Could not open order', description: result.error.message });
         return;
       }
       setNote('');
       setConfirmCancel(false);
+      setShipCarrier('');
+      setShipTracking('');
       setDetail(result.data);
     } catch {
-      showToast({ type: 'warning', title: 'Could Not Open Order', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Could not open order', description: 'The request failed. Please try again.' });
     } finally {
       setOpeningId(null);
     }
@@ -146,18 +168,25 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
     if (!detail) return;
     setMoving(true);
     try {
-      const result = await setOrderStatusAction({ orderNumber: detail.orderNumber, to, note: note || undefined });
+      const result = await setOrderStatusAction({
+        orderNumber: detail.orderNumber,
+        to,
+        note: note || undefined,
+        ...(to === 'shipped' ? { carrier: shipCarrier.trim() || undefined, trackingNumber: shipTracking.trim() || undefined } : {}),
+      });
       setConfirmCancel(false);
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Status Not Changed', description: result.error.message });
+        showToast({ type: 'warning', title: 'Status not changed', description: result.error.message });
         return;
       }
       setDetail(result.data);
       setNote('');
-      showToast({ type: 'success', title: 'Order Updated', description: `${detail.orderNumber} is now ${STATUS_LABEL[to].toLowerCase()}${to === 'cancelled' && result.data.paymentStatus === 'refunded' ? ' and refunded (demo payment)' : ''}.` });
+      setShipCarrier('');
+      setShipTracking('');
+      showToast({ type: 'success', title: 'Order updated', description: `${detail.orderNumber} is now ${STATUS_LABEL[to].toLowerCase()}${to === 'cancelled' && result.data.paymentStatus === 'refunded' ? ' and refunded' : ''}.` });
       router.refresh();
     } catch {
-      showToast({ type: 'warning', title: 'Status Not Changed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Status not changed', description: 'The request failed. Please try again.' });
     } finally {
       setMoving(false);
     }
@@ -178,11 +207,11 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
   const handleExportCSV = async () => {
     try {
       const result = await listOrdersAction({ q: searchTerm || undefined, tab, page: 1, perPage: 5000 });
-      if (!result.ok) return showToast({ type: 'warning', title: 'Export Failed', description: result.error.message });
+      if (!result.ok) return showToast({ type: 'warning', title: 'Export failed', description: result.error.message });
       toCsv(result.data.rows);
-      showToast({ type: 'success', title: 'Orders Exported', description: `${result.data.rows.length} order${result.data.rows.length === 1 ? '' : 's'} saved as CSV.` });
+      showToast({ type: 'success', title: 'Orders exported', description: `${result.data.rows.length} order${result.data.rows.length === 1 ? '' : 's'} saved as CSV.` });
     } catch {
-      showToast({ type: 'warning', title: 'Export Failed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Export failed', description: 'The request failed. Please try again.' });
     }
   };
   const handleExportSelected = () => {
@@ -190,18 +219,34 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
     clearSelection();
   };
   const handlePrintSelected = () => {
-    showToast({ type: 'info', title: 'Demo Print Queue', description: `${selectedIds.size} invoice${selectedIds.size === 1 ? '' : 's'} staged — GST invoices arrive with the invoices task; no printer is connected.` });
-    clearSelection();
+    const picked = rows.filter((o) => selectedIds.has(o.orderNumber));
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const win = window.open('', '_blank', 'width=900,height=700');
+    if (!win) {
+      showToast({ type: 'warning', title: 'Pop-up blocked', description: 'Allow pop-ups for this site to print the order list.' });
+      return;
+    }
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Orders to pack</title><style>
+      body{font-family:system-ui,sans-serif;margin:32px;color:#262626}h1{font-size:18px;margin:0 0 4px}p{color:#5D6772;font-size:12px;margin:0 0 16px}
+      table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid #E9E9E9}th{font-size:11px;text-transform:uppercase;color:#5D6772}
+      td.n{text-align:right;font-variant-numeric:tabular-nums}</style></head><body>
+      <h1>Orders to pack (${picked.length})</h1><p>Printed ${esc(new Date().toLocaleString('en-IN'))}</p>
+      <table><thead><tr><th>Order</th><th>Placed</th><th>Customer</th><th>Status</th><th class="n">Items</th><th class="n">Total</th></tr></thead><tbody>
+      ${picked.map((o) => `<tr><td>${esc(o.orderNumber)}</td><td>${esc(when(o.createdAt))}</td><td>${esc(o.customerName)}<br><small>${esc(o.customerEmail)}</small></td><td>${esc(STATUS_LABEL[o.status])}</td><td class="n">${o.itemCount}</td><td class="n">${esc(rupees(o.totalPaise))}</td></tr>`).join('')}
+      </tbody></table></body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
   };
 
   const handleBulkMark = async (value: string) => {
     const ids = [...selectedIds];
     if (!ids.length) return;
-    if (!canUpdate) return showToast({ type: 'warning', title: 'Action Restricted', description: 'You do not have permission to update orders.' });
+    if (!canUpdate) return showToast({ type: 'warning', title: 'Action restricted', description: 'You do not have permission to update orders.' });
     try {
       const result = await setOrdersStatusAction({ orderNumbers: ids, to: value as OrderStatus });
       if (!result.ok) {
-        showToast({ type: 'warning', title: 'Bulk Update Failed', description: result.error.message });
+        showToast({ type: 'warning', title: 'Bulk update failed', description: result.error.message });
         return;
       }
       const { updated, refused } = result.data;
@@ -213,7 +258,7 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
       clearSelection();
       router.refresh();
     } catch {
-      showToast({ type: 'warning', title: 'Bulk Update Failed', description: 'The request failed. Please try again.' });
+      showToast({ type: 'warning', title: 'Bulk update failed', description: 'The request failed. Please try again.' });
     }
   };
 
@@ -225,7 +270,7 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
   return (
     <>
       <PageHeader
-        title="Order Management"
+        title="Orders"
         actions={
           <Button variant="secondary" size="md" icon={<Download size={16} />} onClick={() => void handleExportCSV()}>
             <span>Export CSV</span>
@@ -234,18 +279,18 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
       />
 
       <div className={styles.statGrid}>
-        <StatCard label="Total Revenue" value={rupees(stats.revenuePaise)} trend={`${stats.total} orders recorded`} trendType="up" hoverable />
-        <StatCard label="Active Queue" value={String(stats.activeQueue)} subtitle="Pending, confirmed & processing" trendType="neutral" hoverable />
+        <StatCard label="Total revenue" value={rupees(stats.revenuePaise)} trend={`${stats.total} orders recorded`} trendType="up" hoverable />
+        <StatCard label="Active queue" value={String(stats.activeQueue)} subtitle="Pending, confirmed & processing" trendType="neutral" hoverable />
         <StatCard label="Delivered" value={String(stats.delivered)} trend="Successful completions" trendType="up" hoverable />
-        <StatCard label="Operational Issues" value={String(stats.issues)} subtitle={stats.issues > 0 ? 'Partner sync failed — retry' : 'No sync errors'} trendType={stats.issues > 0 ? 'down' : 'up'} hoverable />
+        <StatCard label="Operational issues" value={String(stats.issues)} subtitle={stats.issues > 0 ? 'Partner sync failed — retry' : 'No sync errors'} trendType={stats.issues > 0 ? 'down' : 'up'} hoverable />
       </div>
 
       <ContentCard>
         <PanelLayout
           scrollable={false}
           header={
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+            <div className="flex flex-col gap-[16px] mb-[20px]">
+              <div className="flex justify-between items-center flex-wrap gap-[12px]">
                 <FilterPills
                   variant="pills"
                   ariaLabel="Order status tabs"
@@ -259,7 +304,7 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                   value={tab}
                   onChange={(v) => setParams({ tab: v === 'all' ? null : v, page: null })}
                 />
-                <div style={{ maxWidth: 360, width: '100%' }}>
+                <div className="max-w-[360px] w-full">
                   <Input placeholder="Search by order #, customer, or email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} prefixIcon={<Search size={16} />} aria-label="Search orders" />
                 </div>
               </div>
@@ -277,20 +322,20 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
             />
           }
         >
-          <Table aria-busy={isNavigating}>
+          <Table label="Orders" aria-busy={isNavigating}>
             <TableHeader>
               {selectedIds.size > 0 ? (
                 <TableRow hoverable={false}>
                   <TableCell colSpan={9} style={{ padding: '6px 16px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <div className="flex items-center gap-[12px] flex-wrap">
                       <Checkbox bare aria-label="Select all orders on this page" checked={allPageSelected} indeterminate={!allPageSelected && somePageSelected} onChange={togglePage} />
-                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{selectedIds.size} selected</span>
+                      <span className="text-[13px] font-semibold text-primary">{selectedIds.size} selected</span>
                       <Button variant="secondary" size="sm" icon={<Download size={14} />} onClick={handleExportSelected}>Export selected</Button>
-                      <Button variant="secondary" size="sm" icon={<Printer size={14} />} onClick={handlePrintSelected}>Print invoices</Button>
+                      <Button variant="secondary" size="sm" icon={<Printer size={14} />} onClick={handlePrintSelected}>Print list</Button>
                       <DropdownMenu
                         ariaLabel="Mark selected orders as"
                         trigger={
-                          <Button variant="secondary" size="sm" onClick={() => {}}>
+                          <Button variant="secondary" size="sm">
                             <span>Mark as</span>
                             <ChevronDown size={14} style={{ marginLeft: 4 }} />
                           </Button>
@@ -319,17 +364,20 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                   <TableHead style={{ padding: '12px 16px', textAlign: 'right' }}>Amount</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Status</TableHead>
                   <TableHead style={{ padding: '12px 16px' }}>Items</TableHead>
-                  <TableHead style={{ padding: '12px 16px', textAlign: 'right' }}>Action</TableHead>
+                  <TableHead style={{ padding: '12px 16px', textAlign: 'right' }}><span className="sr-only">Open</span></TableHead>
                 </TableRow>
               )}
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableRow hoverable={false}>
-                  <TableCell colSpan={9} style={{ padding: '48px 16px', textAlign: 'center', color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 16 }}>
-                    {isNavigating ? 'Loading orders…' : list.stats.total === 0 ? 'No orders yet. They appear here as soon as a customer checks out.' : 'No orders match your search criteria.'}
-                  </TableCell>
-                </TableRow>
+                <TableEmptyRow
+                  colSpan={9}
+                  loading={isNavigating}
+                  filtered={list.stats.total > 0}
+                  title="No orders yet"
+                  description="Orders appear here as soon as a customer checks out."
+                  filteredTitle="No orders match"
+                />
               ) : (
                 rows.map((order) => (
                   <TableRow
@@ -340,11 +388,11 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                     <TableCell style={{ padding: '14px 16px' }} onClick={(e) => e.stopPropagation()}>
                       <Checkbox bare aria-label={`Select order ${order.orderNumber}`} checked={selectedIds.has(order.orderNumber)} onChange={() => toggleId(order.orderNumber)} />
                     </TableCell>
-                    <TableCell style={{ padding: '14px 16px', fontSize: 14, fontWeight: 600, color: 'var(--tuw-action-primary, #7539FF)' }}>{order.orderNumber}</TableCell>
-                    <TableCell style={{ padding: '14px 16px', fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>{when(order.createdAt)}</TableCell>
+                    <TableCell style={{ padding: '14px 16px', fontSize: 14, fontWeight: 600, color: 'var(--tuw-action-primary, #7539FF)', whiteSpace: 'nowrap' }}>{order.orderNumber}</TableCell>
+                    <TableCell style={{ padding: '14px 16px', fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', whiteSpace: 'nowrap' }}>{when(order.createdAt).replace(/, (?=\d{1,2}:\d{2})/, '\n').split('\n').map((part, i) => <div key={i}>{part}</div>)}</TableCell>
                     <TableCell style={{ padding: '14px 16px' }}>
-                      <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--tuw-text-primary, #262626)' }}>{order.customerName}{order.isGuest ? ' · guest' : ''}</div>
-                      <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>{order.customerEmail}</div>
+                      <div className="text-[14px] font-medium text-primary">{order.customerName}{order.isGuest ? ' · guest' : ''}</div>
+                      <div className="text-[12px] text-secondary">{order.customerEmail}</div>
                     </TableCell>
                     <TableCell style={{ padding: '14px 16px' }}>
                       <Badge variant={PAYMENT_BADGE[order.paymentStatus]}>{PAYMENT_LABEL[order.paymentStatus]}</Badge>
@@ -354,10 +402,17 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                       <Badge variant={STATUS_BADGE[order.status]}>{STATUS_LABEL[order.status]}</Badge>
                     </TableCell>
                     <TableCell style={{ padding: '14px 16px', fontSize: 14, color: 'var(--tuw-text-primary, #262626)' }}>{order.itemCount}</TableCell>
-                    <TableCell style={{ padding: '14px 16px', textAlign: 'right' }}>
-                      <Button variant="secondary" size="sm" icon={<Eye size={14} />} onClick={(e) => { e.stopPropagation(); void openOrder(order.orderNumber); }}>
-                        {openingId === order.orderNumber ? 'Opening…' : 'Details'}
-                      </Button>
+                    <TableCell style={{ padding: '14px 12px', textAlign: 'right', width: 56 }}>
+                      <button
+                        type="button"
+                        aria-label={`Open order ${order.orderNumber}`}
+                        title="Open order"
+                        tabIndex={-1}
+                        onClick={(e) => { e.stopPropagation(); void openOrder(order.orderNumber); }}
+                        className="inline-flex size-8 items-center justify-center rounded-control border border-subtle bg-surface text-secondary transition-colors hover:text-action-primary hover:border-action-primary cursor-pointer"
+                      >
+                        {openingId === order.orderNumber ? <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
+                      </button>
                     </TableCell>
                   </TableRow>
                 ))
@@ -374,19 +429,25 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
         subtitle={detail ? when(detail.createdAt) : undefined}
         footer={
           detail && canUpdate && (detail.allowedNext.length > 0) && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+            <div className="flex flex-col gap-[10px] w-full">
+              {nextMoves.includes('shipped') && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <Input label="Courier" placeholder="e.g. Delhivery" value={shipCarrier} onChange={(e) => setShipCarrier(e.target.value)} maxLength={50} />
+                  <Input label="Tracking number" placeholder="e.g. 1234567890" value={shipTracking} onChange={(e) => setShipTracking(e.target.value)} maxLength={100} />
+                </div>
+              )}
               <Input label="Note for the history (optional)" placeholder="e.g. Out of blanks in XL" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
               {confirmCancel ? (
-                <div role="group" aria-label="Confirm cancellation" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 13, color: 'var(--tuw-text-primary, #262626)' }}>
-                    {cancelNeedsRefund ? `Cancel and refund ${rupees(detail.paidPaise - detail.refundedPaise)} to the original payment (demo)?` : 'Cancel this order?'}
+                <div role="group" aria-label="Confirm cancellation" className="flex gap-[8px] items-center flex-wrap">
+                  <span className="text-[13px] text-primary">
+                    {cancelNeedsRefund ? `Cancel and refund ${rupees(detail.paidPaise - detail.refundedPaise)} to the original payment?` : 'Cancel this order?'}
                   </span>
                   <Button variant="danger" size="sm" disabled={moving} onClick={() => void move('cancelled')}>{moving ? 'Cancelling…' : 'Yes, cancel'}</Button>
                   <Button variant="secondary" size="sm" disabled={moving} onClick={() => setConfirmCancel(false)}>Keep order</Button>
                 </div>
               ) : (
-                <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="flex gap-[8px] justify-between flex-wrap">
+                  <div className="flex gap-[8px] flex-wrap">
                     {canCancelHere && (
                       <Button
                         variant="secondary"
@@ -399,9 +460,15 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                       </Button>
                     )}
                   </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <div className="flex gap-[8px] flex-wrap">
                     {nextMoves.map((to) => (
-                      <Button key={to} variant="primary" size="sm" disabled={moving} icon={detail.status === 'failed' && to === 'confirmed' ? <RotateCcw size={14} /> : undefined} onClick={() => void move(to)}>
+                      <Button
+                        key={to}
+                        variant="primary"
+                        size="sm"
+                        disabled={moving || (to === 'shipped' && (!shipCarrier.trim() || !shipTracking.trim()))}
+                        title={to === 'shipped' && (!shipCarrier.trim() || !shipTracking.trim()) ? 'Add the courier and tracking number first' : undefined}
+                        icon={detail.status === 'failed' && to === 'confirmed' ? <RotateCcw size={14} /> : undefined} onClick={() => void move(to)}>
                         {detail.status === 'failed' && to === 'confirmed' ? 'Retry partner sync' : MOVE_LABEL[to]}
                       </Button>
                     ))}
@@ -409,119 +476,20 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
                 </div>
               )}
               {cancelNeedsRefund && !canRefund && canCancelHere && (
-                <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>Cancelling a paid order refunds it, so it needs the refund permission.</p>
+                <p className="text-[12px] text-secondary m-0">Cancelling a paid order refunds it, so it needs the refund permission.</p>
               )}
             </div>
           )
         }
       >
         {detail && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-              <div>
-                <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Payment</span>
-                <Badge variant={PAYMENT_BADGE[detail.paymentStatus]}>{PAYMENT_LABEL[detail.paymentStatus]}</Badge>
-                <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 4 }}>
-                  {METHOD_LABEL[detail.paymentMethod ?? ''] ?? '—'} · {detail.invoiceUrl ? 'hosted invoice' : 'demo gateway'}
-                </div>
-                {detail.invoiceUrl && (
-                  <a
-                    href={detail.invoiceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ fontSize: 12, color: 'var(--tuw-text-primary, #262626)', textDecoration: 'underline', display: 'inline-block', marginTop: 4 }}
-                  >
-                    View payment invoice
-                  </a>
-                )}
-              </div>
-              <div>
-                <span style={{ fontSize: 11, textTransform: 'uppercase', color: 'var(--tuw-text-secondary, #5D6772)', display: 'block' }}>Status</span>
-                <Badge variant={STATUS_BADGE[detail.status]}>{STATUS_LABEL[detail.status]}</Badge>
-                {detail.status === 'pending' && detail.cancellableUntil && (
-                  <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', marginTop: 4 }}>Customer may cancel until {when(detail.cancellableUntil)}</div>
-                )}
-              </div>
-            </div>
-
-            <DrawerSection title={`Items Purchased (${detail.lines.length})`} titleGap={12}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {detail.lines.map((item) => (
-                  <ItemsRow
-                    key={item.id}
-                    left={
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{item.title}</div>
-                        <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>{item.variant} · Qty: {item.qty} · {item.sku}</div>
-                      </div>
-                    }
-                    right={<div className="tuw-tabular-nums" style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{rupees(item.unitPaise * item.qty)}</div>}
-                  />
-                ))}
-              </div>
-            </DrawerSection>
-
-            <div style={{ padding: 16, border: '1px solid var(--tuw-border-subtle, #E5E7EB)', borderRadius: 10 }}>
-              <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: 'var(--tuw-text-primary, #262626)' }}>Financial Summary (stored at checkout)</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13 }}>
-                {[
-                  ['Subtotal', rupees(detail.subtotalPaise)],
-                  ...(detail.discountPaise ? [[`Discount${detail.discountCode ? ` (${detail.discountCode})` : ''}`, `−${rupees(detail.discountPaise)}`]] : []),
-                  ['Delivery', detail.shippingPaise ? rupees(detail.shippingPaise) : 'Free'],
-                  ...(detail.taxPaise ? [['GST', rupees(detail.taxPaise)]] : []),
-                ].map(([label, value]) => (
-                  <div key={label} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--tuw-text-secondary, #5D6772)' }}>{label}</span>
-                    <span className="tuw-tabular-nums">{value}</span>
-                  </div>
-                ))}
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, fontSize: 14, borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)', paddingTop: 6, marginTop: 4 }}>
-                  <span>Grand Total</span>
-                  <span className="tuw-tabular-nums">{rupees(detail.totalPaise)}</span>
-                </div>
-                {detail.refundedPaise > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--tuw-text-error, #C91818)', fontWeight: 500 }}>
-                    <span>Total Refunded</span>
-                    <span className="tuw-tabular-nums">−{rupees(detail.refundedPaise)}</span>
-                  </div>
-                )}
-              </div>
-              {detail.paymentStatus === 'paid' && detail.paidPaise > detail.refundedPaise && (
-                <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>Refund part or all of {rupees(detail.paidPaise - detail.refundedPaise)} still held.</span>
-                  <Button variant="secondary" size="sm" icon={<RotateCcw size={14} />} disabled={!canRefund} title={canRefund ? undefined : 'Needs the refund permission'} onClick={() => router.push(`/refunds?order=${encodeURIComponent(detail.orderNumber)}`)}>Refund…</Button>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, color: 'var(--tuw-text-primary, #262626)' }}>Customer & Shipping Address</h4>
-              <div style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', lineHeight: 1.6 }}>
-                <div><strong>{detail.customerName}</strong>{detail.isGuest ? ' (guest checkout)' : ''}</div>
-                <div>{detail.customerEmail}</div>
-                <div>{detail.customerPhone}</div>
-                <div style={{ marginTop: 4 }}>{detail.shippingAddress}</div>
-              </div>
-            </div>
-
-            <div>
-              <h4 style={{ fontSize: 14, fontWeight: 600, marginBottom: 10, color: 'var(--tuw-text-primary, #262626)' }}>Order Timeline</h4>
-              <ol style={{ display: 'flex', flexDirection: 'column', gap: 12, listStyle: 'none', padding: 0, margin: 0 }}>
-                {detail.history.map((evt, idx) => (
-                  <li key={idx} style={{ display: 'flex', gap: 10 }}>
-                    <Clock size={16} color="var(--tuw-action-primary, #7539FF)" style={{ marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
-                    <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>
-                        {evt.from && evt.from !== evt.to ? `${STATUS_LABEL[evt.from]} → ${STATUS_LABEL[evt.to]}` : evt.from ? 'Note' : 'Order placed'}{' '}
-                        <span style={{ fontWeight: 400, color: 'var(--tuw-text-secondary, #5D6772)', fontSize: 11 }}>({when(evt.at)} · {evt.actor === 'guest' ? 'customer (guest)' : evt.actor})</span>
-                      </div>
-                      {evt.note && <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>{evt.note}</div>}
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
+          <OrderDetailBody
+            detail={detail}
+            storefrontOrigin={storefrontOrigin}
+            canRefund={canRefund}
+            updatedAt={detailUpdatedAt}
+            onRefund={() => router.push(`/refunds?order=${encodeURIComponent(detail.orderNumber)}`)}
+          />
         )}
       </Drawer>
     </>

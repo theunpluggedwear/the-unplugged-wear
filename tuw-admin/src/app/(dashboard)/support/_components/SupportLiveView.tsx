@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Badge, Button, ContentCard, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea } from '@/components/ui';
+import { Badge, Button, ContentCard, PageHeader, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea, TableEmptyRow } from '@/components/ui';
 import type { SupportTicketRow } from '@tuw/heart/modules/support';
 import { replyTicketAction, setTicketStatusAction } from '@/server/support-actions';
 
@@ -54,12 +54,12 @@ export default function SupportLiveView({ initial, selectedId: requestedId }: { 
 
   return (
     <>
-      <PageHeader title="Support Inbox" subtitle="Live support tickets from the database." />
+      <PageHeader title="Support" subtitle="Customer questions and your replies." />
 
-      {notice && <p role="status" style={{ color: 'var(--tuw-text-info)', fontSize: 13 }}>{notice}</p>}
+      {notice && <p role="status" className="text-info-text text-[13px]">{notice}</p>}
 
       <ContentCard padding="0px">
-        <Table>
+        <Table label="Support tickets">
           <TableHeader>
             <TableRow hoverable={false}>
               <TableHead>Subject</TableHead><TableHead>Customer</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead><TableHead>Action</TableHead>
@@ -67,7 +67,7 @@ export default function SupportLiveView({ initial, selectedId: requestedId }: { 
           </TableHeader>
           <TableBody>
             {tickets.length === 0 ? (
-              <TableRow hoverable={false}><TableCell colSpan={5}>No support tickets yet.</TableCell></TableRow>
+              <TableEmptyRow colSpan={5} title="No support tickets yet" description="Messages customers send from the contact page or their account appear here." />
             ) : tickets.map((t) => (
               <TableRow key={t.id} hoverable={false}>
                 <TableCell>{t.subject}</TableCell>
@@ -87,16 +87,16 @@ export default function SupportLiveView({ initial, selectedId: requestedId }: { 
 
       {selected && (
         <ContentCard>
-          <h2 style={{ fontSize: 18, fontWeight: 600, color: 'var(--tuw-text-primary)' }}>{selected.subject}</h2>
+          <h2 className="text-[18px] font-semibold text-primary">{selected.subject}</h2>
           <div className="space-y-2" style={{ fontSize: 14 }}>
-            {selected.messages.length === 0 ? <p style={{ color: 'var(--tuw-text-secondary)' }}>No messages on this thread yet.</p> : selected.messages.map((m) => (
-              <div key={m.id} style={{ padding: 12, border: '1px solid var(--tuw-border-subtle)', borderRadius: 8 }}>
+            {selected.messages.length === 0 ? <p className="text-secondary">No messages on this thread yet.</p> : selected.messages.map((m) => (
+              <div key={m.id} className="p-[12px] border border-subtle rounded-[8px]">
                 <strong>{m.sender === 'staff' ? 'Staff' : selected.customerName}</strong>
-                <p style={{ marginTop: 4 }}>{m.body}</p>
+                <p className="mt-[4px]">{m.body}</p>
               </div>
             ))}
           </div>
-          <div style={{ marginTop: 16 }}>
+          <div className="mt-[16px]">
             <Textarea key={selected.id} label="Reply" rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
             <div className="flex gap-2" style={{ marginTop: 12 }}>
               <Button variant="primary" size="md" disabled={busy || !reply.trim()} onClick={() => void sendReply()}>Send reply</Button>

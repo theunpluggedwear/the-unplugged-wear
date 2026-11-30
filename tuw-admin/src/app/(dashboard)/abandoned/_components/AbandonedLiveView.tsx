@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Badge, Button, ContentCard, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
+import { Badge, Button, ContentCard, Input, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmptyRow } from '@/components/ui';
 import type { AbandonedCartRow } from '@tuw/heart/modules/analytics';
 import { remindAbandonedAction } from '@/server/analytics-actions';
 import { MONO_ID_STYLE } from '@/lib/format';
@@ -29,11 +29,11 @@ export default function AbandonedLiveView({ initial }: { initial: AbandonedCartR
 
   return (
     <ContentCard>
-      {notice && <p role="status" style={{ color: 'var(--tuw-text-info)', fontSize: 13, marginBottom: 12 }}>{notice}</p>}
-      <div style={{ maxWidth: 320, marginBottom: 16 }}>
+      {notice && <p role="status" className="text-info-text text-[13px] mb-[12px]">{notice}</p>}
+      <div className="max-w-[320px] mb-[16px]">
         <Input aria-label="Search carts" placeholder="Search cart or email" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <Table>
+      <Table label="Abandoned carts">
         <TableHeader>
           <TableRow hoverable={false}>
             <TableHead>Cart</TableHead><TableHead>Customer</TableHead><TableHead>Items</TableHead>
@@ -42,7 +42,7 @@ export default function AbandonedLiveView({ initial }: { initial: AbandonedCartR
         </TableHeader>
         <TableBody>
           {filtered.length === 0 ? (
-            <TableRow hoverable={false}><TableCell colSpan={6}>No abandoned carts recorded yet.</TableCell></TableRow>
+            <TableEmptyRow colSpan={6} filtered={Boolean(query) && rows.length > 0} title="No abandoned carts" description="Carts left for a while before checkout appear here." filteredTitle="No carts match" />
           ) : filtered.map((r) => (
             <TableRow key={r.id} hoverable={false}>
               <TableCell style={MONO_ID_STYLE}>{r.cartId}</TableCell>

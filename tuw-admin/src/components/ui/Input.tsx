@@ -161,6 +161,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             }}
             className={inputClassName}
             {...props}
+            aria-label={props['aria-label'] ?? (label ? undefined : props.placeholder)}
           />
 
           {iconSuffix && (

@@ -8,6 +8,7 @@ import type { SettingsValues, SettingKey } from '@tuw/heart/modules/settings';
 import type { Provider } from '@tuw/heart/integrations/registry';
 import { saveSettingsAction, updateProviderAction } from '@/server/settings-actions';
 import { SETTINGS_TABS, type SettingsTab } from './tabs';
+import ResetDemoCard from './ResetDemoCard';
 import { toDraft, type Draft, type DraftField } from './draft';
 
 
@@ -94,10 +95,10 @@ const FIELDS: Partial<Record<SettingsTab, { title: string; intro?: string; field
 
 
 const PROVIDER_NOTES: Record<string, string> = {
-  mock: 'Demo gateway — no money is collected.',
+  mock: 'Sandbox gateway — no money is collected.',
   qikink: 'Sandbox — with QIKINK_CLIENT_ID / QIKINK_CLIENT_SECRET set, orders go to the Qikink sandbox API; without them the built-in simulator answers.',
   custom_atelier: 'In-house atelier — staff update each order by hand.',
-  mock_email: 'Demo sender — emails are logged, not delivered.',
+  mock_email: 'Sandbox sender — emails are logged, not delivered.',
 };
 
 interface Notice { tone: 'ok' | 'warn' | 'error'; text: string }
@@ -186,8 +187,8 @@ export default function SettingsView({ tab, values, providers: initialProviders 
       case 'fixed':
         return (
           <div key={f.key}>
-            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--tuw-text-primary, #262626)', display: 'block', marginBottom: 6 }}>{f.label}</span>
-            <div style={{ display: 'flex', alignItems: 'center', height: 40, padding: '0 10px', borderRadius: 8, border: '1px solid var(--tuw-border-subtle, #E2E4E6)', backgroundColor: 'var(--tuw-bg-canvas, #F7F8F9)', fontSize: 13 }}>{f.fixedText}</div>
+            <span className="text-[13px] font-medium text-primary block mb-[6px]">{f.label}</span>
+            <div className="flex items-center h-[40px] py-0 px-[10px] rounded-[8px] border border-subtle bg-canvas text-[13px]">{f.fixedText}</div>
             {f.helper && <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)', margin: '6px 0 0' }}>{f.helper}</p>}
           </div>
         );
@@ -221,10 +222,10 @@ export default function SettingsView({ tab, values, providers: initialProviders 
   };
 
   const providerRow = (p: Provider) => (
-    <div key={p.slug} style={{ padding: 16, border: '1px solid var(--tuw-border-subtle, #E2E4E6)', borderRadius: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-      <div style={{ minWidth: 220, flex: 1 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)' }}>{p.name}</span>
+    <div key={p.slug} className="p-[16px] border border-subtle rounded-[10px] flex justify-between items-center gap-[16px] flex-wrap">
+      <div className="min-w-[220px] flex-1">
+        <div className="flex items-center gap-[8px]">
+          <span className="text-[15px] font-semibold text-primary">{p.name}</span>
           <Badge variant={p.isActive ? 'success' : 'neutral'}>{p.isActive ? 'On' : 'Off'}</Badge>
           <Badge variant="info">{p.environment === 'live' ? 'Live' : 'Sandbox'}</Badge>
         </div>
@@ -233,7 +234,7 @@ export default function SettingsView({ tab, values, providers: initialProviders 
         </p>
         {providerError?.slug === p.slug && <p role="alert" style={{ fontSize: 13, color: 'var(--tuw-text-error, #C91818)', margin: '6px 0 0' }}>{providerError.text}</p>}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+      <div className="flex items-center gap-[16px]">
         <Select aria-label={`${p.name} environment`} value={p.environment} disabled={!p.liveReady || providerBusy !== null}
           onChange={(e) => void toggleProvider(p, { environment: e.target.value as 'sandbox' | 'live' })}
           options={[{ label: 'Sandbox', value: 'sandbox' }, { label: 'Live', value: 'live' }]} />
@@ -248,10 +249,10 @@ export default function SettingsView({ tab, values, providers: initialProviders 
   return (
     <>
       <PageHeader
-        title="Store Settings"
+        title="Settings"
         actions={section ? (
           <Button variant="primary" size="md" icon={notice?.tone === 'ok' && !isDirty ? <Check size={16} /> : <Save size={16} />} onClick={() => void handleSave()} disabled={saving}>
-            <span>{saving ? 'Saving…' : 'Save Changes'}</span>
+            <span>{saving ? 'Saving…' : 'Save changes'}</span>
           </Button>
         ) : undefined}
       />
@@ -283,7 +284,7 @@ export default function SettingsView({ tab, values, providers: initialProviders 
         ))}
       </nav>
 
-      <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div className="mt-[16px] flex flex-col gap-[16px]">
         {section && (
           <ContentCard>
             <form onSubmit={handleSave} noValidate>
@@ -297,12 +298,12 @@ export default function SettingsView({ tab, values, providers: initialProviders 
 
             {tab === 'general' && (
               <>
-                <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--tuw-border-subtle, #E2E4E6)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div className="mt-[24px] pt-[20px] border-t border-subtle flex justify-between items-center flex-wrap gap-[12px]">
                   <div>
-                    <h3 style={{ fontSize: 14, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', margin: 0 }}>Attribute Library</h3>
+                    <h3 className="text-[14px] font-semibold text-primary m-0">Attribute library</h3>
                     <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', margin: '4px 0 0' }}>Define colors, sizes, fabrics, and other product attributes once — link them into any product.</p>
                   </div>
-                  <LinkButton href="/settings/attributes" variant="secondary" size="sm" icon={<Library size={14} />}>Open Attribute Library</LinkButton>
+                  <LinkButton href="/settings/attributes" variant="secondary" size="sm" icon={<Library size={14} />}>Open attribute library</LinkButton>
                 </div>
               </>
             )}
@@ -312,16 +313,17 @@ export default function SettingsView({ tab, values, providers: initialProviders 
         {providerGroups.map(([category, title]) => (
           <ContentCard key={category}>
             <h2 style={{ fontSize: 16, fontWeight: 600, color: 'var(--tuw-text-primary, #262626)', margin: '0 0 12px' }}>{title}</h2>
-            <div style={{ padding: 14, backgroundColor: 'var(--tuw-bg-canvas, #F7F8F9)', borderRadius: 8, fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)', marginBottom: 16, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <div className="p-[14px] bg-canvas rounded-[8px] text-[13px] text-secondary mb-[16px] flex gap-[8px] items-start">
               <ShieldCheck size={16} color="var(--tuw-action-primary, #7539FF)" style={{ flexShrink: 0, marginTop: 1 }} />
               <span>API keys live in the server environment only — never in the database or this screen. Live mode unlocks once a provider’s real adapter and keys are installed (integrations phase).</span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="flex flex-col gap-[12px]">
               {providers.filter((p) => p.category === category).map(providerRow)}
-              {providers.every((p) => p.category !== category) && <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary, #5D6772)' }}>No providers registered.</p>}
+              {providers.every((p) => p.category !== category) && <p className="text-[13px] text-secondary">No providers registered.</p>}
             </div>
           </ContentCard>
         ))}
+        {tab === SETTINGS_TABS[0]!.id && <ResetDemoCard />}
       </div>
     </>
   );

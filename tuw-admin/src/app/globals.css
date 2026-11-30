@@ -392,7 +392,7 @@
     min-height: 100%;
     width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
     font-family: var(--font-main);
     color: var(--tuw-text-primary);
     background-color: var(--tuw-bg-canvas);
@@ -628,14 +628,15 @@
 
 
 .topBar {
-  height: 80px;
-  min-height: 80px;
+  height: 64px;
+  min-height: 64px;
   background-color: var(--tuw-bg-surface, #FFFFFF);
   border-bottom: 1px solid var(--tuw-border-subtle, #E5E7EB);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
   align-items: center;
-  padding: 0 30px;
+  padding: 0 28px;
   position: sticky;
   top: 0;
   z-index: 90;
@@ -873,6 +874,10 @@
   object-fit: contain;
 }
 
+@media (min-width: 768px) {
+  .topBar .topBrand { display: none; }
+}
+
 .topBrandText {
   font-size: 18px;
   font-weight: 700;
@@ -1042,7 +1047,7 @@
 
 @media (max-width: 768px) {
   .topBar {
-    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0 16px;
   }
   .topBarCenter {
     display: none;
@@ -1237,7 +1242,7 @@
   color: var(--tuw-text-secondary, #5D6772);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .mobileMenuBtn {
     display: flex;
   }
@@ -1398,7 +1403,8 @@
 
 @media (max-width: 680px) {
   .sub-statGrid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .sub-cardGrid {
     grid-template-columns: 1fr;
@@ -2521,4 +2527,46 @@
   background-color: var(--color-nav-guide-active, #C4C4C4);
   border-left-color: var(--color-nav-guide-active, #C4C4C4);
   border-bottom-color: var(--color-nav-guide-active, #C4C4C4);
+}
+.tuw-row-clickable { cursor: pointer; }
+.tuw-row-clickable:focus-visible,
+.tuw-table-scroll:focus-visible {
+  outline: 2px solid var(--tuw-action-primary, #7539FF);
+  outline-offset: -2px;
+}
+
+@media (max-width: 680px) {
+  .tuw-stat { padding: 14px 14px !important; }
+  .tuw-stat-label { font-size: 12px !important; }
+  .tuw-stat-value { font-size: 22px !important; line-height: 28px !important; overflow-wrap: anywhere; }
+}
+@media (max-width: 767px) {
+  .topBarTitle { display: none; }
+}
+
+.home-kpiChart { margin-top: 10px; }
+.home-kpiChartAxis {
+  display: flex; justify-content: space-between; gap: 8px; margin-top: 6px;
+  font-size: 11px; color: var(--tuw-text-secondary, #5D6772);
+}
+.home-kpiChartTip {
+  position: absolute; bottom: calc(100% - 2px); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 1px; pointer-events: none;
+  padding: 5px 9px; border-radius: 8px; white-space: nowrap; z-index: 2;
+  background: var(--tuw-text-primary, #262626); color: #fff; font-size: 11px; line-height: 1.3;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+.home-kpiChartTip strong { font-size: 12px; font-weight: 600; }
+.home-kpiChartDot {
+  position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 999px; pointer-events: none;
+  background: #fff; border: 2px solid var(--tuw-action-primary, #7539FF);
+}
+
+.sidebarNotificationPopover {
+  position: fixed; top: 12px; left: 256px; z-index: 120;
+  width: 400px; max-width: calc(100vw - 272px); max-height: calc(100dvh - 24px); overflow-y: auto;
+}
+.sidebarNotificationPopoverRail { left: 80px; max-width: calc(100vw - 96px); }
+@media (max-width: 767px) {
+  .sidebarNotificationPopover, .sidebarNotificationPopoverRail { left: 12px; right: 12px; top: 72px; width: auto; max-width: none; max-height: calc(100dvh - 88px); }
 }

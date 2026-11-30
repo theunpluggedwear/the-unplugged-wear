@@ -16,12 +16,12 @@ export default async function AccessDeniedPage({ searchParams }: { searchParams:
   const what = LABELS[need] ?? 'open this page';
   return (
     <>
-      <div style={{ maxWidth: 520, margin: '48px auto', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h2 style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>You don&apos;t have access to this page</h2>
-        <p style={{ fontSize: 14, color: 'var(--tuw-text-secondary, #5D6772)', margin: 0 }}>
+      <div className="max-w-[520px] my-[48px] mx-auto text-center flex flex-col gap-[12px]">
+        <h2 className="text-[20px] font-semibold m-0">You don&apos;t have access to this page</h2>
+        <p className="text-[14px] text-secondary m-0">
           Your role can&apos;t {what}. Ask an admin to change your role on the Team page if you need it.
         </p>
-        <p style={{ margin: 0 }}>
+        <p className="m-0">
           <Link href="/dashboard" style={{ fontWeight: 600, textDecoration: 'underline' }}>Back to the dashboard</Link>
         </p>
       </div>

@@ -291,7 +291,7 @@ export default function BlogEditor({
   return (
     <>
       <PageHeader
-        title={mode === 'create' ? 'Compose Editorial Story' : 'Edit Editorial Story'}
+        title={mode === 'create' ? 'Compose Editorial Story' : 'Edit editorial story'}
         eyebrow={
           <Link
             href="/content/journal"

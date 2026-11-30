@@ -70,7 +70,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
     if (mine !== request.current) return;
     setLoading(false);
     if (result.ok) setList(result.data);
-    else showToast({ type: 'warning', title: 'Could Not Load Shipments', description: result.error.message });
+    else showToast({ type: 'warning', title: 'Could not load shipments', description: result.error.message });
   };
   const first = useRef(true);
   useEffect(() => {
@@ -96,10 +96,10 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         setDetail(result.data);
         setNextStatus(result.data.row.status === 'delivered' ? 'delivered' : 'in_transit');
       } else {
-        showToast({ type: 'warning', title: 'Could Not Open The Parcel', description: result.error.message });
+        showToast({ type: 'warning', title: 'Could not open the parcel', description: result.error.message });
       }
     } catch (error) {
-      showToast({ type: 'warning', title: 'Could Not Open The Parcel', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Could not open the parcel', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       openingInFlight.current = false;
       if (mine === openRequest.current) setOpenId(null);
@@ -122,21 +122,21 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         shipmentId: detail.row.id, status: nextStatus,
         location: location.trim() || undefined, note: statusNote.trim() || undefined,
       });
-      if (!result.ok) { showToast({ type: 'warning', title: 'Could Not Update The Parcel', description: result.error.message }); return; }
-      showToast({ type: 'success', title: 'Parcel Updated', description: `${detail.row.orderNumber} is now ${STATUS_LABEL[nextStatus].toLowerCase()}.` });
+      if (!result.ok) { showToast({ type: 'warning', title: 'Could not update the parcel', description: result.error.message }); return; }
+      showToast({ type: 'success', title: 'Parcel updated', description: `${detail.row.orderNumber} is now ${STATUS_LABEL[nextStatus].toLowerCase()}.` });
       setStatusNote(''); setLocation('');
       await refresh(detail.row.id);
     } catch (error) {
-      showToast({ type: 'warning', title: 'Could Not Update The Parcel', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Could not update the parcel', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       setBusy(false);
     }
   };
 
   const addTracking = async () => {
-    if (orderNumber.trim().length < 5) { showToast({ type: 'warning', title: 'Order Number Required', description: 'Use the number from the order, e.g. TUW-261116-AB12C.' }); return; }
-    if (carrier.trim().length < 2) { showToast({ type: 'warning', title: 'Courier Required', description: 'Name the courier that took the parcel.' }); return; }
-    if (trackingNumber.trim().length < 3) { showToast({ type: 'warning', title: 'Tracking Number Required', description: 'The customer needs something to track.' }); return; }
+    if (orderNumber.trim().length < 5) { showToast({ type: 'warning', title: 'Order number required', description: 'Use the number from the order, e.g. TUW-261116-AB12C.' }); return; }
+    if (carrier.trim().length < 2) { showToast({ type: 'warning', title: 'Courier required', description: 'Name the courier that took the parcel.' }); return; }
+    if (trackingNumber.trim().length < 3) { showToast({ type: 'warning', title: 'Tracking number required', description: 'The customer needs something to track.' }); return; }
     setBusy(true);
     try {
       const result = await addTrackingAction({
@@ -144,13 +144,13 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         shippedAt: new Date(`${shippedAt}T12:00:00+05:30`).toISOString(),
         estimatedDeliveryAt: eta || undefined, note: note.trim() || undefined,
       });
-      if (!result.ok) { showToast({ type: 'warning', title: 'Tracking Not Added', description: result.error.message }); return; }
-      showToast({ type: 'success', title: 'Parcel Dispatched', description: `${result.data.orderNumber} · ${carrier.trim()} ${trackingNumber.trim()}` });
+      if (!result.ok) { showToast({ type: 'warning', title: 'Tracking not added', description: result.error.message }); return; }
+      showToast({ type: 'success', title: 'Parcel dispatched', description: `${result.data.orderNumber} · ${carrier.trim()} ${trackingNumber.trim()}` });
       setTrackingOpen(false);
       setOrderNumber(''); setCarrier(''); setTrackingNumber(''); setEta(''); setNote('');
       await load();
     } catch (error) {
-      showToast({ type: 'warning', title: 'Tracking Not Added', description: error instanceof Error ? error.message : 'Unexpected error.' });
+      showToast({ type: 'warning', title: 'Tracking not added', description: error instanceof Error ? error.message : 'Unexpected error.' });
     } finally {
       setBusy(false);
     }
@@ -173,7 +173,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         <PanelLayout
           scrollable={false}
           header={
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
+            <div className="flex justify-between items-center flex-wrap gap-[12px] mb-[20px]">
               <FilterPills
                 variant="pills"
                 ariaLabel="Parcel status"
@@ -189,7 +189,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
                 value={status}
                 onChange={(v) => setStatus(v as ShipmentStatusValue | 'all')}
               />
-              <div style={{ maxWidth: 340, width: '100%' }}>
+              <div className="max-w-[340px] w-full">
                 <Input placeholder="Order #, AWB or courier…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} prefixIcon={<Search size={16} />} aria-label="Search shipments" />
               </div>
             </div>
@@ -208,7 +208,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
               description="Provider-synced parcels appear once the partner ships. In-house parcels use “Add tracking”."
             />
           ) : (
-            <Table>
+            <Table label="Shipments">
               <TableHeader>
                 <TableRow>
                   <TableHead>Order</TableHead>
@@ -248,7 +248,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         subtitle={detail ? `${detail.row.customerName} · ${STATUS_LABEL[detail.row.status]}` : undefined}
         footer={
           detail ? (
-            <div style={{ display: 'grid', gap: 8 }}>
+            <div className="grid gap-[8px]">
               <Select
                 label="Move this parcel"
                 value={nextStatus}
@@ -267,16 +267,16 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
               <Button variant="primary" size="md" disabled={busy || !canManage} onClick={() => void move()}>
                 <span>{busy ? 'Saving…' : 'Save movement'}</span>
               </Button>
-              <p style={{ fontSize: 11, color: 'var(--tuw-text-secondary)', margin: 0 }}>
+              <p className="text-[11px] text-secondary m-0">
                 The customer sees this note on their order timeline. Provider-synced parcels are also updated by the poll job.
               </p>
             </div>
           ) : undefined
         }
       >
-        {openId ? <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>Loading the parcel…</p> : null}
+        {openId ? <p className="text-[13px] text-secondary">Loading the parcel…</p> : null}
         {detail ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div className="flex flex-col gap-[20px]">
             <DrawerSection title="Parcel">
               <ItemsRow
                 title={`${detail.row.carrier ?? 'Courier'} · ${detail.row.trackingNumber ?? 'no AWB'}`}
@@ -286,25 +286,25 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
             </DrawerSection>
             <DrawerSection title={`Timeline (${detail.events.length})`}>
               {detail.events.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--tuw-text-secondary)' }}>No scan yet. Add the first movement above, or sync the partner from the fulfilment board.</p>
+                <p className="text-[13px] text-secondary">No scan yet. Add the first movement above, or sync the partner from the fulfilment board.</p>
               ) : (
                 detail.events.map((event) => (
                   <ItemsRow
                     key={event.id}
                     left={
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 600 }}>{STATUS_LABEL[event.status as ShipmentStatusValue] ?? event.status}</div>
-                        <div style={{ fontSize: 12, color: 'var(--tuw-text-secondary)' }}>
+                        <div className="text-[14px] font-semibold">{STATUS_LABEL[event.status as ShipmentStatusValue] ?? event.status}</div>
+                        <div className="text-[12px] text-secondary">
                           {when(event.at)}{event.location ? ` · ${event.location}` : ''}
                         </div>
                       </div>
                     }
-                    right={event.description ? <span style={{ fontSize: 12, maxWidth: 200, textAlign: 'right' }}>{event.description}</span> : null}
+                    right={event.description ? <span className="text-[12px] max-w-[200px] text-right">{event.description}</span> : null}
                   />
                 ))
               )}
             </DrawerSection>
-            <p style={{ fontSize: 11, color: 'var(--tuw-text-secondary)' }}>
+            <p className="text-[11px] text-secondary">
               Customers see this timeline on their order page. Provider-synced parcels are refreshed by the fulfilment poll job.
             </p>
           </div>
@@ -316,13 +316,13 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
         onClose={() => setTrackingOpen(false)}
         title="Add tracking"
         footer={
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <div className="flex gap-[8px] justify-end">
             <Button variant="secondary" size="md" onClick={() => setTrackingOpen(false)}><span>Cancel</span></Button>
             <Button variant="primary" size="md" disabled={busy} onClick={() => void addTracking()}><span>{busy ? 'Saving…' : 'Mark dispatched'}</span></Button>
           </div>
         }
       >
-        <div style={{ display: 'grid', gap: 10 }}>
+        <div className="grid gap-[10px]">
           <Input label="Order number" value={orderNumber} onChange={(e) => setOrderNumber(e.target.value)} placeholder="TUW-261116-AB12C" />
           <Input label="Courier" value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="Delhivery / Blue Dart / India Post…" />
           <Input label="Tracking number" value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)} placeholder="AWB" />
@@ -331,7 +331,7 @@ export default function ShipmentsView({ initial, perms }: { initial: ListResult;
             <Input label="Promised by" type="date" value={eta} onChange={(e) => setEta(e.target.value)} />
           </div>
           <Textarea label="Note for the timeline" rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Handed to the courier at Indiranagar…" />
-          <p style={{ fontSize: 12, color: 'var(--tuw-text-secondary)', margin: 0 }}>
+          <p className="text-[12px] text-secondary m-0">
             This marks the order shipped and shows the AWB and timeline on the customer&apos;s order page.
           </p>
         </div>

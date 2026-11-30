@@ -14,6 +14,7 @@ import { createRefund, type RefundMethod } from '../payments/index.ts';
 import { notifyStaff } from '../notifications/index.ts';
 import type { Disposition, ReturnStatus } from './schemas.ts';
 import { RETURN_TRANSITIONS } from '../../platform/status/index.ts';
+import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
 // Staff side of returns (DOC/backend/06, 13). Approving an exchange creates
 // the follow-up order and charges (or refunds) the price difference; approving
@@ -131,7 +132,7 @@ export async function adminGetReturn(returnId: string): Promise<AdminReturnDetai
   const db = getDb();
   const { rows: [r] } = await db.execute<RowSql & { customer_note: string | null; rejection_reason: string | null; carrier: string | null; tracking_number: string | null; refund_id: string | null; order_status: string; delivered_at: string | null }>(sql`
     ${SELECT}, r.customer_note, r.rejection_reason, r.carrier, r.tracking_number, r.refund_id, o.status AS order_status,
-      (SELECT max(s.delivered_at) FROM shipments s WHERE s.order_id = o.id) AS delivered_at
+      ${DELIVERED_AT_SQL} AS delivered_at
     ${FROM} WHERE r.id = ${returnId}`);
   if (!r) throw new AppError('NOT_FOUND', 'That request does not exist.');
   const [{ rows: lines }, { rows: history }, { rows: evidence }] = await Promise.all([

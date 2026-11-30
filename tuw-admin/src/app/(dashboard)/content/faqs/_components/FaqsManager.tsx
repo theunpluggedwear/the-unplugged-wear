@@ -137,7 +137,7 @@ export default function FaqsManager({ initial, products, categories }: {
         <EmptyState title="No FAQs yet" description="Saved help entries will appear here." />
       ) : (
         <ContentCard padding="0px">
-          <Table>
+          <Table label="FAQs">
             <TableHeader>
               <TableRow hoverable={false}>
                 <TableHead>Question</TableHead>

@@ -8,6 +8,8 @@ import Footer from '@storefront/components/layout/Footer';
 import { PaymentSimulationPanel } from '@storefront/components/commerce';
 import LivePaymentPanel from '@storefront/components/commerce/LivePaymentPanel';
 import { BagPreview } from '@storefront/plugins/personalization';
+import Combobox from '@storefront/components/ui/Combobox';
+import { INDIA_STATES, citiesFor, stateOfCity } from '@storefront/lib/india-locations';
 import ImageWithFallback from '@storefront/components/ui/ImageWithFallback';
 import Listbox from '@storefront/components/ui/Listbox';
 import { useStore } from '@storefront/mocks/store';
@@ -87,7 +89,9 @@ export default function CheckoutPage() {
 
   const { session } = useSession();
   // Saved addresses come from the real address book (TL-BE-03); guests have none.
-  const { addresses } = useAccount();
+  const { addresses, saveAddress } = useAccount();
+  // New addresses typed at checkout are offered to the address book (ticked by default).
+  const [saveToAccount, setSaveToAccount] = useState(true);
 
   // 3-step checkout flow matching Figma Node Checkout (media_1793276628297_7100bb4c.png)
   // Step 1: Your cart -> Step 2: Your details -> Step 3: Payment
@@ -267,6 +271,19 @@ export default function CheckoutPage() {
     }
   };
 
+  const isNewAddress = Boolean(session) && addressLine1.trim() !== '' && !addresses.some(
+    (a) => a.addressLine1.trim().toLowerCase() === addressLine1.trim().toLowerCase() && a.postalCode.trim() === postalCode.trim(),
+  );
+
+  // Best effort: the order never waits on, or fails because of, the address book.
+  const saveCheckoutAddress = () => {
+    if (!isNewAddress || !saveToAccount) return;
+    void saveAddress({
+      id: '', fullName: `${firstName} ${lastName}`.trim(), phone, addressLine1, addressLine2, city, state, postalCode,
+      country: 'IN', isDefault: addresses.length === 0,
+    }).catch(() => undefined);
+  };
+
   const handlePaymentSuccess = async (paymentMethod: 'UPI' | 'Card' | 'COD (Demo)') => {
     if (checkoutBlocked) return;
     if (placementRef.current.kind === 'creating' || placementRef.current.kind === 'awaiting_gateway') return;
@@ -296,6 +313,7 @@ export default function CheckoutPage() {
         }
         // Keep the order/receipt in the URL so a customer who returns can open
         // the streaming success page even if the hosted provider has no return URL.
+        saveCheckoutAddress();
         sessionStorage.setItem('tuw_last_checkout', JSON.stringify({
           orderNumber: invoice.data.orderNumber,
           receipt: invoice.data.receipt,
@@ -306,6 +324,7 @@ export default function CheckoutPage() {
       }
 
       const result = await placeOrderAction(orderInput);
+      if (result.ok) saveCheckoutAddress();
       if (!result.ok) {
         dispatchPlacement({ type: 'FAIL', message: result.error.details[0]?.message && result.error.code === 'VALIDATION_FAILED' ? `${result.error.message} ${result.error.details[0].message}` : result.error.message });
         return;
@@ -883,39 +902,39 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label htmlFor="checkout-city" className="text-xs font-medium text-store-charcoal block mb-1.5">
-                        City
-                      </label>
-                      <input
-                        id="checkout-city"
-                        aria-invalid={errors.city ? true : undefined}
-                        aria-describedby={errors.city ? 'checkout-city-error' : undefined}
-                        type="text"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        placeholder="Bengaluru"
-                        className="w-full px-4 py-3 rounded-xl border border-store-input-border bg-store-input-bg text-store-text-primary text-sm focus:border-store-input-focus outline-hidden transition-colors"
-                        required
-                      />
-                      {errors.city && (
-                        <p id="checkout-city-error" className="text-2xs text-store-terracotta mt-1">{errors.city}</p>
-                      )}
-                    </div>
-                    <div>
-                      <label htmlFor="checkout-state" className="text-xs font-medium text-store-charcoal block mb-1.5">
-                        State
-                      </label>
-                      <input
-                        id="checkout-state"
-                        type="text"
-                        value={state}
-                        onChange={(e) => setState(e.target.value)}
-                        placeholder="Karnataka"
-                        className="w-full px-4 py-3 rounded-xl border border-store-input-border bg-store-input-bg text-store-text-primary text-sm focus:border-store-input-focus outline-hidden transition-colors"
-                        required
-                      />
-                    </div>
+                    {/* State first: the city list follows it. Any town can be typed. */}
+                    <Combobox
+                      id="checkout-state"
+                      label="State"
+                      value={state}
+                      options={INDIA_STATES}
+                      onChange={(next) => {
+                        setState(next);
+                        if (city && !citiesFor(next).some((c) => c.toLowerCase() === city.toLowerCase())) setCity('');
+                      }}
+                      placeholder="Choose state"
+                      emptyText="No state matches"
+                      inputClassName="px-4 py-3 rounded-xl border border-store-input-border bg-store-input-bg text-store-text-primary text-sm focus:border-store-input-focus outline-hidden transition-colors"
+                      required
+                    />
+                    <Combobox
+                      id="checkout-city"
+                      label="City"
+                      value={city}
+                      options={citiesFor(state)}
+                      onChange={(next) => {
+                        setCity(next);
+                        if (!state) {
+                          const found = stateOfCity(next);
+                          if (found) setState(found);
+                        }
+                      }}
+                      placeholder={state ? 'Choose or type city' : 'Choose state first, or type'}
+                      allowCustom
+                      error={errors.city}
+                      inputClassName="px-4 py-3 rounded-xl border border-store-input-border bg-store-input-bg text-store-text-primary text-sm focus:border-store-input-focus outline-hidden transition-colors"
+                      required
+                    />
                     <div>
                       <label htmlFor="checkout-postalCode" className="text-xs font-medium text-store-charcoal block mb-1.5">
                         PIN / Postal Code
@@ -936,6 +955,17 @@ export default function CheckoutPage() {
                       )}
                     </div>
                   </div>
+                  {isNewAddress && (
+                    <label className="flex items-center gap-2.5 text-sm text-store-text-secondary cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={saveToAccount}
+                        onChange={(e) => setSaveToAccount(e.target.checked)}
+                        className="w-4 h-4 accent-store-charcoal"
+                      />
+                      Save this address to my account
+                    </label>
+                  )}
                 </div>
 
                 {/* Section 3: Delivery Method */}
@@ -1129,25 +1159,26 @@ export default function CheckoutPage() {
 
               {/* Step 2 & 3: Miniature Purchased Items Preview */}
               {step !== 1 && (
-                <div className="pt-3 border-t border-white/10 space-y-2.5 max-h-48 overflow-y-auto pr-1 divide-y divide-white/10">
+                <div className="pt-3 border-t border-white/10 space-y-3 max-h-80 overflow-y-auto pr-1 divide-y divide-white/10">
                   {cart.map((item) => (
-                    <div key={item.id} className="pt-2 first:pt-0 flex items-center justify-between gap-3 text-xs">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-12 rounded-lg overflow-hidden bg-store-checkout-teal-light/60 shrink-0 border border-white/20">
+                    <div key={item.id} className="pt-3 first:pt-0 flex items-start justify-between gap-4 text-xs">
+                      <div className="flex items-start gap-4 min-w-0">
+                        {/* Rectangular 4:5 thumbnail, like the product cards. */}
+                        <div className="w-16 aspect-4/5 overflow-hidden bg-store-checkout-teal-light/60 shrink-0 border border-white/20">
                           <ImageWithFallback
                             src={item.image}
                             alt={item.title}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                        <div>
-                          <div className="font-medium text-white line-clamp-1">{item.title}</div>
-                          <div className="text-2xs text-white/70">
+                        <div className="min-w-0 pt-0.5">
+                          <div className="text-sm font-medium text-white line-clamp-2">{item.title}</div>
+                          <div className="mt-1 text-xs text-white/70">
                             {item.color} • Size {item.size} • Qty {item.quantity}
                           </div>
                         </div>
                       </div>
-                      <span className="font-semibold text-white shrink-0">
+                      <span className="text-sm font-medium text-white shrink-0 tuw-tabular-nums">
                         {formatPaise(linePaise(item) * item.quantity)}
                       </span>
                     </div>
