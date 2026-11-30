@@ -86,8 +86,13 @@ test('status: only allowed moves, once under parallel clicks, every move in the 
   const results = await Promise.all([1, 2, 3].map(() => code(step('confirmed'))));
   assert.equal(results.filter((r) => r === 'ok').length, 1);
   await step('processing');
-  await step('shipped');
+  assert.equal(await code(step('shipped')), 'VALIDATION_FAILED', 'shipping by hand needs the courier and tracking number');
+  await orders.adminSetOrderStatus({ orderNumber: o.orderNumber, to: 'shipped', carrier: 'Delhivery', trackingNumber: 'QA123' }, staff, can);
   const done = await step('delivered');
+  const { rows: [parcel] } = await getDb().execute<{ carrier: string; tracking_number: string; status: string; shipped_at: string | null; delivered_at: string | null }>(sql`
+    SELECT s.carrier, s.tracking_number, s.status, s.shipped_at, s.delivered_at FROM shipments s JOIN orders o2 ON o2.id = s.order_id WHERE o2.order_number = ${o.orderNumber}`);
+  assert.deepEqual([parcel?.carrier, parcel?.tracking_number, parcel?.status], ['Delhivery', 'QA123', 'delivered'], 'the parcel is recorded and closed on delivery');
+  assert.ok(parcel?.shipped_at && parcel?.delivered_at, 'ship and delivery times are stamped');
   assert.deepEqual(done.allowedNext, []);
   assert.deepEqual(done.history.map((h) => h.to), ['pending', 'confirmed', 'processing', 'shipped', 'delivered']);
   assert.equal(done.history[1]!.actor, 'Priya Staff', 'history shows who');

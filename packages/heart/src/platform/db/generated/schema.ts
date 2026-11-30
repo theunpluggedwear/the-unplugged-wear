@@ -748,79 +748,6 @@ export const cartItems = pgTable("cart_items", {
 	check("cart_items_unit_price_check", sql`unit_price >= (0)::numeric`),
 ]);
 
-export const orders = pgTable("orders", {
-	id: uuid().primaryKey().notNull(),
-	placedByUserId: uuid("placed_by_user_id"),
-	forProfileId: uuid("for_profile_id"),
-	forHouseholdId: uuid("for_household_id"),
-	guestEmail: varchar("guest_email", { length: 255 }),
-	guestName: varchar("guest_name", { length: 150 }),
-	guestPhone: varchar("guest_phone", { length: 20 }),
-	orderNumber: varchar("order_number", { length: 30 }).notNull(),
-	orderType: varchar("order_type", { length: 20 }).default('standard').notNull(),
-	status: varchar({ length: 20 }).default('pending').notNull(),
-	subtotal: numeric({ precision: 12, scale:  2 }).notNull(),
-	shippingFee: numeric("shipping_fee", { precision: 12, scale:  2 }).default('0').notNull(),
-	tax: numeric({ precision: 12, scale:  2 }).default('0').notNull(),
-	discount: numeric({ precision: 12, scale:  2 }).default('0').notNull(),
-	giftCardAmount: numeric("gift_card_amount", { precision: 12, scale:  2 }).default('0').notNull(),
-	grandTotal: numeric("grand_total", { precision: 12, scale:  2 }).notNull(),
-	currency: char({ length: 3 }).default('INR').notNull(),
-	paymentStatus: varchar("payment_status", { length: 20 }).default('pending').notNull(),
-	shippingAddress: jsonb("shipping_address").notNull(),
-	billingAddress: jsonb("billing_address").notNull(),
-	discountCodeId: uuid("discount_code_id"),
-	idempotencyKey: varchar("idempotency_key", { length: 255 }),
-	cancellableUntil: timestamp("cancellable_until", { withTimezone: true, mode: 'string' }),
-	notes: text(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("idx_orders_created_at").using("btree", table.createdAt.asc().nullsLast().op("timestamptz_ops")),
-	index("idx_orders_discount_code_id").using("btree", table.discountCodeId.asc().nullsLast().op("uuid_ops")),
-	index("idx_orders_for_household_id").using("btree", table.forHouseholdId.asc().nullsLast().op("uuid_ops")),
-	index("idx_orders_for_profile").using("btree", table.forProfileId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
-	index("idx_orders_guest_email").using("btree", sql`lower((guest_email)::text)`).where(sql`(guest_email IS NOT NULL)`),
-	index("idx_orders_order_type").using("btree", table.orderType.asc().nullsLast().op("text_ops")).where(sql`((order_type)::text <> 'standard'::text)`),
-	index("idx_orders_payment_status").using("btree", table.paymentStatus.asc().nullsLast().op("text_ops")),
-	index("idx_orders_placed_by").using("btree", table.placedByUserId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
-	index("idx_orders_ready_to_submit").using("btree", table.cancellableUntil.asc().nullsLast().op("timestamptz_ops")).where(sql`((status)::text = 'pending'::text)`),
-	index("idx_orders_status").using("btree", table.status.asc().nullsLast().op("text_ops")),
-	uniqueIndex("one_order_per_idempotency_key").using("btree", sql`COALESCE((placed_by_user_id)::text, ('guest:'::text || lower((g`, sql`idempotency_key`).where(sql`(idempotency_key IS NOT NULL)`),
-	foreignKey({
-			columns: [table.discountCodeId],
-			foreignColumns: [discountCodes.id],
-			name: "orders_discount_code_id_fkey"
-		}).onDelete("set null"),
-	foreignKey({
-			columns: [table.forProfileId, table.forHouseholdId],
-			foreignColumns: [householdMembers.householdId, householdMembers.profileId],
-			name: "orders_for_household_member_fk"
-		}).onDelete("restrict"),
-	foreignKey({
-			columns: [table.forProfileId],
-			foreignColumns: [profiles.id],
-			name: "orders_for_profile_id_fkey"
-		}).onDelete("restrict"),
-	foreignKey({
-			columns: [table.placedByUserId],
-			foreignColumns: [users.id],
-			name: "orders_placed_by_user_id_fkey"
-		}).onDelete("restrict"),
-	unique("orders_order_number_key").on(table.orderNumber),
-	check("orders_buyer_identity", sql`((placed_by_user_id IS NOT NULL) AND (for_profile_id IS NOT NULL) AND (guest_email IS NULL)) OR ((placed_by_user_id IS NULL) AND (for_profile_id IS NULL) AND (guest_email IS NOT NULL) AND (guest_name IS NOT NULL))`),
-	check("orders_discount_check", sql`discount >= (0)::numeric`),
-	check("orders_gift_card_amount_check", sql`gift_card_amount >= (0)::numeric`),
-	check("orders_grand_total_check", sql`grand_total >= (0)::numeric`),
-	check("orders_household_matches_buyer", sql`(placed_by_user_id IS NULL) = (for_household_id IS NULL)`),
-	check("orders_order_type_check", sql`(order_type)::text = ANY ((ARRAY['standard'::character varying, 'exchange'::character varying, 'replacement'::character varying])::text[])`),
-	check("orders_payment_status_check", sql`(payment_status)::text = ANY ((ARRAY['pending'::character varying, 'paid'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
-	check("orders_shipping_fee_check", sql`shipping_fee >= (0)::numeric`),
-	check("orders_status_check", sql`(status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'processing'::character varying, 'shipped'::character varying, 'delivered'::character varying, 'cancelled'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
-	check("orders_subtotal_check", sql`subtotal >= (0)::numeric`),
-	check("orders_tax_check", sql`tax >= (0)::numeric`),
-]);
-
 export const orderItems = pgTable("order_items", {
 	id: uuid().primaryKey().notNull(),
 	orderId: uuid("order_id").notNull(),
@@ -864,23 +791,6 @@ export const orderItems = pgTable("order_items", {
 	check("order_items_qty_check", sql`qty > 0`),
 	check("order_items_returned_qty_check", sql`returned_qty >= 0`),
 	check("order_items_unit_price_check", sql`unit_price >= (0)::numeric`),
-]);
-
-export const orderStatusHistory = pgTable("order_status_history", {
-	id: uuid().primaryKey().notNull(),
-	orderId: uuid("order_id").notNull(),
-	fromStatus: varchar("from_status", { length: 20 }),
-	toStatus: varchar("to_status", { length: 20 }).notNull(),
-	note: varchar({ length: 500 }),
-	actor: varchar({ length: 50 }).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("idx_osh_order_id").using("btree", table.orderId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.asc().nullsLast().op("timestamptz_ops")),
-	foreignKey({
-			columns: [table.orderId],
-			foreignColumns: [orders.id],
-			name: "order_status_history_order_id_fkey"
-		}).onDelete("cascade"),
 ]);
 
 export const payments = pgTable("payments", {
@@ -1673,42 +1583,6 @@ export const giftCards = pgTable("gift_cards", {
 	check("gift_cards_status_check", sql`(status)::text = ANY ((ARRAY['active'::character varying, 'disabled'::character varying, 'expired'::character varying, 'depleted'::character varying])::text[])`),
 ]);
 
-export const giftCardTransactions = pgTable("gift_card_transactions", {
-	id: uuid().primaryKey().notNull(),
-	giftCardId: uuid("gift_card_id").notNull(),
-	type: varchar({ length: 20 }).notNull(),
-	amount: numeric({ precision: 12, scale:  2 }).notNull(),
-	balanceAfter: numeric("balance_after", { precision: 12, scale:  2 }).notNull(),
-	orderId: uuid("order_id"),
-	orderItemId: uuid("order_item_id"),
-	actor: varchar({ length: 50 }).notNull(),
-	note: varchar({ length: 255 }),
-	idempotencyKey: varchar("idempotency_key", { length: 255 }),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("idx_gct_gift_card_id").using("btree", table.giftCardId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.asc().nullsLast().op("timestamptz_ops")),
-	index("idx_gct_order_id").using("btree", table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`(order_id IS NOT NULL)`),
-	uniqueIndex("one_gift_card_adjust_per_key").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.idempotencyKey.asc().nullsLast().op("uuid_ops")).where(sql`(idempotency_key IS NOT NULL)`),
-	uniqueIndex("one_gift_card_issue").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'issue'::text)`),
-	uniqueIndex("one_gift_card_redeem_per_order").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'redeem'::text)`),
-	uniqueIndex("one_gift_card_reversal_per_order").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'reversal'::text)`),
-	foreignKey({
-			columns: [table.giftCardId],
-			foreignColumns: [giftCards.id],
-			name: "gift_card_transactions_gift_card_id_fkey"
-		}).onDelete("restrict"),
-	foreignKey({
-			columns: [table.orderId],
-			foreignColumns: [orders.id],
-			name: "gift_card_transactions_order_id_fkey"
-		}).onDelete("restrict"),
-	check("gift_card_transactions_amount_check", sql`amount > (0)::numeric`),
-	check("gift_card_transactions_balance_after_check", sql`balance_after >= (0)::numeric`),
-	check("gift_card_transactions_check", sql`((type)::text <> ALL ((ARRAY['redeem'::character varying, 'reversal'::character varying])::text[])) OR (order_id IS NOT NULL)`),
-	check("gift_card_transactions_check1", sql`((type)::text <> 'adjust'::text) OR (idempotency_key IS NOT NULL)`),
-	check("gift_card_transactions_type_check", sql`(type)::text = ANY ((ARRAY['issue'::character varying, 'redeem'::character varying, 'reversal'::character varying, 'adjust'::character varying])::text[])`),
-]);
-
 export const stockAlertSubscriptions = pgTable("stock_alert_subscriptions", {
 	id: uuid().primaryKey().notNull(),
 	productId: uuid("product_id").notNull(),
@@ -2402,6 +2276,83 @@ export const notifications = pgTable("notifications", {
 	check("notifications_kind_check", sql`(kind)::text = ANY ((ARRAY['order'::character varying, 'cart'::character varying, 'inventory'::character varying, 'payment'::character varying, 'system'::character varying, 'marketing'::character varying, 'refund'::character varying])::text[])`),
 ]);
 
+export const orders = pgTable("orders", {
+	id: uuid().primaryKey().notNull(),
+	placedByUserId: uuid("placed_by_user_id"),
+	forProfileId: uuid("for_profile_id"),
+	forHouseholdId: uuid("for_household_id"),
+	guestEmail: varchar("guest_email", { length: 255 }),
+	guestName: varchar("guest_name", { length: 150 }),
+	guestPhone: varchar("guest_phone", { length: 20 }),
+	orderNumber: varchar("order_number", { length: 30 }).notNull(),
+	orderType: varchar("order_type", { length: 20 }).default('standard').notNull(),
+	status: varchar({ length: 20 }).default('pending').notNull(),
+	subtotal: numeric({ precision: 12, scale:  2 }).notNull(),
+	shippingFee: numeric("shipping_fee", { precision: 12, scale:  2 }).default('0').notNull(),
+	tax: numeric({ precision: 12, scale:  2 }).default('0').notNull(),
+	discount: numeric({ precision: 12, scale:  2 }).default('0').notNull(),
+	giftCardAmount: numeric("gift_card_amount", { precision: 12, scale:  2 }).default('0').notNull(),
+	grandTotal: numeric("grand_total", { precision: 12, scale:  2 }).notNull(),
+	currency: char({ length: 3 }).default('INR').notNull(),
+	paymentStatus: varchar("payment_status", { length: 20 }).default('pending').notNull(),
+	shippingAddress: jsonb("shipping_address").notNull(),
+	billingAddress: jsonb("billing_address").notNull(),
+	discountCodeId: uuid("discount_code_id"),
+	idempotencyKey: varchar("idempotency_key", { length: 255 }),
+	cancellableUntil: timestamp("cancellable_until", { withTimezone: true, mode: 'string' }),
+	notes: text(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	deliverySpeed: varchar("delivery_speed", { length: 10 }).default('standard').notNull(),
+	deliveryEstimateFrom: date("delivery_estimate_from"),
+	deliveryEstimateTo: date("delivery_estimate_to"),
+}, (table) => [
+	index("idx_orders_created_at").using("btree", table.createdAt.asc().nullsLast().op("timestamptz_ops")),
+	index("idx_orders_discount_code_id").using("btree", table.discountCodeId.asc().nullsLast().op("uuid_ops")),
+	index("idx_orders_for_household_id").using("btree", table.forHouseholdId.asc().nullsLast().op("uuid_ops")),
+	index("idx_orders_for_profile").using("btree", table.forProfileId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
+	index("idx_orders_guest_email").using("btree", sql`lower((guest_email)::text)`).where(sql`(guest_email IS NOT NULL)`),
+	index("idx_orders_order_type").using("btree", table.orderType.asc().nullsLast().op("text_ops")).where(sql`((order_type)::text <> 'standard'::text)`),
+	index("idx_orders_payment_status").using("btree", table.paymentStatus.asc().nullsLast().op("text_ops")),
+	index("idx_orders_placed_by").using("btree", table.placedByUserId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
+	index("idx_orders_ready_to_submit").using("btree", table.cancellableUntil.asc().nullsLast().op("timestamptz_ops")).where(sql`((status)::text = 'pending'::text)`),
+	index("idx_orders_status").using("btree", table.status.asc().nullsLast().op("text_ops")),
+	uniqueIndex("one_order_per_idempotency_key").using("btree", sql`COALESCE((placed_by_user_id)::text, ('guest:'::text || lower((g`, sql`idempotency_key`).where(sql`(idempotency_key IS NOT NULL)`),
+	foreignKey({
+			columns: [table.discountCodeId],
+			foreignColumns: [discountCodes.id],
+			name: "orders_discount_code_id_fkey"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.forProfileId, table.forHouseholdId],
+			foreignColumns: [householdMembers.householdId, householdMembers.profileId],
+			name: "orders_for_household_member_fk"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.forProfileId],
+			foreignColumns: [profiles.id],
+			name: "orders_for_profile_id_fkey"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.placedByUserId],
+			foreignColumns: [users.id],
+			name: "orders_placed_by_user_id_fkey"
+		}).onDelete("restrict"),
+	unique("orders_order_number_key").on(table.orderNumber),
+	check("orders_buyer_identity", sql`((placed_by_user_id IS NOT NULL) AND (for_profile_id IS NOT NULL) AND (guest_email IS NULL)) OR ((placed_by_user_id IS NULL) AND (for_profile_id IS NULL) AND (guest_email IS NOT NULL) AND (guest_name IS NOT NULL))`),
+	check("orders_delivery_speed_check", sql`(delivery_speed)::text = ANY ((ARRAY['standard'::character varying, 'express'::character varying])::text[])`),
+	check("orders_discount_check", sql`discount >= (0)::numeric`),
+	check("orders_gift_card_amount_check", sql`gift_card_amount >= (0)::numeric`),
+	check("orders_grand_total_check", sql`grand_total >= (0)::numeric`),
+	check("orders_household_matches_buyer", sql`(placed_by_user_id IS NULL) = (for_household_id IS NULL)`),
+	check("orders_order_type_check", sql`(order_type)::text = ANY ((ARRAY['standard'::character varying, 'exchange'::character varying, 'replacement'::character varying])::text[])`),
+	check("orders_payment_status_check", sql`(payment_status)::text = ANY ((ARRAY['pending'::character varying, 'paid'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
+	check("orders_shipping_fee_check", sql`shipping_fee >= (0)::numeric`),
+	check("orders_status_check", sql`(status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'processing'::character varying, 'shipped'::character varying, 'delivered'::character varying, 'cancelled'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
+	check("orders_subtotal_check", sql`subtotal >= (0)::numeric`),
+	check("orders_tax_check", sql`tax >= (0)::numeric`),
+]);
+
 export const paymentDocuments = pgTable("payment_documents", {
 	id: uuid().primaryKey().notNull(),
 	paymentIntentId: uuid("payment_intent_id").notNull(),
@@ -2442,6 +2393,62 @@ export const paymentDocuments = pgTable("payment_documents", {
 	check("payment_documents_amount_paise_check", sql`amount_paise > 0`),
 	check("payment_documents_document_type_check", sql`(document_type)::text = ANY ((ARRAY['payment_invoice'::character varying, 'gst_invoice'::character varying, 'credit_note'::character varying])::text[])`),
 	check("payment_documents_status_check", sql`(status)::text = ANY ((ARRAY['draft'::character varying, 'issued'::character varying, 'partially_paid'::character varying, 'paid'::character varying, 'expired'::character varying, 'cancelled'::character varying, 'failed'::character varying])::text[])`),
+]);
+
+export const orderStatusHistory = pgTable("order_status_history", {
+	id: uuid().primaryKey().notNull(),
+	orderId: uuid("order_id").notNull(),
+	fromStatus: varchar("from_status", { length: 20 }),
+	toStatus: varchar("to_status", { length: 20 }).notNull(),
+	note: varchar({ length: 500 }),
+	actor: varchar({ length: 50 }).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("idx_osh_order_id").using("btree", table.orderId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.asc().nullsLast().op("timestamptz_ops")),
+	foreignKey({
+			columns: [table.orderId],
+			foreignColumns: [orders.id],
+			name: "order_status_history_order_id_fkey"
+		}).onDelete("cascade"),
+	check("order_status_history_from_status_check", sql`(from_status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'processing'::character varying, 'shipped'::character varying, 'delivered'::character varying, 'cancelled'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
+	check("order_status_history_to_status_check", sql`(to_status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'processing'::character varying, 'shipped'::character varying, 'delivered'::character varying, 'cancelled'::character varying, 'failed'::character varying, 'refunded'::character varying])::text[])`),
+]);
+
+export const giftCardTransactions = pgTable("gift_card_transactions", {
+	id: uuid().primaryKey().notNull(),
+	giftCardId: uuid("gift_card_id").notNull(),
+	type: varchar({ length: 20 }).notNull(),
+	amount: numeric({ precision: 12, scale:  2 }).notNull(),
+	balanceAfter: numeric("balance_after", { precision: 12, scale:  2 }).notNull(),
+	orderId: uuid("order_id"),
+	actor: varchar({ length: 50 }).notNull(),
+	note: varchar({ length: 255 }),
+	idempotencyKey: varchar("idempotency_key", { length: 255 }),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	orderItemId: uuid("order_item_id"),
+}, (table) => [
+	index("idx_gct_gift_card_id").using("btree", table.giftCardId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.asc().nullsLast().op("timestamptz_ops")),
+	index("idx_gct_order_id").using("btree", table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`(order_id IS NOT NULL)`),
+	uniqueIndex("one_gift_card_adjust_per_key").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.idempotencyKey.asc().nullsLast().op("uuid_ops")).where(sql`(idempotency_key IS NOT NULL)`),
+	uniqueIndex("one_gift_card_issue").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'issue'::text)`),
+	uniqueIndex("one_gift_card_redeem_per_order").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'redeem'::text)`),
+	uniqueIndex("one_gift_card_reversal_per_order").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.orderId.asc().nullsLast().op("uuid_ops")).where(sql`((type)::text = 'reversal'::text)`),
+	uniqueIndex("one_gift_card_reversal_per_order_item").using("btree", table.giftCardId.asc().nullsLast().op("uuid_ops"), table.orderItemId.asc().nullsLast().op("uuid_ops")).where(sql`((order_item_id IS NOT NULL) AND ((type)::text = 'reversal'::text))`),
+	foreignKey({
+			columns: [table.giftCardId],
+			foreignColumns: [giftCards.id],
+			name: "gift_card_transactions_gift_card_id_fkey"
+		}).onDelete("restrict"),
+	foreignKey({
+			columns: [table.orderId],
+			foreignColumns: [orders.id],
+			name: "gift_card_transactions_order_id_fkey"
+		}).onDelete("restrict"),
+	check("gift_card_transactions_amount_check", sql`amount > (0)::numeric`),
+	check("gift_card_transactions_balance_after_check", sql`balance_after >= (0)::numeric`),
+	check("gift_card_transactions_check", sql`((type)::text <> ALL ((ARRAY['redeem'::character varying, 'reversal'::character varying])::text[])) OR (order_id IS NOT NULL)`),
+	check("gift_card_transactions_check1", sql`((type)::text <> 'adjust'::text) OR (idempotency_key IS NOT NULL)`),
+	check("gift_card_transactions_type_check", sql`(type)::text = ANY ((ARRAY['issue'::character varying, 'redeem'::character varying, 'reversal'::character varying, 'adjust'::character varying])::text[])`),
 ]);
 
 export const rolePermissions = pgTable("role_permissions", {
@@ -2533,6 +2540,14 @@ export const blogPostMedia = pgTable("blog_post_media", {
 			name: "blog_post_media_media_id_fkey"
 		}).onDelete("restrict"),
 	primaryKey({ columns: [table.blogId, table.mediaId], name: "blog_post_media_pkey"}),
+]);
+
+export const stateTransitions = pgTable("state_transitions", {
+	machine: varchar({ length: 30 }).notNull(),
+	fromState: varchar("from_state", { length: 30 }).notNull(),
+	toState: varchar("to_state", { length: 30 }).notNull(),
+}, (table) => [
+	primaryKey({ columns: [table.fromState, table.machine, table.toState], name: "state_transitions_pkey"}),
 ]);
 
 export const productVariantAttributeValues = pgTable("product_variant_attribute_values", {
@@ -2695,12 +2710,4 @@ export const stylingCoPurchase = pgTable("styling_co_purchase", {
 	check("styling_co_purchase_check", sql`product_a_id <> product_b_id`),
 	check("styling_co_purchase_orders_count_check", sql`orders_count >= 0`),
 	check("styling_co_purchase_score_check", sql`(score >= 0) AND (score <= 100)`),
-]);
-
-export const stateTransitions = pgTable("state_transitions", {
-	machine: varchar({ length: 30 }).notNull(),
-	fromState: varchar("from_state", { length: 30 }).notNull(),
-	toState: varchar("to_state", { length: 30 }).notNull(),
-}, (table) => [
-	primaryKey({ columns: [table.machine, table.fromState, table.toState], name: "state_transitions_pkey" }),
 ]);

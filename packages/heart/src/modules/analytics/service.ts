@@ -62,7 +62,8 @@ export interface DashboardSummary {
   netCapturedRevenue: number;
   revenueMetric: RevenueMetricDefinition;
   deltas: { revenue: number; orders: number; averageOrder: number; conversion: number };
-  kpiSeries: { revenue: number[]; orders: number[]; averageOrder: number[]; conversion: number[] };
+  /** Day-by-day values behind each KPI card; `days` are IST dates (YYYY-MM-DD) when live. */
+  kpiSeries: { days?: string[]; revenue: number[]; orders: number[]; averageOrder: number[]; conversion: number[] };
   trend: Array<{ day: string; value: number; previous: number }>;
   inventoryAlerts: Array<{ name: string; unitsLeft: number; threshold: number; velocityPerDay: number }>;
   topProducts: Array<{
@@ -272,6 +273,36 @@ export type DashboardKpis = Pick<DashboardSummary,
   'revenueToday' | 'ordersToday' | 'averageOrder' | 'conversionRate'
   | 'netCapturedRevenue' | 'revenueMetric' | 'deltas' | 'kpiSeries'>;
 
+const IST_DAY = (column: ReturnType<typeof sql.raw>) => sql`(${column} AT TIME ZONE 'Asia/Kolkata')::date`;
+
+/**
+ * Per-day KPI values read live from orders, payments, refunds and sessions
+ * (the daily_stats rollup can lag). The chosen range is used when given,
+ * capped to its last 31 days; otherwise the last 7 days ending today (IST).
+ */
+export async function liveKpiSeries(db: ReturnType<typeof getDb>, range?: DateRangeFilter, maxDays = 31): Promise<DashboardSummary['kpiSeries']> {
+  const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  const end = range?.to && /^\d{4}-\d{2}-\d{2}$/.test(range.to) && range.to < today ? range.to : today;
+  const minStart = new Date(Date.parse(`${end}T00:00:00Z`) - (maxDays - 1) * 86_400_000).toISOString().slice(0, 10);
+  const defStart = new Date(Date.parse(`${end}T00:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
+  const start = range?.from && /^\d{4}-\d{2}-\d{2}$/.test(range.from) && range.from <= end ? (range.from < minStart ? minStart : range.from) : defStart;
+  const { rows } = await db.execute<{ day: string; revenue: string; orders: number; sessions: number }>(sql`
+    WITH d AS (SELECT generate_series(${start}::date, ${end}::date, interval '1 day')::date AS day)
+    SELECT to_char(d.day, 'YYYY-MM-DD') AS day,
+      COALESCE((SELECT sum(p.amount) FROM payments p WHERE p.status IN ('captured','refunded') AND ${IST_DAY(sql.raw('p.paid_at'))} = d.day), 0)
+        - COALESCE((SELECT sum(r.amount) FROM refunds r WHERE ${IST_DAY(sql.raw('r.created_at'))} = d.day), 0) AS revenue,
+      (SELECT count(*) FROM orders o WHERE o.payment_status = 'paid' AND ${IST_DAY(sql.raw('o.created_at'))} = d.day)::int AS orders,
+      (SELECT count(*) FROM analytics_sessions s WHERE ${IST_DAY(sql.raw('s.started_at'))} = d.day)::int AS sessions
+    FROM d ORDER BY d.day`);
+  return {
+    days: rows.map((r) => r.day),
+    revenue: rows.map((r) => num(r.revenue)),
+    orders: rows.map((r) => r.orders),
+    averageOrder: rows.map((r) => (r.orders > 0 ? num(r.revenue) / r.orders : 0)),
+    conversion: rows.map((r) => (r.sessions > 0 ? (r.orders / r.sessions) * 100 : 0)),
+  };
+}
+
 export async function getDashboardKpis(range?: DateRangeFilter): Promise<DashboardKpis> {
   const db = getDb();
   const w = dashboardWindows(range);
@@ -286,9 +317,7 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
         COALESCE((SELECT sum(amount) FROM payments WHERE status IN ('captured','refunded') ${w.prevPaymentWindow}), 0)
         - COALESCE((SELECT sum(amount) FROM refunds WHERE true ${w.prevRefundWindow}), 0) AS revenue,
         (SELECT count(*) FROM orders WHERE payment_status = 'paid' ${w.prevOrderWindow}) AS orders`),
-    db.execute<DailyKpiRow>(sql`
-      SELECT revenue, conversions, unique_visitors, page_views
-      FROM daily_stats WHERE true ${w.dailyWindow} ORDER BY date DESC ${w.trendLimit}`),
+    liveKpiSeries(db, range),
     db.execute<{ n: number }>(sql`
       SELECT count(*)::int AS n FROM analytics_sessions WHERE true ${w.sessionWindow}`),
     db.execute<{ n: number }>(sql`
@@ -318,23 +347,21 @@ export async function getDashboardKpis(range?: DateRangeFilter): Promise<Dashboa
       averageOrder: percentDelta(averageOrder, prevOrders > 0 ? prevRevenue / prevOrders : 0),
       conversion: percentDelta(conversionRate, prevConversionRate),
     },
-    kpiSeries: toKpiSeries(kpiRows.rows),
+    kpiSeries: kpiRows,
   };
 }
 
 export async function getDashboardSales(range?: DateRangeFilter): Promise<DashboardSummary['trend']> {
   const db = getDb();
-  const w = dashboardWindows(range);
-  const [trend, prevTrend] = await Promise.all([
-    db.execute<{ day: string; value: string }>(sql`
-      SELECT to_char(date, 'DD Mon') AS day, revenue AS value
-      FROM daily_stats WHERE true ${w.dailyWindow} ORDER BY date DESC ${w.trendLimit}`),
-    db.execute<{ value: string }>(sql`
-      SELECT revenue AS value FROM daily_stats WHERE true ${w.prevDailyWindow}
-      ORDER BY date DESC ${w.trendLimit}`),
-  ]);
-  const previous = prevTrend.rows.map((r) => num(r.value));
-  return trend.rows.map((r, i) => ({ day: r.day, value: num(r.value), previous: previous[i] ?? 0 })).reverse();
+  // Live per-day net revenue for this period and the one just before it (same length).
+  const current = await liveKpiSeries(db, range);
+  const days = current.days ?? [];
+  const len = days.length;
+  const prevEnd = len ? new Date(Date.parse(`${days[0]}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10) : undefined;
+  const prevStart = prevEnd ? new Date(Date.parse(`${prevEnd}T00:00:00Z`) - (len - 1) * 86_400_000).toISOString().slice(0, 10) : undefined;
+  const previous = prevStart && prevEnd ? await liveKpiSeries(db, { from: prevStart, to: prevEnd }) : { revenue: [] as number[] };
+  const label = (ymd: string) => new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+  return days.map((d, i) => ({ day: label(d), value: current.revenue[i] ?? 0, previous: previous.revenue[i] ?? 0 }));
 }
 
 export async function getDashboardProducts(range?: DateRangeFilter): Promise<DashboardSummary['topProducts']> {
@@ -391,10 +418,15 @@ export async function getDashboardRecent(range?: DateRangeFilter): Promise<Dashb
   const { rows } = await db.execute<{
     order_number: string; customer_name: string; total: string; status: DashboardOrderStatus;
   }>(sql`
-    SELECT order_number,
-      COALESCE(NULLIF(guest_name, ''), 'Customer') AS customer_name,
-      grand_total AS total, status
-    FROM orders WHERE true ${w.orderWindow} ORDER BY created_at DESC LIMIT 6`);
+    SELECT o.order_number,
+      -- Guest name, else the account holder's name, else the name on the address, else their email.
+      COALESCE(NULLIF(o.guest_name, ''), NULLIF(trim(concat_ws(' ', pr.first_name, pr.last_name)), ''),
+               NULLIF(o.shipping_address->>'fullName', ''), u.email, 'Customer') AS customer_name,
+      o.grand_total AS total, o.status
+    FROM orders o
+    LEFT JOIN users u ON u.id = o.placed_by_user_id
+    LEFT JOIN profiles pr ON pr.user_id = o.placed_by_user_id
+    WHERE true ${w.joinedOrderWindow} ORDER BY o.created_at DESC LIMIT 6`);
   return rows.map((r) => ({
     orderNumber: r.order_number, customerName: r.customer_name, total: num(r.total), status: r.status,
   }));

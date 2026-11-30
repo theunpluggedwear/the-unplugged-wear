@@ -13,6 +13,7 @@ import { notifyStaff } from '../notifications/index.ts';
 import { takePayment } from '../payments/index.ts';
 import { getSetting } from '../settings/index.ts';
 import type { CreateReturnInput } from './schemas.ts';
+import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
 // A customer's side of returns (DOC/backend/06, 13): one transaction writes
 // the request, its lines and the first history row, or nothing at all.
@@ -69,7 +70,7 @@ async function lockOrderForRequester(tx: Transaction, userId: string, orderNumbe
   const profileId = await profileIdForUser(userId, tx);
   const { rows: [order] } = await tx.execute<LockedOrder>(sql`
     SELECT o.id, o.order_number, o.status, o.placed_by_user_id, o.for_profile_id, o.for_household_id,
-           (SELECT max(s.delivered_at) FROM shipments s WHERE s.order_id = o.id) AS delivered_at
+           ${DELIVERED_AT_SQL} AS delivered_at
     FROM orders o
     WHERE o.order_number = ${orderNumber}
       AND (o.placed_by_user_id = ${userId}

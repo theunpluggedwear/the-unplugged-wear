@@ -25,5 +25,6 @@ export const acceptInvite = z.object({ token: z.string().min(20).max(200), passw
 export const invite = z.object({ email, role: z.enum(['admin', 'support', 'warehouse']) });
 export const setRole = z.object({ userId: z.string().uuid(), role: z.enum(['admin', 'support', 'warehouse']) });
 export const setStatus = z.object({ userId: z.string().uuid(), status: z.enum(['active', 'disabled']) });
+export const removeStaff = z.object({ userId: z.string().uuid() });
 export const revokeInvite = z.object({ inviteId: z.string().uuid() });
 export const changePassword = z.object({ currentPassword: password, newPassword: password });
