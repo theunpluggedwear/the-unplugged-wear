@@ -17,7 +17,7 @@
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "9a120cf",
+    "tip": "140ad41a",
     "unpushed": [],
     "next_up": "TL-WEB-BE-31",
     "pending_verifications": [],
@@ -2405,7 +2405,9 @@
         "Navigation comes from a dedicated cached category read (getStorefrontNavigation -> getNavigation) tagged nav + products, so the revalidate route can target the menu and admin category saves still expire it.",
         "show_in_navbar is exposed as navbarCategories but has no consumer yet; it stays reserved for the CMS editor."
       ],
-      "follow_ups": ["Contact-to-ticket and the customer notification bell remain pending with TL-BE-14."],
+      "follow_ups": [
+        "Contact-to-ticket and the customer notification bell remain pending with TL-BE-14."
+      ],
       "log": "Header and mobile menu hide links to categories staff switched off, from a cached category read tagged nav + products. Commit bd9de89. Updated 2026-11-27: getNavigation() now reads the shared navbar.menu document via getStorefrontMenu(), maps it with nav-from-cms.ts and falls back to NAV_ITEMS; cms:nav is immediate in the revalidate route. End-to-end QA confirmed an admin-saved menu appeared in the storefront desktop mega-menu."
     },
     {

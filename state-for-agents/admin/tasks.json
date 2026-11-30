@@ -15,7 +15,7 @@
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "9a120cf",
+    "tip": "140ad41a",
     "unpushed": [],
     "next_up": "TL-BE-14.02",
     "pending_verifications": [
@@ -7368,13 +7368,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-14",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Not started. PARTIAL: email_logs written by mock sender; notifications.sendQueued job missing Email now enqueues rows with dedupe keys and notifications.sendQueued drains them through the active adapter; cron verified end to end.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": []
     },
     {
@@ -7384,7 +7383,7 @@
       "owner": "unassigned",
       "parent": "TL-BE-14",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-22",
       "log": "Not started. Unread count in its own Suspense.",
       "files": [
         "tuw-admin/src/components/notifications/feed.ts",
@@ -7395,7 +7394,6 @@
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-22",
       "follow_ups": [
         "Added by the 2026-11-10 admin screen audit"
       ]
@@ -7430,13 +7428,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-15",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Added guarded POST /api/events in the storefront with zod validation and rate limits, heart event writers with UUIDv7-derived idempotent timestamps, and analytics.maintainPartitions job with monthly creation and retention drops. Verified by integration test and a live request.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": [],
       "storefront_tasks": [
         "TL-WEB-BE-36"
@@ -7449,13 +7446,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-15",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-22",
       "log": "Not started. PARTIAL: Detection and rollup jobs registered; cron schedules and conversion lifecycle remain. Detection and rollup jobs are scheduled in vercel.json and verified by authenticated cron calls: detection inserted 6 rows, rollupDaily upserted today. Conversion lifecycle implemented (detected→converted, reminded→recovered, idempotent) via analytics.markAbandonedConverted called in checkout.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-22",
       "follow_ups": []
     },
     {
@@ -7465,13 +7461,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-15",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-22",
       "log": "Dashboard, reports and abandoned now fetch each card independently and render it in its own Suspense with a Skeleton fallback. Dashboard passes one promise per card into client components; reports and abandoned use async server card components. Browser QA passed at 360/768/1024/1440 with no runtime errors. The four KPI tiles share one boundary because they share one query.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-22",
       "follow_ups": []
     },
     {
@@ -7562,13 +7557,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-17",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Added the environment matrix to DOC/backend/23, updated both .env.example files with all supported variables, and added a drift test over process.env reads. The test caught TUW_INTERNAL_PAGES, which is now documented.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": []
     },
     {
@@ -7578,13 +7572,12 @@
       "owner": "agent",
       "parent": "TL-BE-17",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Added .github/workflows/ci.yml: clean lockfile install, all-workspace typecheck, comment ratchet, temp Postgres schema + migrations, full tests and both production builds on every push and PR. Verified from a detached worktree without .env.local that a fresh install and admin build succeed from committed files only.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": []
     },
     {
@@ -7594,13 +7587,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-17",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-22",
       "log": "Not started. PARTIAL: Nine of eleven registered jobs scheduled; detectAbandoned and rollupDaily remain. All 11 registered jobs now have daily Vercel cron entries; verify cron secret on the route.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-22",
       "follow_ups": []
     },
     {
@@ -7755,7 +7747,7 @@
       "owner": "agent",
       "parent": "TL-BE-17",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Nav items now carry the same permissions their pages check, and the layout passes signed-in staff permissions into the shell. Filtered items and whole groups are hidden while guards remain the enforcement layer. Verified with admin and support-role accounts: correct link sets, hidden route still redirected to access-denied, no overflow at 360/768/1024/1440.",
       "files": [
         "tuw-admin/src/components/layout/Sidebar.tsx"
@@ -7764,7 +7756,6 @@
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": []
     },
     {
@@ -7774,13 +7765,12 @@
       "owner": "unassigned",
       "parent": "TL-BE-17",
       "started": null,
-      "finished": null,
+      "finished": "2026-11-23",
       "log": "Public admin auth actions and the refresh route now use the DB-backed limiter with per-IP 10/s buckets and per-email 5/min where applicable. Account lockout remains the second layer. Verified the 11th attempt is blocked and refresh writes rate_limit_hits.",
       "design_match": null,
       "key_decisions": [],
       "verified": true,
       "pushed": false,
-      "finished": "2026-11-23",
       "follow_ups": []
     },
     {
@@ -8339,7 +8329,9 @@
       ],
       "verified": true,
       "pushed": false,
-      "follow_ups": ["Contact-to-ticket and the customer notification bell remain pending; the admin notification archive and bell hardening are done."]
+      "follow_ups": [
+        "Contact-to-ticket and the customer notification bell remain pending; the admin notification archive and bell hardening are done."
+      ]
     },
     {
       "id": "TL-BE-14.06",
