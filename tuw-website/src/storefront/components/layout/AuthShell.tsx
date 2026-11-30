@@ -66,7 +66,6 @@ export default function AuthShell({
         </div>
       </div>
 
-      {/* Form column */}
       <div className="w-full lg:w-1/2 h-full bg-store-surface flex flex-col justify-between px-6 sm:px-12 lg:px-20 py-8 lg:py-12 overflow-y-auto">
         <div className="w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 lg:invisible" aria-label="The Unplugged Wear - Homepage">

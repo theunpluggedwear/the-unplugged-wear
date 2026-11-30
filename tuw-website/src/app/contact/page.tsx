@@ -134,7 +134,6 @@ export default function ContactPage() {
           </p>
         </header>
 
-        {/* Quick answers */}
         <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
           {QUICK_HELP.map((item) => (
             <li key={item.href}>
@@ -153,7 +152,6 @@ export default function ContactPage() {
         </ul>
 
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
-          {/* Form */}
           <section aria-labelledby="form-heading" className="bg-store-surface border border-store-card-border p-6 sm:p-8">
             {submitted ? (
               <div className="py-10 text-center space-y-4" role="status">
@@ -283,7 +281,6 @@ export default function ContactPage() {
             )}
           </section>
 
-          {/* Details */}
           <aside className="space-y-6">
             <section aria-labelledby="details-heading" className="p-6 sm:p-8 bg-store-cream border border-store-card-border">
               <h2 id="details-heading" className="font-heading text-xl font-medium text-store-charcoal">Other ways to reach us</h2>

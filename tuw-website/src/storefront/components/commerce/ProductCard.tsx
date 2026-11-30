@@ -105,7 +105,6 @@ export default function ProductCard({
     feedbackTimer.current = setTimeout(() => setQuickAddFeedback(null), 1500);
   };
 
-  // Derive collection eyebrow label (e.g. "Acid Wash Collection")
   const collectionLabel =
     collectionName ||
     (product.title.startsWith('Acid Wash')
@@ -263,8 +262,6 @@ export default function ProductCard({
       {/* ======================================================== */}
       {/* 4. PRODUCT METADATA CONTAINER */}
       {/* Line 1: Silky Cross-Fade: Eyebrow <-> Swatches + Color */}
-      {/* Line 2: Product Title */}
-      {/* Line 3: Price */}
       {/* ======================================================== */}
       <div className="p-4 space-y-1.5">
         {/* Line 1: State-driven silky cross-fade (Zero text overlap or sudden pop) */}
@@ -338,14 +335,12 @@ export default function ProductCard({
           </div>
         </div>
 
-        {/* Line 2: Title */}
         <Link href={`/products/${product.slug}`} className="block group/title">
           <h3 className="text-lg @[22rem]:text-xl font-medium text-primary-dark leading-snug">
             {product.title}
           </h3>
         </Link>
 
-        {/* Line 3: Price */}
         <div className="flex items-center gap-2 pt-0.5">
           <p className="text-base text-store-text-secondary tuw-tabular-nums">
             {priceLabel(product)}

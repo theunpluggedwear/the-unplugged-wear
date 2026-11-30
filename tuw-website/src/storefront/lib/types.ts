@@ -16,7 +16,6 @@ export type ProductSize = {
 };
 
 
-// Polymorphic Table Types
 export interface TableColumn {
   key: string;
   label: string;
@@ -46,7 +45,6 @@ export interface ProductSpecTable {
   };
 }
 
-// Dynamic Radio Option Types
 export interface ProductRadioOption {
   id: string;
   label: string;
@@ -63,7 +61,6 @@ export interface ProductRadioGroup {
   defaultValue?: string;
 }
 
-// Dynamic FAQ Types
 export interface ProductFaqItem {
   id: string;
   question: string;

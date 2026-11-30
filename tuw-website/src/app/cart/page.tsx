@@ -103,9 +103,7 @@ export default function CartPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Left: Cart Items Table (8 cols) */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Free delivery indicator */}
               <div className="p-4 rounded-2xl bg-white border border-[#E2DDCF] shadow-xs">
                 <div className="flex items-center justify-between text-xs font-semibold mb-2">
                   <span className="text-store-charcoal">
@@ -125,7 +123,6 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* Items Card */}
               <div className="bg-white rounded-3xl border border-[#E2DDCF] p-6 divide-y divide-[#E2DDCF] shadow-xs">
                 {cart.map((item) => (
                   <div key={item.id} className="py-6 first:pt-0 last:pb-0 flex gap-4 sm:gap-6">
@@ -162,7 +159,6 @@ export default function CartPage() {
                       </div>
 
                       <div className="flex items-center justify-between mt-4">
-                        {/* Qty increment/decrement */}
                         <div className="flex items-center border border-[#E2DDCF] rounded-full bg-white h-10 px-2">
                           <button
                             type="button"
@@ -197,14 +193,12 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Right: Order Summary (4 cols) */}
             <div className="lg:col-span-4 space-y-6">
               <div className="bg-white rounded-3xl border border-[#E2DDCF] p-6 space-y-4 shadow-xs">
                 <h3 className="text-base font-bold text-store-charcoal uppercase tracking-wider pb-3 border-b border-[#E2DDCF]">
                   Order Summary
                 </h3>
 
-                {/* Promo code */}
                 <div>
                   {promoCode ? (
                     <div className="flex items-center justify-between p-3 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-xs">

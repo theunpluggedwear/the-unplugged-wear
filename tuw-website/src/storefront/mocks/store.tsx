@@ -44,7 +44,6 @@ interface StoreContextType {
   sizeCharts: SizeChartData[];
   getProductBySlug: (slug: string) => Product | undefined;
 
-  // Cart
   cart: CartItem[];
   cartId: string | null;
   addToCart: (item: Omit<CartItem, 'id'>) => void;
@@ -83,8 +82,7 @@ interface StoreContextType {
   bagReady: boolean;
   bagError: string | null;
 
-  // Wishlist
-  wishlist: string[]; // product IDs
+  wishlist: string[];
   toggleWishlist: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
 

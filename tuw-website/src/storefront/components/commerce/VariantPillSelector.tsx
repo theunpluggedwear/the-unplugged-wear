@@ -32,7 +32,6 @@ export default function VariantPillSelector({
     return null;
   }
 
-  // Resolve grid class
   let gridClass = 'grid gap-2';
   if (columns === 2) {
     gridClass = 'grid grid-cols-2 gap-3';
@@ -117,7 +116,6 @@ export default function VariantPillSelector({
         </p>
       )}
 
-      {/* Validation alert */}
       {validationError && (
         <div role="alert" className="mt-2 p-3 bg-store-terracotta/5 border border-store-terracotta/30 text-xs font-medium text-store-terracotta flex items-center gap-2">
           <AlertCircle size={14} aria-hidden="true" />

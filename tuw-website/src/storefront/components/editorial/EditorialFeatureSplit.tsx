@@ -28,7 +28,6 @@ export default function EditorialFeatureSplit({
             reversed ? 'lg:flex-row-reverse' : ''
           }`}
         >
-          {/* Visual Column */}
           <div className="lg:col-span-6 relative aspect-16/10 overflow-hidden bg-store-surface border border-store-card-border shadow-xs">
             <Image
               src={imageSrc}
@@ -39,7 +38,6 @@ export default function EditorialFeatureSplit({
             />
           </div>
 
-          {/* Narrative Column */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-4">
             {eyebrow && (
               <span className="text-xs font-semibold uppercase tracking-widest text-store-gold block">

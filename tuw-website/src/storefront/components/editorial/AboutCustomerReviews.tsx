@@ -53,7 +53,6 @@ export default function AboutCustomerReviews({
 
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
-      {/* Section Header */}
       <div className="max-w-2xl mb-12 sm:mb-16 space-y-3">
         <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
           {eyebrow}
@@ -66,7 +65,6 @@ export default function AboutCustomerReviews({
         </p>
       </div>
 
-      {/* Reviews Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         {reviews.map((review) => (
           <div
@@ -74,20 +72,17 @@ export default function AboutCustomerReviews({
             className="flex flex-col justify-between p-6 sm:p-8 rounded-2xl bg-store-surface border border-store-card-border shadow-2xs space-y-6"
           >
             <div className="space-y-4">
-              {/* Star Rating */}
               <div className="flex items-center space-x-1" aria-label={`${review.rating} out of 5 stars`}>
                 {Array.from({ length: review.rating }).map((_, i) => (
                   <Star key={i} size={15} className="fill-store-gold text-store-gold" />
                 ))}
               </div>
 
-              {/* Quote */}
               <blockquote className="text-sm sm:text-base text-store-charcoal leading-relaxed font-sans">
                 &ldquo;{review.quote}&rdquo;
               </blockquote>
             </div>
 
-            {/* Author Profile */}
             <div className="flex items-center space-x-4 pt-4 border-t border-store-card-border">
               <div className="relative w-12 h-12 rounded-full overflow-hidden bg-store-cream border border-store-card-border shrink-0">
                 <Image

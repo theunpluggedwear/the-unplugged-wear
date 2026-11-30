@@ -6,7 +6,16 @@ const roots = ['tuw-admin/src', 'packages/heart/src', 'tuw-website/src', 'db/mig
 const extensions = new Set(['.ts', '.tsx', '.mjs', '.cjs', '.js', '.sql', '.css']);
 const ratchetPath = path.join(root, 'comment-ratchet.json');
 const auditPath = path.join(root, 'state-for-agents/admin/comment-audit.csv');
-const marker = /^\s*(\/\/|\/\*|\*|<!--|--|#)/;
+const marker = /^\s*(\/\/|\/\*|\*|<!--|--)/;
+const cssCustomProperty = /^\s*--[^:]+:/;
+const cssUniversalSelector = /^\s*\*(?=\s*[,{:])/;
+const jsxTextStar = /^\s*\*\s*$/;
+function isCommentLine(line) {
+  if (cssCustomProperty.test(line)) return false;
+  if (cssUniversalSelector.test(line)) return false;
+  if (jsxTextStar.test(line)) return false;
+  return marker.test(line);
+}
 
 function walk(dir, files = []) {
   if (!fs.existsSync(dir)) return files;
@@ -22,7 +31,7 @@ function commentLines(file) {
   const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
   const found = [];
   lines.forEach((line, index) => {
-    if (marker.test(line)) found.push({ line: index + 1, text: line.trim() });
+    if (isCommentLine(line)) found.push({ line: index + 1, text: line.trim() });
   });
   return found;
 }

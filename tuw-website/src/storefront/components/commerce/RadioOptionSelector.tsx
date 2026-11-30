@@ -63,7 +63,6 @@ export default function RadioOptionSelector({
               }`}
             >
               <div className="flex items-start gap-3">
-                {/* Radio Circle */}
                 <div
                   className={`w-4 h-4 rounded-full border mt-0.5 flex items-center justify-center shrink-0 transition-all ${
                     isSelected
@@ -95,7 +94,6 @@ export default function RadioOptionSelector({
                 </div>
               </div>
 
-              {/* Price Delta Pill */}
               {option.priceDeltaINR !== undefined && option.priceDeltaINR > 0 && (
                 <span className="text-xs font-bold text-store-action-primary bg-store-cream px-2 py-1 rounded-lg shrink-0 border border-store-card-border">
                   +{formatRupees(option.priceDeltaINR)}

@@ -399,7 +399,6 @@ export default function VirtualFittingRoom() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header with right-aligned audience tabs */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
         <div>
           <h2 className="font-heading text-[clamp(1.75rem,4vw+0.5rem,3rem)] font-medium tracking-tight text-store-text-primary">
@@ -410,7 +409,6 @@ export default function VirtualFittingRoom() {
           </p>
         </div>
 
-        {/* Audience tabs aligned to the right */}
         <div
           role="tablist"
           aria-label="Fitting room audience"
@@ -439,7 +437,6 @@ export default function VirtualFittingRoom() {
         </div>
       </div>
 
-      {/* Fitting room layout */}
       <div
         className="vfr-room"
         onPointerMove={handleRoomMove}
@@ -499,7 +496,6 @@ export default function VirtualFittingRoom() {
           })}
         </div>
 
-        {/* Center model stage */}
         <div className="vfr-stage-col">
           <div ref={tiltRef} className="vfr-stage-tilt">
             <div
@@ -508,7 +504,6 @@ export default function VirtualFittingRoom() {
               aria-label={`Model wearing ${worn ? worn.title : set.base.title}`}
               className="vfr-stage"
             >
-              {/* Underneath layer (currently displayed look) */}
               <div className="vfr-layer">
                 <img
                   ref={baseImgRef}
@@ -520,7 +515,6 @@ export default function VirtualFittingRoom() {
                 />
               </div>
 
-              {/* Top layer (incoming look revealed by scan) */}
               <div
                 ref={topLayerRef}
                 className="vfr-layer"
@@ -536,7 +530,6 @@ export default function VirtualFittingRoom() {
                 />
               </div>
 
-              {/* Gold laser scan beam */}
               <span ref={scanRef} aria-hidden="true" className="vfr-scan" />
 
               <div className="absolute top-4 left-4 z-10">

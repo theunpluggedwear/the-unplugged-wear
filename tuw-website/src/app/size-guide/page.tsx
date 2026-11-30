@@ -43,7 +43,6 @@ export default function StandaloneSizeGuidePage() {
             </p>
           </div>
 
-          {/* Unit Toggle */}
           <div className="flex items-center p-1 rounded-xl bg-white border border-[#E2DDCF] shadow-xs">
             <button
               type="button"
@@ -66,12 +65,10 @@ export default function StandaloneSizeGuidePage() {
           </div>
         </div>
 
-        {/* Chart Tabs */}
         <div className="mb-6">
           <Tabs variant="pills" activeTab={chart?.id ?? ''} onChange={setActiveChart} tabs={sizeCharts.map((c) => ({ id: c.id, label: c.name }))} />
         </div>
 
-        {/* Measurements Table */}
         <div className="bg-white rounded-3xl border border-[#E2DDCF] overflow-x-auto shadow-xs">
           {chart ? (
             <table className="w-full text-left text-sm">
@@ -96,7 +93,6 @@ export default function StandaloneSizeGuidePage() {
         </div>
         <p className="mt-3 text-xs text-[#5A5A5A]">Draft measurements, to be confirmed with our print partner.</p>
 
-        {/* Fit recommendations */}
         <div className="mt-8 p-6 rounded-3xl bg-[#F4F1EA] border border-[#E2DDCF] space-y-3 text-xs text-[#5A5A5A] leading-relaxed">
           <h2 className="tuw-eyebrow text-store-charcoal">
             How to Measure Flat

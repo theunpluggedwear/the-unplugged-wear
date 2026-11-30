@@ -598,7 +598,6 @@ export default function ChecklistPage() {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
-  // Filters & search
   const [statusFilter, setStatusFilter] = useState<'all' | PageStatus>('all');
   const [areaFilter, setAreaFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -607,7 +606,6 @@ export default function ChecklistPage() {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
 
-  // File upload ref for JSON import
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Monotonic revision counter: a save may clear the dirty flag only if no edit
@@ -652,7 +650,6 @@ export default function ChecklistPage() {
     }
   };
 
-  // New item form state
   const [newName, setNewName] = useState('');
   const [newArea, setNewArea] = useState('Shopping');
   const [newRoute, setNewRoute] = useState('');
@@ -660,10 +657,8 @@ export default function ChecklistPage() {
   const [newStatus, setNewStatus] = useState<PageStatus>('pending');
   const [newNotes, setNewNotes] = useState('');
 
-  // Load checklist on mount from API or LocalStorage
   useEffect(() => {
     async function loadChecklist() {
-      // Helper to merge images into loaded items
       const mergeWithDefaults = (loadedItems: ChecklistItem[]) => {
         return loadedItems.map((item) => {
           if (!item.image) {
@@ -734,7 +729,6 @@ export default function ChecklistPage() {
     };
   }, []);
 
-  // Save changes handler to both /api/checklist and localStorage
   const handleSaveChanges = async (customItemsList?: ChecklistItem[]) => {
     const dataToSave = customItemsList || items;
     const revisionAtStart = revisionRef.current;
@@ -776,7 +770,6 @@ export default function ChecklistPage() {
     }
   };
 
-  // Export JSON backup file
   const handleExportJSON = () => {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(items, null, 2));
     const downloadAnchor = document.createElement('a');
@@ -788,7 +781,6 @@ export default function ChecklistPage() {
     showSaveToast('Checklist state JSON exported!', 3000);
   };
 
-  // Import JSON backup file
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -814,7 +806,6 @@ export default function ChecklistPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  // Status toggle handler
   const handleToggleStatus = (id: string, newStatus: PageStatus) => {
     clearQuickCheckMemory(id);
     const updated = items.map((item) =>
@@ -841,7 +832,6 @@ export default function ChecklistPage() {
     markDirty();
   };
 
-  // Mark all as done
   const handleMarkAll = (status: PageStatus) => {
     const label = status === 'done' ? 'Complete' : 'Not Complete';
     if (confirm(`Are you sure you want to mark all pages as "${label}"? Remember to click Save.`)) {
@@ -852,7 +842,6 @@ export default function ChecklistPage() {
     }
   };
 
-  // Delete custom item
   const handleDeleteItem = (id: string) => {
     if (confirm('Are you sure you want to remove this item from the checklist?')) {
       clearQuickCheckMemory(id);
@@ -862,7 +851,6 @@ export default function ChecklistPage() {
     }
   };
 
-  // Reset to default (all Not Complete)
   const handleReset = async () => {
     if (confirm('Reset all pages to "Not Complete"?')) {
       clearQuickCheckMemory();
@@ -872,7 +860,6 @@ export default function ChecklistPage() {
     }
   };
 
-  // Save note edit
   const handleSaveNote = (id: string) => {
     const updated = items.map((item) =>
       item.id === id ? { ...item, notes: noteDraft.trim() || undefined } : item
@@ -883,7 +870,6 @@ export default function ChecklistPage() {
     setNoteDraft('');
   };
 
-  // Add new item
   const handleAddNewItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim() || !newRoute.trim()) return;
@@ -912,7 +898,6 @@ export default function ChecklistPage() {
     setShowAddModal(false);
   };
 
-  // Export Markdown summary
   const handleCopyMarkdown = () => {
     const lines = [
       `# The Unplugged Wear — Complete Storefront Checklist`,
@@ -935,21 +920,18 @@ export default function ChecklistPage() {
     flashCopied();
   };
 
-  // Stats calculation
   const totalCount = items.length;
   const doneCount = items.filter((i) => i.status === 'done').length;
   const inProgressCount = items.filter((i) => i.status === 'in_progress').length;
   const pendingCount = items.filter((i) => i.status === 'pending').length;
   const percentDone = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
-  // Filter options
   const uniqueAreas = useMemo(() => {
     const set = new Set<string>();
     items.forEach((i) => set.add(i.area));
     return Array.from(set);
   }, [items]);
 
-  // Filtered items
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
@@ -968,7 +950,6 @@ export default function ChecklistPage() {
     <div className="min-h-screen flex flex-col bg-[#FAF9F6]">
       <Header />
 
-      {/* Hidden file input for importing JSON backup */}
       <input
         type="file"
         ref={fileInputRef}
@@ -985,7 +966,6 @@ export default function ChecklistPage() {
           ]}
         />
 
-        {/* Floating Notification Toast */}
         {saveToast && (
           <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
             <div className="bg-[#1A1A1A] text-white px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 border border-[#333]">
@@ -995,7 +975,6 @@ export default function ChecklistPage() {
           </div>
         )}
 
-        {/* Page Title & Save Actions Header */}
         <div className="mt-8 mb-8 pb-8 border-b border-[#E2DDCF]">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
@@ -1011,9 +990,7 @@ export default function ChecklistPage() {
               </p>
             </div>
 
-            {/* SAVE BUTTON & Actions */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              {/* PRIMARY SAVE BUTTON */}
               <button
                 onClick={() => handleSaveChanges()}
                 disabled={isSaving}
@@ -1027,7 +1004,6 @@ export default function ChecklistPage() {
                 {isSaving ? 'Saving...' : hasUnsavedChanges ? 'Save Changes *' : 'Save Changes'}
               </button>
 
-              {/* DIRECT LINK TO HOSTED CHECKLIST */}
               <a
                 href={`${HOSTED_BASE_URL}/checklist`}
                 target="_blank"
@@ -1083,7 +1059,6 @@ export default function ChecklistPage() {
             </div>
           </div>
 
-          {/* Unsaved Changes Banner */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#666]">
             <div className="flex items-center gap-2">
               {hasUnsavedChanges ? (
@@ -1100,7 +1075,6 @@ export default function ChecklistPage() {
               {lastSavedAt && <span className="text-[#888]">Last saved: {lastSavedAt}</span>}
             </div>
 
-            {/* Batch toggle actions */}
             <div className="flex items-center gap-2">
               <span className="text-[#888]">Batch:</span>
               <button
@@ -1120,7 +1094,6 @@ export default function ChecklistPage() {
           </div>
         </div>
 
-        {/* Progress Metrics Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="p-5 rounded-2xl bg-white border border-[#E2DDCF] shadow-sm">
             <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#666]">
@@ -1202,7 +1175,6 @@ export default function ChecklistPage() {
           </div>
         </div>
 
-        {/* Filters and Search Bar */}
         <div className="p-4 rounded-2xl bg-white border border-[#E2DDCF] shadow-sm mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           <div className="flex-1 relative">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#888]" />
@@ -1299,12 +1271,10 @@ export default function ChecklistPage() {
                           isDone ? 'bg-emerald-50/20' : isInProgress ? 'bg-amber-50/20' : ''
                         }`}
                       >
-                        {/* Numerical Index (#1–40) */}
                         <td className="py-4 px-2.5 sm:px-3 text-center text-xs font-mono font-bold text-[#888] align-middle">
                           {item.index}
                         </td>
 
-                        {/* Quick 1-Click Checkbox */}
                         <td className="py-4 px-2.5 sm:px-3 text-center align-middle">
                           <button
                             type="button"
@@ -1320,7 +1290,6 @@ export default function ChecklistPage() {
                           </button>
                         </td>
 
-                        {/* Status Toggle Dropdown */}
                         <td className="py-4 px-3 sm:px-4 text-center align-middle">
                           <select
                             value={item.status}
@@ -1341,7 +1310,6 @@ export default function ChecklistPage() {
                           </select>
                         </td>
 
-                        {/* Route & Page Title with Thumbnail Image */}
                         <td className="py-4 px-4 sm:px-6">
                           <div className="flex items-center gap-3">
                             {item.image ? (
@@ -1383,19 +1351,16 @@ export default function ChecklistPage() {
                           </div>
                         </td>
 
-                        {/* Area */}
                         <td className="py-4 px-3 sm:px-4 hidden sm:table-cell align-middle">
                           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F4F1EA] text-[#555] border border-[#E2DDCF]">
                             {item.area}
                           </span>
                         </td>
 
-                        {/* Description */}
                         <td className="py-4 px-4 sm:px-5 hidden md:table-cell text-xs text-[#555] leading-relaxed max-w-xs lg:max-w-sm">
                           {item.purpose}
                         </td>
 
-                        {/* Editable Notes */}
                         <td className="py-4 px-4 sm:px-5 text-xs align-middle">
                           {editingNoteId === item.id ? (
                             <div className="flex items-center gap-2">
@@ -1435,7 +1400,6 @@ export default function ChecklistPage() {
                           )}
                         </td>
 
-                        {/* COLUMN 1: Localhost Link */}
                         <td className="py-4 px-3 sm:px-4 text-center align-middle">
                           <a
                             href={item.route}
@@ -1449,7 +1413,6 @@ export default function ChecklistPage() {
                           </a>
                         </td>
 
-                        {/* COLUMN 2: Hosted Vercel Link */}
                         <td className="py-4 px-3 sm:px-4 text-center align-middle">
                           <div className="flex items-center justify-center gap-1.5">
                             <a
@@ -1506,7 +1469,6 @@ export default function ChecklistPage() {
           </div>
         )}
 
-        {/* Modal: Add New Checklist Item */}
         {showAddModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
             <div className="bg-white rounded-3xl border border-[#E2DDCF] shadow-2xl max-w-lg w-full p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">

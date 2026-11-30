@@ -277,7 +277,6 @@ export default function HouseholdCard() {
         )}
       </div>
 
-      {/* Add / edit a family member */}
       <Modal
         isOpen={dialog?.kind === 'member'}
         onClose={close}
@@ -306,7 +305,6 @@ export default function HouseholdCard() {
         </form>
       </Modal>
 
-      {/* Invite by email */}
       <Modal isOpen={dialog?.kind === 'invite'} onClose={close} title="Invite by email" subtitle="For someone who has, or will create, their own account.">
         <form onSubmit={submitInvite} noValidate className="space-y-4">
           <Input
@@ -326,7 +324,6 @@ export default function HouseholdCard() {
         </form>
       </Modal>
 
-      {/* Confirm remove / leave / role change */}
       <Modal isOpen={dialog?.kind === 'confirm'} onClose={close} title={confirmCopy?.title}>
         <div className="space-y-5">
           <p className="text-sm text-store-text-secondary">{confirmCopy?.body}</p>

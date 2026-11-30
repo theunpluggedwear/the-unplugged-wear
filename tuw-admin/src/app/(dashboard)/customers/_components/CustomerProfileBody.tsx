@@ -91,7 +91,6 @@ export default function CustomerProfileBody({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Identity */}
       <div style={card} className="flex items-center gap-3.5 p-4">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-selected text-[18px] font-semibold text-action-primary" aria-hidden="true">
           {customer.name.slice(0, 1).toUpperCase()}
@@ -119,7 +118,6 @@ export default function CustomerProfileBody({
         </div>
       </div>
 
-      {/* Numbers */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Stat label="Total spent" value={formatINR(customer.totalSpentPaise)} hint="Paid orders" />
         <Stat label="Orders" value={String(customer.orderCount)} />
@@ -127,7 +125,6 @@ export default function CustomerProfileBody({
         <Stat label="Last order" value={lastOrder ? day(lastOrder.createdAt).replace(/ \d{4}$/, '') : '—'} hint={lastOrder ? daysAgo(lastOrder.createdAt) : undefined} />
       </div>
 
-      {/* Contact */}
       <Card icon={<Mail size={16} />} title="Contact">
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13px]">
           <dt className="text-secondary">Email</dt>
@@ -146,7 +143,6 @@ export default function CustomerProfileBody({
         </dl>
       </Card>
 
-      {/* Addresses */}
       <Card icon={<MapPin size={16} />} title={`Addresses${sortedAddresses.length ? ` (${sortedAddresses.length})` : ''}`}>
         {!ready ? (
           <p className="m-0 text-[13px] text-secondary">Loading…</p>
@@ -177,7 +173,6 @@ export default function CustomerProfileBody({
         )}
       </Card>
 
-      {/* Orders */}
       {history && (
         <Card
           icon={<ShoppingBag size={16} />}
@@ -218,7 +213,6 @@ export default function CustomerProfileBody({
         </Card>
       )}
 
-      {/* Household */}
       {ready && household && household.members.length > 1 && (
         <Card icon={<Users size={16} />} title={`Household${household.name ? ` · ${household.name}` : ''}`}>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
@@ -232,7 +226,6 @@ export default function CustomerProfileBody({
         </Card>
       )}
 
-      {/* Notes */}
       <Card icon={<MessageSquare size={16} />} title="Internal notes">
         <p className="m-0 mb-3 text-[12px] text-secondary">Only staff see these.</p>
         <div className="mb-3 flex flex-col gap-2">

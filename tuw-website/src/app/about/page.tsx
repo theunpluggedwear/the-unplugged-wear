@@ -58,7 +58,6 @@ export default function AboutPage() {
       <Header />
 
       <main className="flex-1 w-full pb-16 sm:pb-24">
-        {/* HERO */}
         <section
           id="about-top"
           aria-labelledby="about-heading"
@@ -91,7 +90,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* OUR STORY + FOUNDER NOTE */}
         <section id="our-story" aria-labelledby="our-story-heading" className={`${SECTION} py-16 sm:py-24`}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <figure className="bg-store-cream overflow-hidden aspect-4/5">
@@ -144,7 +142,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* HOW IT WORKS */}
         <section id="how-it-works" aria-labelledby="how-heading" className="bg-store-cream border-y border-store-card-border">
           <div className={`${SECTION} py-16 sm:py-20`}>
             <h2 id="how-heading" className={H2}>
@@ -165,7 +162,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* OUR PHILOSOPHY */}
         <section id="our-way" aria-labelledby="our-way-heading" className={`${SECTION} py-16 sm:py-24`}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
             <div className="order-2 md:order-1">
@@ -216,7 +212,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* WHAT WE MAKE */}
         <section id="what-we-make" aria-labelledby="make-heading" className={`${SECTION} pb-16 sm:pb-24`}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -256,7 +251,6 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        {/* LIFESTYLE */}
         <section id="lifestyle" aria-labelledby="lifestyle-heading" className={`${SECTION} pb-16 sm:pb-24`}>
           <h2 id="lifestyle-heading" className={`${H2} mb-10`}>
             Clothes for the slow parts of the day
@@ -289,7 +283,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* HONEST NOTE ON MATERIALS */}
         <section aria-labelledby="materials-heading" className={`${SECTION} pb-16 sm:pb-24`}>
           <div className="p-8 sm:p-12 bg-store-surface border border-store-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="flex gap-4 max-w-2xl">
@@ -314,7 +307,6 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* QUESTIONS & CONTACT */}
         <section aria-labelledby="help-heading" className={`${SECTION} pb-16 sm:pb-24`}>
           <h2 id="help-heading" className={H2}>
             Anything else you’d like to know?
@@ -337,7 +329,6 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        {/* CLOSING */}
         <section aria-labelledby="closing-heading" className={SECTION}>
           <div className="relative overflow-hidden bg-primary-dark px-6 py-14 sm:px-12 sm:py-20">
             <TuwEmblem className="pointer-events-none absolute -right-10 -bottom-10 h-72 w-auto text-white/5" />

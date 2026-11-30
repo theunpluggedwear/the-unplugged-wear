@@ -98,14 +98,12 @@ export default function Drawer({
       aria-describedby={!hideHeader && subtitle ? subtitleId : undefined}
       className="fixed inset-0 z-50 overflow-hidden"
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-400 animate-in fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Slide-out Surface */}
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -135,10 +133,8 @@ export default function Drawer({
           </div>
         )}
 
-        {/* Content Body */}
         <div className={`flex-1 overflow-y-auto ${bodyClassName}`}>{children}</div>
 
-        {/* Fixed Footer */}
         {footer && <div className="shrink-0">{footer}</div>}
       </div>
     </div>

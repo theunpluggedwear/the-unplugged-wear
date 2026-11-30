@@ -482,7 +482,6 @@ export default function Header() {
           {/* Three-column grid centres the wordmark with no positioned wrapper,
               so mega-menu panels anchor to the full-width <header>. */}
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center header-main-height">
-            {/* Left: Mobile Hamburger & Desktop Navigation Links */}
             <div className="flex items-center justify-start min-w-0 h-full z-10">
               <button
                 type="button"
@@ -636,7 +635,6 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Search panel: instant product results as you type */}
         {isSearchOpen && (
           <SearchPanel
             products={products}
@@ -648,7 +646,6 @@ export default function Header() {
         )}
       </header>
 
-      {/* Slide-out Mobile Menu Drawer */}
       <MobileMenu
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
@@ -658,7 +655,6 @@ export default function Header() {
         socialLinks={SOCIAL_LINKS.filter((social) => social.href)}
       />
 
-      {/* Cart Drawer */}
       <CartDrawer />
     </>
   );

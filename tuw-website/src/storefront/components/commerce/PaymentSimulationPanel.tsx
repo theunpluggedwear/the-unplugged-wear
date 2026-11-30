@@ -34,13 +34,11 @@ export default function PaymentSimulationPanel({
   const isProcessing = payment.kind === 'loading';
   const errorMessage = payment.kind === 'error' ? payment.message : null;
 
-  // Card Form State
   const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
   const [cardHolder, setCardHolder] = useState('ARJUN RAO');
   const [cardExpiry, setCardExpiry] = useState('12/28');
   const [cardCvv, setCardCvv] = useState('•••');
 
-  // UPI State
   const [upiId, setUpiId] = useState('asha.rao@okhdfcbank');
   const [upiVerified, setUpiVerified] = useState(true);
   const [selectedUpiApp, setSelectedUpiApp] = useState<'gpay' | 'phonepe' | 'paytm' | 'bhim'>('gpay');
@@ -126,13 +124,10 @@ export default function PaymentSimulationPanel({
       {/* 2. TAB CONTENT: Credit / Debit Card (Figma Screen 3) */}
       {selectedMethod === 'Card' && (
         <div className="space-y-6">
-          {/* Realistic Luxury Dark Card Mockup */}
           <div className="max-w-sm mx-auto sm:mx-0 w-full rounded-2xl bg-gradient-to-tr from-store-action-primary via-store-checkout-teal to-store-checkout-teal-light text-white p-5 sm:p-6 shadow-xl relative overflow-hidden">
-            {/* Ambient subtle glow ring */}
             <div className="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none" />
 
             <div className="flex items-center justify-between mb-8 relative z-10">
-              {/* EMV Chip & Contactless wave */}
               <div className="flex items-center gap-3">
                 <div className="w-10 h-7 rounded-md bg-gradient-to-r from-store-gold via-store-checkout-gold to-white/80 border border-black/20 shadow-xs flex items-center justify-center">
                   <div className="w-6 h-4 border border-black/20 rounded-xs" />
@@ -144,12 +139,10 @@ export default function PaymentSimulationPanel({
               </span>
             </div>
 
-            {/* Embossed Card Number */}
             <div className="text-lg sm:text-xl font-mono tracking-widest text-white mb-6 relative z-10">
               {cardNumber}
             </div>
 
-            {/* Cardholder & Expiry Row */}
             <div className="flex items-end justify-between relative z-10">
               <div>
                 <span className="text-2xs uppercase tracking-wider text-white/60 block">
@@ -167,7 +160,6 @@ export default function PaymentSimulationPanel({
                   {cardExpiry}
                 </span>
               </div>
-              {/* Visa / Master badge simulation */}
               <div className="flex -space-x-2">
                 <div className="w-6 h-6 rounded-full bg-store-terracotta/90 opacity-90" />
                 <div className="w-6 h-6 rounded-full bg-store-checkout-gold/90 opacity-90" />
@@ -175,7 +167,6 @@ export default function PaymentSimulationPanel({
             </div>
           </div>
 
-          {/* Card Form Inputs */}
           <div className="space-y-4">
             <div>
               <label className="text-xs font-medium text-store-charcoal block mb-1.5">
@@ -243,7 +234,6 @@ export default function PaymentSimulationPanel({
       {/* 3. TAB CONTENT: UPI / NetBanking (Figma Screen 4) */}
       {selectedMethod === 'UPI' && (
         <div className="space-y-6">
-          {/* Quick UPI App Selector */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
               { id: 'gpay', name: 'Google Pay' },
@@ -266,7 +256,6 @@ export default function PaymentSimulationPanel({
             ))}
           </div>
 
-          {/* UPI ID Field with Inline Verify */}
           <div>
             <label className="text-xs font-medium text-store-charcoal block mb-1.5">
               Enter Virtual Payment Address (UPI ID)
@@ -298,7 +287,6 @@ export default function PaymentSimulationPanel({
             )}
           </div>
 
-          {/* QR Code Scanner Simulation */}
           <div className="p-4 rounded-2xl bg-store-canvas border border-store-card-border flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
             <div className="w-24 h-24 rounded-xl bg-white border border-store-card-border p-2 flex items-center justify-center shrink-0">
               <QrCode size={70} className="text-store-charcoal" />

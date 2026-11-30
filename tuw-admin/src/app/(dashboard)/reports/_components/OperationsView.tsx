@@ -37,7 +37,6 @@ export default function OperationsView({ data, period }: { data: ReportOperation
         { title: 'Couriers', header: ['Courier', 'Shipments', 'Delivered'], rows: dl.byCarrier.map((r) => [r.carrier, r.shipments, r.delivered]) },
         { title: 'Abandoned carts', header: ['Metric', 'Value'], rows: [['Carts', carts.abandoned], ['Value at risk (INR)', carts.value.toFixed(2)], ['Reminded', carts.reminded], ['Recovered', carts.recovered], ['Recovered value (INR)', carts.recoveredValue.toFixed(2)]] },
       ]} />
-      {/* Refunds */}
       <section aria-labelledby="ops-refunds" className="flex flex-col gap-3">
         <h2 id="ops-refunds" className="m-0 text-[13px] font-semibold uppercase tracking-[0.05em] text-secondary">Refunds</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -56,7 +55,6 @@ export default function OperationsView({ data, period }: { data: ReportOperation
         </div>
       </section>
 
-      {/* Returns */}
       <section aria-labelledby="ops-returns" className="flex flex-col gap-3">
         <h2 id="ops-returns" className="m-0 text-[13px] font-semibold uppercase tracking-[0.05em] text-secondary">Returns & exchanges</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -81,7 +79,6 @@ export default function OperationsView({ data, period }: { data: ReportOperation
         </div>
       </section>
 
-      {/* Delivery */}
       <section aria-labelledby="ops-delivery" className="flex flex-col gap-3">
         <h2 id="ops-delivery" className="m-0 text-[13px] font-semibold uppercase tracking-[0.05em] text-secondary">Delivery</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -99,7 +96,6 @@ export default function OperationsView({ data, period }: { data: ReportOperation
         </ReportCard>
       </section>
 
-      {/* Abandoned carts */}
       <section aria-labelledby="ops-carts" className="flex flex-col gap-3">
         <h2 id="ops-carts" className="m-0 text-[13px] font-semibold uppercase tracking-[0.05em] text-secondary">Abandoned carts</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

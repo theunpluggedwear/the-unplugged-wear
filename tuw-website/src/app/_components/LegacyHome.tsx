@@ -148,9 +148,6 @@ export default function LegacyHome({ products, journalPosts, featuredCount, jour
       <Header />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
-        {/* =========================================================================
-            SECTION 1: HERO SHOWCASE (Full-bleed video, single-size two-line headline, pause control)
-            ========================================================================= */}
         <section
           aria-label="Hero Showcase"
           className="relative w-full overflow-hidden bg-primary-dark hero-viewport-height flex flex-col justify-end"
@@ -209,14 +206,8 @@ export default function LegacyHome({ products, journalPosts, featuredCount, jour
 
         </section>
 
-        {/* =========================================================================
-            SECTION 1.5: OUR PHILOSOPHY (Editorial Slow-Living Fashion Manifesto)
-            ========================================================================= */}
         <OurPhilosophy />
 
-        {/* =========================================================================
-            SECTION 2: EXPLORE OUR BEST SELLING PRODUCT COLLECTION (Figma Specimen)
-            ========================================================================= */}
         <section id="best-sellers" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-store-border">
           {/* Header Row: heading + intro on the left, shop link aligned to their baseline on the right */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -304,9 +295,6 @@ export default function LegacyHome({ products, journalPosts, featuredCount, jour
           </div>
         </section>
 
-        {/* =========================================================================
-            SECTION 3: WHAT YOU CAN EXPECT (Figma Teal Banner)
-            ========================================================================= */}
         <section className="bg-primary-dark text-white py-20 border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Header Row matching Explore section format */}
@@ -349,16 +337,10 @@ export default function LegacyHome({ products, journalPosts, featuredCount, jour
           </div>
         </section>
 
-        {/* =========================================================================
-            SECTION 4: VIRTUAL FITTING ROOM
-            ========================================================================= */}
         <section aria-label="Virtual fitting room" className="py-20 sm:py-28 border-b border-store-border">
           <VirtualFittingRoom />
         </section>
 
-        {/* =========================================================================
-            SECTION 5: FROM THE JOURNAL (Figma Editorial Cards)
-            ========================================================================= */}
         {journalStories.length > 0 && (
         <section className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-store-border">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
@@ -418,9 +400,6 @@ export default function LegacyHome({ products, journalPosts, featuredCount, jour
         </section>
         )}
 
-        {/* =========================================================================
-            SECTION 6: STRATOSPHERE LIFESTYLE BANNER (4th Atelier Video Integration)
-            ========================================================================= */}
         <section className="relative overflow-hidden py-28 sm:py-36 bg-primary-dark text-white text-center">
           {/* Full-width 4th Benchmark Video (public/videos/h4.mp4) */}
           <div className="absolute inset-0 z-0 overflow-hidden">

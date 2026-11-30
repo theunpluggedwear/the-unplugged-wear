@@ -31,7 +31,6 @@ export default async function CollectionDetailPage({
           ]}
         />
 
-        {/* Hero banner for capsule */}
         <div className="relative aspect-[21/9] w-full rounded-3xl overflow-hidden my-6 border border-[#E2DDCF] bg-[#1A1A1A]">
           <img
             src={collection.coverImage}
@@ -47,7 +46,6 @@ export default async function CollectionDetailPage({
           </div>
         </div>
 
-        {/* Garment Grid for Capsule */}
         <div className="pt-6">
           <h2 className="sr-only">Products</h2>
           <ProductGrid

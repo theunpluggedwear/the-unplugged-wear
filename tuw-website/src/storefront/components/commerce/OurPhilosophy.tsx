@@ -23,9 +23,7 @@ export default function OurPhilosophy() {
       className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-store-border overflow-hidden"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 xl:gap-24 items-center">
-        {/* Left Column: Narrative, Typography & Principles */}
         <div className="lg:col-span-6 xl:col-span-6 space-y-7">
-          {/* Editorial Display Headline */}
           <h2
             id="philosophy-title"
             className="philosophy-headline text-store-text-primary"
@@ -35,14 +33,12 @@ export default function OurPhilosophy() {
             <span className="text-store-gold">more meaningful.</span>
           </h2>
 
-          {/* Intro Narrative Body */}
           <p className="text-sm sm:text-base text-store-text-secondary font-sans leading-relaxed max-w-lg">
             We believe getting dressed should feel effortless—not overwhelming. That means thoughtful silhouettes,
             details with intention, and pieces that feel like you from the very first wear. We&apos;re not here to chase
             every trend. We&apos;re here for personal style, everyday confidence, and clothes you&apos;ll keep reaching for.
           </p>
 
-          {/* 3 Principles Card */}
           <div
             className="w-full max-w-lg bg-store-cream border border-store-card-border p-5 sm:p-6"
             aria-label="Our principles"
@@ -61,7 +57,6 @@ export default function OurPhilosophy() {
             </div>
           </div>
 
-          {/* Call-to-Action Row */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-4 sm:gap-6 pt-4">
             <Link
               href="/shop"
@@ -85,13 +80,10 @@ export default function OurPhilosophy() {
           </div>
         </div>
 
-        {/* Right Column: Layered Editorial Visual Collage */}
         <div className="lg:col-span-6 xl:col-span-6 relative min-w-0">
           <div className="relative pl-4 sm:pl-8">
-            {/* Architectural Outline Frame Accent */}
             <div className="philosophy-visual-frame" aria-hidden="true" />
 
-            {/* Main Editorial Image */}
             <div className="relative w-full overflow-hidden bg-store-cream border border-store-card-border shadow-xs">
               <img
                 src="/images/about/street-polo.jpg"
@@ -101,7 +93,6 @@ export default function OurPhilosophy() {
               />
             </div>
 
-            {/* Vertical Running Editorial Caption */}
             <div
               className="absolute right-0 bottom-2 tuw-writing-vertical text-2xs uppercase tracking-widest text-store-text-secondary select-none font-sans"
               aria-hidden="true"

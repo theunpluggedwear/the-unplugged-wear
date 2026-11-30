@@ -30,7 +30,6 @@ export default function AboutCraftHighlight({
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Left Column: Visual */}
         <div className="lg:col-span-6">
           <div className="relative aspect-4/3 w-full rounded-3xl overflow-hidden border border-store-card-border shadow-xs bg-store-surface">
             <Image
@@ -43,7 +42,6 @@ export default function AboutCraftHighlight({
           </div>
         </div>
 
-        {/* Right Column: Narrative & Checkpoints */}
         <div className="lg:col-span-6 space-y-6">
           <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
             The Philosophy of Form
@@ -55,7 +53,6 @@ export default function AboutCraftHighlight({
             {description}
           </p>
 
-          {/* Checkpoint Bullets */}
           <div className="space-y-3 pt-2">
             {checkpoints.map((cp) => (
               <div key={cp} className="flex items-center space-x-3 text-sm text-store-charcoal font-medium">
@@ -67,7 +64,6 @@ export default function AboutCraftHighlight({
             ))}
           </div>
 
-          {/* Founder Signature Callout */}
           <div className="pt-6 border-t border-store-card-border space-y-1">
             <span className="font-serif italic text-2xl text-store-charcoal tracking-wide block">
               {founderName}

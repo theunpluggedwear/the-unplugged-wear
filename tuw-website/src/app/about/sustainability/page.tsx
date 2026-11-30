@@ -33,7 +33,6 @@ export default function SustainabilityPage() {
           </p>
         </div>
 
-        {/* Verification Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-10">
           <div className="p-6 bg-store-surface border border-store-card-border space-y-3">
             <div className="w-10 h-10 bg-store-cream text-store-charcoal flex items-center justify-center">
@@ -76,7 +75,6 @@ export default function SustainabilityPage() {
           </div>
         </div>
 
-        {/* Plastic-Free Packaging */}
         <div className="p-8 bg-store-cream border border-store-card-border my-8 space-y-3">
           <h2 className="text-base font-medium text-store-charcoal">Packaging (Draft)</h2>
           <p className="text-sm text-store-text-secondary leading-relaxed">

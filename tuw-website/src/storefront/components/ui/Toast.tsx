@@ -35,7 +35,6 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
             className="pointer-events-auto relative overflow-hidden rounded-2xl bg-neutral-900/95 backdrop-blur-md border border-store-gold/30 p-4 shadow-2xl shadow-black/60 tuw-toast-enter transition-all"
           >
             <div className="flex items-start gap-3">
-              {/* Refined Gold Emblem Icon Disc */}
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                   isError
@@ -52,7 +51,6 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
                 )}
               </div>
 
-              {/* Text Container */}
               <div className="flex-1 pr-1">
                 <h4 className="text-sm font-heading font-medium tracking-wide text-white leading-snug">
                   {toast.title}
@@ -64,7 +62,6 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
                 )}
               </div>
 
-              {/* Minimal Dismiss Action */}
               <button
                 type="button"
                 onClick={() => onDismiss(toast.id)}
@@ -75,7 +72,6 @@ export default function Toast({ toasts, onDismiss }: ToastProps) {
               </button>
             </div>
 
-            {/* Hairline Gold Depletion Progress Shimmer Bar */}
             <div className="absolute bottom-0 left-3 right-3 h-0.5 bg-white/10 overflow-hidden rounded-full">
               <div className="h-full bg-gradient-to-r from-store-gold via-white/80 to-store-gold tuw-toast-progress" />
             </div>

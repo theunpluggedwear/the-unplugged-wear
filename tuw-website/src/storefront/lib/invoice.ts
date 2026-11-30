@@ -55,7 +55,7 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const M = 48; // page margin
+  const M = 48;
   const right = pageW - M;
   let y = M;
 

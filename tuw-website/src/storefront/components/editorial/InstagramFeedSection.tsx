@@ -67,7 +67,6 @@ export default function InstagramFeedSection({
 
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
-      {/* Section Header */}
       <div className="max-w-2xl mx-auto text-center mb-10 sm:mb-14 space-y-3">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-medium tracking-tight text-store-charcoal leading-tight">
           {title}
@@ -77,7 +76,6 @@ export default function InstagramFeedSection({
         </p>
       </div>
 
-      {/* Grid of 5 Square Tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {feedItems.map((item) => (
           <a
@@ -95,7 +93,6 @@ export default function InstagramFeedSection({
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
               className="object-cover transition-transform duration-500 group-hover:scale-106"
             />
-            {/* Instagram Hover Icon Overlay */}
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center text-white">
               <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center">
                 <InstagramIcon className="w-5 h-5" />
@@ -105,7 +102,6 @@ export default function InstagramFeedSection({
         ))}
       </div>
 
-      {/* Action Pill Link */}
       <div className="mt-8 sm:mt-10 text-center">
         <a
           href={`https://instagram.com/${handle.replace('@', '')}`}

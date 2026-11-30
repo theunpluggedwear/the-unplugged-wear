@@ -30,7 +30,6 @@ export default function DynamicDataTable({
 
   const hasSideScale = Boolean(table.sideScale);
 
-  // Position indicator on scale
   let indicatorPositionClass = 'left-1/2 -translate-x-1/2';
   if (table.sideScale?.indicatorPosition === 'left') {
     indicatorPositionClass = 'left-1/5 -translate-x-1/2';
@@ -57,7 +56,6 @@ export default function DynamicDataTable({
             </p>
           )}
 
-          {/* Visual Slider Scale */}
           <div className="p-4 bg-store-cream border border-store-card-border space-y-2">
             <div className="flex justify-between text-xs text-store-muted font-medium">
               <span>{table.sideScale.minLabel}</span>
@@ -81,7 +79,6 @@ export default function DynamicDataTable({
         </div>
       )}
 
-      {/* Main Table Viewport */}
       <div className={`${hasSideScale ? 'lg:col-span-8' : 'w-full'} space-y-3`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -95,7 +92,6 @@ export default function DynamicDataTable({
             )}
           </div>
 
-          {/* Optional Unit Toggle */}
           {table.unitToggle && table.unitToggle.units.length > 1 && (
             <div className="flex items-center p-1 bg-store-cream border border-store-card-border shrink-0 self-start sm:self-auto">
               {table.unitToggle.units.map((unit) => {
@@ -119,7 +115,6 @@ export default function DynamicDataTable({
           )}
         </div>
 
-        {/* Polymorphic Table Grid */}
         <div className="overflow-x-auto border border-store-card-border bg-store-surface shadow-xs">
           <table className="w-full text-left text-xs">
             <thead className="bg-store-cream border-b border-store-card-border font-bold text-store-charcoal uppercase tracking-wider">

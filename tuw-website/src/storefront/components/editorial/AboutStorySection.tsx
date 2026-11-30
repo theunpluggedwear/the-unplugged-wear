@@ -25,7 +25,6 @@ export default function AboutStorySection({
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Narrative & Story Column */}
         <div className="lg:col-span-6 space-y-6 flex flex-col justify-center">
           <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
             {eyebrow}
@@ -37,7 +36,6 @@ export default function AboutStorySection({
             {description}
           </p>
 
-          {/* Founder Signature Block & Secondary Studio Asset */}
           <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-store-card-border">
             <div className="space-y-1">
               <span className="font-serif italic text-2xl text-store-charcoal tracking-wide block">
@@ -62,7 +60,6 @@ export default function AboutStorySection({
           </div>
         </div>
 
-        {/* Primary Atelier Lifestyle Visual */}
         <div className="lg:col-span-6">
           <div className="relative aspect-4/3 w-full rounded-3xl overflow-hidden border border-store-card-border shadow-xs bg-store-surface">
             <Image

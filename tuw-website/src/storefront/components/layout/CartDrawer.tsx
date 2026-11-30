@@ -132,7 +132,6 @@ export default function CartDrawer() {
       bodyClassName="px-6 py-5"
       footer={showSummary ? (
         <div className="border-t border-store-card-border bg-white px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4">
-          {/* Free delivery progress */}
           <div aria-live="polite">
             <p className="flex items-center gap-1.5 text-xs font-medium text-store-charcoal">
               {unlocked ? (
@@ -166,10 +165,8 @@ export default function CartDrawer() {
             </div>
           </div>
 
-          {/* Promo code */}
           <BagPromoCode />
 
-          {/* Summary */}
           <dl className="space-y-1.5 text-sm">
             <div className="flex justify-between text-store-muted">
               <dt>Subtotal</dt>
@@ -194,7 +191,6 @@ export default function CartDrawer() {
             </div>
           </dl>
 
-          {/* Actions */}
           <div className="space-y-2.5">
             {blockedLines > 0 ? (
               <>
@@ -281,7 +277,6 @@ export default function CartDrawer() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
-          {/* Cart Item List */}
           <div className="divide-y divide-store-card-border -my-5">
             {lines.map(({ item, key, leaving }, index) => (
               <div

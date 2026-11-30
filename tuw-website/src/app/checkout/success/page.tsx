@@ -205,7 +205,6 @@ function OrderSuccessContent() {
         )}
       </header>
 
-      {/* What happens next */}
       <section aria-labelledby="next-steps" className="mt-12 p-6 sm:p-8 bg-store-surface border border-store-card-border">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="next-steps" className="font-heading text-xl font-medium text-store-charcoal">
@@ -233,7 +232,6 @@ function OrderSuccessContent() {
       </section>
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
-        {/* Items */}
         <section aria-labelledby="items-heading" className="p-6 sm:p-8 bg-store-surface border border-store-card-border">
           <h2 id="items-heading" className="font-heading text-xl font-medium text-store-charcoal">
             Your items ({order.items.reduce((n, i) => n + i.quantity, 0)})
@@ -268,7 +266,6 @@ function OrderSuccessContent() {
           </ul>
         </section>
 
-        {/* Summary + address */}
         <aside className="space-y-6">
           <section aria-labelledby="summary-heading" className="p-6 bg-store-surface border border-store-card-border">
             <h2 id="summary-heading" className="font-heading text-xl font-medium text-store-charcoal">Summary</h2>
@@ -330,7 +327,6 @@ function OrderSuccessContent() {
         </aside>
       </div>
 
-      {/* Actions */}
       <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         <Link
           href={`/track-order?ref=${encodeURIComponent(order.orderNumber)}`}
@@ -353,7 +349,6 @@ function OrderSuccessContent() {
         </Link>
       </div>
 
-      {/* Help */}
       <p className="mt-10 text-center text-sm text-store-text-secondary leading-relaxed">
         Need to change something? <Link href="/contact" className="text-store-charcoal underline underline-offset-4 decoration-store-gold">Contact us</Link>{' '}
         before printing starts. {RETURN_WINDOW_DAYS}-day exchanges on unworn clothing —{' '}

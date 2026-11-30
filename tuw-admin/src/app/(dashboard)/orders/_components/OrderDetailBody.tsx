@@ -199,7 +199,6 @@ export default function OrderDetailBody({ detail, storefrontOrigin, canRefund, o
 
   return (
     <div className="flex flex-col gap-[16px]">
-      {/* Summary strip */}
       <div style={{ ...card, padding: 16, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 16 }}>
         <div>
           <div style={label}>Order status</div>
@@ -215,7 +214,6 @@ export default function OrderDetailBody({ detail, storefrontOrigin, canRefund, o
         </div>
       </div>
 
-      {/* Live timeline */}
       <Card
         icon={<Truck size={16} />}
         title="Order progress"
@@ -229,7 +227,6 @@ export default function OrderDetailBody({ detail, storefrontOrigin, canRefund, o
         <Timeline detail={detail} />
       </Card>
 
-      {/* Items */}
       <Card icon={<Package size={16} />} title={`Items (${units})`}>
         <ul className="list-none m-0 p-0 flex flex-col gap-[12px]">
           {detail.lines.map((item) => (
@@ -249,7 +246,6 @@ export default function OrderDetailBody({ detail, storefrontOrigin, canRefund, o
         </ul>
       </Card>
 
-      {/* Payment & totals */}
       <Card
         icon={<CreditCard size={16} />}
         title="Payment"
@@ -297,7 +293,6 @@ export default function OrderDetailBody({ detail, storefrontOrigin, canRefund, o
         )}
       </Card>
 
-      {/* Customer & delivery */}
       <Card
         icon={<User size={16} />}
         title="Customer"

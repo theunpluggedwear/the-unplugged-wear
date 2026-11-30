@@ -98,9 +98,7 @@ export default function Footer() {
       {/* Upper Card: Scooped Ivory Canvas with Primary Directory & Disclosures (Z-index 20) */}
         <div className="jitter-footer-inner pt-16 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            {/* Top Grid: Brand Ethos + Navigation Directory */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-16 border-b border-store-border">
-              {/* Brand Statement Col */}
               <div className="lg:col-span-2 space-y-4">
                 <div className="flex items-center gap-2.5">
                   <TuwEmblem className="h-7 w-auto text-primary-dark" />
@@ -157,7 +155,6 @@ export default function Footer() {
         <div className="jitter-footer-reveal px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-12 pb-8 sm:pb-10 border-b border-white/10">
-              {/* Left: Animated Motion Sticker with Fabric Looping Video */}
               <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
                 <div className="jitter-video-badge shrink-0">
                   <video

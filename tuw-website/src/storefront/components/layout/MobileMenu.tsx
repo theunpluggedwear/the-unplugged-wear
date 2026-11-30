@@ -79,7 +79,6 @@ export default function MobileMenu({ isOpen, onClose, items = [], links, product
       subtitle="Printed to order in India"
     >
       <div className="flex flex-col h-full justify-between gap-8">
-        {/* Navigation Link List */}
         <div className="flex flex-col gap-1">
           {items.map((item) => {
             if (!item.columns?.length) {
@@ -164,7 +163,6 @@ export default function MobileMenu({ isOpen, onClose, items = [], links, product
           ))}
         </div>
 
-        {/* Secondary Account & Tracking Links */}
         <div className="flex flex-col gap-3 pt-6 border-t border-store-card-border">
           {SECONDARY_LINKS.map((link) => {
             const Icon = link.icon;
@@ -185,7 +183,6 @@ export default function MobileMenu({ isOpen, onClose, items = [], links, product
           </Suspense>
         </div>
 
-        {/* Brand note + social profiles */}
         <div className="space-y-4">
           <div className="p-4 bg-store-cream text-xs text-store-text-secondary leading-relaxed">
             <div className="flex items-center gap-1.5 font-medium text-store-charcoal mb-1">

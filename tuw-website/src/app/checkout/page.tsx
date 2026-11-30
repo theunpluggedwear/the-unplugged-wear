@@ -381,7 +381,6 @@ export default function CheckoutPage() {
     );
   }
 
-  // Empty cart fallback
   if (cart.length === 0) {
     return (
       <div className="min-h-screen flex flex-col bg-store-canvas">
@@ -458,7 +457,6 @@ export default function CheckoutPage() {
 
           {/* Floating Naked 3-Step Indicator directly on canvas (Figma media_1793276765072_2f83cc78.png) */}
           <div className="flex items-center self-start sm:self-auto py-1">
-            {/* Step 1: Cart */}
             <button
               type="button"
               onClick={() => { if (placing) return; setStep(1); }}
@@ -486,10 +484,8 @@ export default function CheckoutPage() {
               </span>
             </button>
 
-            {/* Connecting Hairline Line 1 */}
             <span className="w-6 sm:w-10 h-px bg-store-card-border mx-2.5 sm:mx-3.5" />
 
-            {/* Step 2: Details */}
             <button
               type="button"
               onClick={() => {
@@ -521,10 +517,8 @@ export default function CheckoutPage() {
               </span>
             </button>
 
-            {/* Connecting Hairline Line 2 */}
             <span className="w-6 sm:w-10 h-px bg-store-card-border mx-2.5 sm:mx-3.5" />
 
-            {/* Step 3: Payment */}
             <button
               type="button"
               onClick={() => {
@@ -559,10 +553,8 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        {/* 2-Column Responsive Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* ======================================================== */}
-          {/* LEFT COLUMN: Main Flow Content (8 cols)                  */}
           {/* ======================================================== */}
           <div className="lg:col-span-8 bg-white rounded-3xl border border-store-card-border p-6 sm:p-8 shadow-xs">
             {/* STEP 1: YOUR CART (Figma Screen 1) */}
@@ -622,7 +614,6 @@ export default function CheckoutPage() {
                               <p className="text-xs text-store-terracotta">Preview approval is required before checkout.</p>
                             ) : null}
 
-                            {/* Colour and size can be changed right here */}
                             <div className="flex flex-wrap items-center gap-2">
                               <Listbox
                                 label={`Colour for ${item.title}`}
@@ -703,7 +694,6 @@ export default function CheckoutPage() {
                   })}
                 </div>
 
-                {/* Bottom Navigation */}
                 <div className="pt-4 flex items-center justify-between border-t border-store-card-border">
                   <Link
                     href="/shop"
@@ -751,7 +741,6 @@ export default function CheckoutPage() {
                   )}
                 </p>
 
-                {/* Section 1: Contact */}
                 <div className="space-y-4">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-store-charcoal">
                     1. Contact Information
@@ -798,7 +787,6 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Section 2: Shipping Address */}
                 <div className="space-y-4 pt-2">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-store-charcoal">
                     2. Shipping Address
@@ -968,7 +956,6 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
-                {/* Section 3: Delivery Method */}
                 <div className="space-y-4 pt-2">
                   <h3 id="checkout-delivery-heading" className="text-xs font-bold uppercase tracking-wider text-store-charcoal">
                     3. Delivery Speed
@@ -1036,7 +1023,6 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                {/* Bottom Navigation */}
                 <div className="pt-4 flex items-center justify-between border-t border-store-card-border">
                   <button
                     type="button"
@@ -1117,14 +1103,12 @@ export default function CheckoutPage() {
           {/* ======================================================== */}
           <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
             <div className="rounded-3xl bg-store-checkout-teal text-white p-6 sm:p-7 shadow-xl space-y-5 relative overflow-hidden">
-              {/* Subtle Ambient Background Wash */}
               <div className="absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-white/5 blur-2xl pointer-events-none" />
 
               <h2 className="text-xl font-heading font-medium tracking-wide text-white border-b border-white/15 pb-4">
                 Order summary
               </h2>
 
-              {/* Order Totals Line Items at Top */}
               <div className="space-y-2.5 text-xs text-white/80">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -1157,7 +1141,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Step 2 & 3: Miniature Purchased Items Preview */}
               {step !== 1 && (
                 <div className="pt-3 border-t border-white/10 space-y-3 max-h-80 overflow-y-auto pr-1 divide-y divide-white/10">
                   {cart.map((item) => (
@@ -1258,7 +1241,6 @@ export default function CheckoutPage() {
                 )}
               </form>
 
-              {/* GIFT CARD */}
               <form onSubmit={handleApplyGiftCard} className="space-y-2 pt-2">
                 <label className="text-2xs uppercase tracking-widest text-white/70 font-semibold block">
                   GIFT CARD

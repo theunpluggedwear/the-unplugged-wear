@@ -70,7 +70,6 @@ function TrackOrderContent() {
         </p>
       </div>
 
-      {/* Lookup Form */}
       <div className="bg-white rounded-3xl border border-[#E2DDCF] p-6 shadow-xs mb-8">
         <form onSubmit={handleSearch} noValidate className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <Input
@@ -100,10 +99,8 @@ function TrackOrderContent() {
         </p>
       </div>
 
-      {/* Order Status & Timeline */}
       {order ? (
         <div className="bg-white rounded-3xl border border-[#E2DDCF] p-6 sm:p-8 shadow-xs space-y-8">
-          {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E2DDCF]">
             <div>
               <div className="flex items-center gap-3">
@@ -139,7 +136,6 @@ function TrackOrderContent() {
             </div>
           </div>
 
-          {/* Vertical Timeline */}
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A5A5A] mb-6">
               Milestone Progress Timeline
@@ -166,7 +162,6 @@ function TrackOrderContent() {
             </div>
           </div>
 
-          {/* Garments in package */}
           <div className="pt-6 border-t border-[#E2DDCF]">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#5A5A5A] mb-4">
               Items in this Package

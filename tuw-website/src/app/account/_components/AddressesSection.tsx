@@ -163,7 +163,6 @@ export default function AddressesSection() {
         </ul>
       </section>
 
-      {/* Add / Edit Address Modal */}
       <Modal
         isOpen={isAddressModalOpen}
         onClose={() => setIsAddressModalOpen(false)}
@@ -269,7 +268,6 @@ export default function AddressesSection() {
         </form>
       </Modal>
 
-      {/* Remove Address Confirmation */}
       <Modal
         isOpen={addressPendingDelete !== null}
         onClose={() => setAddressPendingDelete(null)}

@@ -11,8 +11,8 @@ function getChannel(): BroadcastChannel | null {
 }
 
 export function announceNotificationsChanged(): void {
-  window.dispatchEvent(new Event(EVENT)); // this tab
-  try { getChannel()?.postMessage('changed'); } catch { /* channel closed */ } // other tabs
+  window.dispatchEvent(new Event(EVENT));
+  try { getChannel()?.postMessage('changed'); } catch { /* channel closed */ }
 }
 
 export function onNotificationsChanged(handler: () => void): () => void {

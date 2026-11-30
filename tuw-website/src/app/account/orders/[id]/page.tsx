@@ -144,7 +144,6 @@ export default function OrderDetailPage({ params }: PageProps) {
           ]}
         />
 
-        {/* Header */}
         <div className="mt-8 flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-8 border-b border-store-card-border">
           <div>
             <h1 className="tuw-h1 text-store-charcoal">
@@ -211,7 +210,6 @@ export default function OrderDetailPage({ params }: PageProps) {
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-8 items-start">
           <div className="space-y-6 min-w-0">
-            {/* Progress */}
             <section aria-labelledby="progress-heading" className={CARD}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 id="progress-heading" className={CARD_TITLE}>Progress</h2>
@@ -264,7 +262,6 @@ export default function OrderDetailPage({ params }: PageProps) {
               )}
             </section>
 
-            {/* Items */}
             <section aria-labelledby="items-heading" className={CARD}>
               <h2 id="items-heading" className={CARD_TITLE}>
                 Items ({order.items.reduce((n, i) => n + i.quantity, 0)})
@@ -348,7 +345,6 @@ export default function OrderDetailPage({ params }: PageProps) {
           </div>
 
           <aside className="space-y-6">
-            {/* Summary */}
             <section aria-labelledby="summary-heading" className={CARD}>
               <h2 id="summary-heading" className={CARD_TITLE}>Summary</h2>
               <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-sm text-store-text-secondary tuw-tabular-nums">
@@ -393,7 +389,6 @@ export default function OrderDetailPage({ params }: PageProps) {
               )}
             </section>
 
-            {/* Address */}
             <section aria-labelledby="address-heading" className={`${CARD} text-sm`}>
               <h2 id="address-heading" className={CARD_TITLE}>Delivering to</h2>
               <p className="mt-3 text-store-text-secondary leading-relaxed">
@@ -408,7 +403,6 @@ export default function OrderDetailPage({ params }: PageProps) {
               </p>
             </section>
 
-            {/* Help */}
             <section aria-labelledby="help-heading" className="p-6 bg-store-cream border border-store-card-border text-sm text-store-text-secondary leading-relaxed">
               <h2 id="help-heading" className="font-medium text-store-charcoal">Need help?</h2>
               <p className="mt-2">

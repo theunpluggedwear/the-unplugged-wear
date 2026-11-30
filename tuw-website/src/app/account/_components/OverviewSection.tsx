@@ -69,7 +69,6 @@ export default function OverviewSection() {
         </p>
       )}
 
-      {/* Latest order */}
       <section aria-labelledby="latest-order-heading" className="border border-store-card-border bg-store-surface p-5 sm:p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -112,7 +111,6 @@ export default function OverviewSection() {
         )}
       </section>
 
-      {/* Sections at a glance */}
       <section aria-labelledby="sections-heading">
         <h2 id="sections-heading" className="sr-only">Your account</h2>
         <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">

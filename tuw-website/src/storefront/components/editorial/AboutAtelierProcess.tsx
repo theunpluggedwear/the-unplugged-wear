@@ -23,7 +23,6 @@ export default function AboutAtelierProcess({
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        {/* Narrative Split */}
         <div className="lg:col-span-6 space-y-6">
           <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
             Craftsmanship & Provenance
@@ -46,7 +45,6 @@ export default function AboutAtelierProcess({
           </div>
         </div>
 
-        {/* Visual Showcase */}
         <div className="lg:col-span-6">
           <div className="relative aspect-4/3 w-full rounded-3xl overflow-hidden border border-store-card-border shadow-xs bg-store-surface">
             <Image

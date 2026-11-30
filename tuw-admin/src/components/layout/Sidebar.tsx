@@ -75,7 +75,6 @@ export default function Sidebar({ mobileMenuOpen, onCloseMobileMenu, permissions
         <button type="button" className="flex size-8 items-center justify-center rounded-control border border-subtle text-primary md:hidden" onClick={onCloseMobileMenu} aria-label="Close menu">
           <X size={18} />
         </button>
-        {/* Collapse / expand: a round handle on the sidebar's edge (desktop). */}
         <button
           type="button"
           onClick={onToggleCollapsed}

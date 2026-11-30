@@ -44,7 +44,6 @@ export default function AboutTeamSection({
 
   return (
     <section className={`w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 ${className}`}>
-      {/* Section Header */}
       <div className="max-w-2xl mb-12 sm:mb-16 space-y-3">
         <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
           {eyebrow}
@@ -57,7 +56,6 @@ export default function AboutTeamSection({
         </p>
       </div>
 
-      {/* Team Member Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
         {members.map((member) => (
           <div

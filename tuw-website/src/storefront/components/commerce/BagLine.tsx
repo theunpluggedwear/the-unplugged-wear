@@ -95,7 +95,6 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
       )}
 
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Title + line total */}
         <div className="flex items-start justify-between gap-3">
           <h4 className="text-sm font-semibold text-store-charcoal leading-snug">
             {href ? (
@@ -141,7 +140,6 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
           </div>
         )}
 
-        {/* Availability notes */}
         {unavailable && (
           <p className="mt-2 text-xs font-medium text-store-terracotta">No longer available — remove it to check out.</p>
         )}
@@ -208,7 +206,6 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
           )}
         </div>
 
-        {/* Line actions */}
         <div className="mt-2 flex items-center gap-4 text-xs font-medium whitespace-nowrap">
           {!isGiftCard && !unavailable && (
             <button

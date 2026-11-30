@@ -138,7 +138,6 @@ export default function StorefrontDesignSystemPage() {
           </p>
         </div>
 
-        {/* Section 1: Color Palette */}
         <section className="my-12 space-y-6">
           <h2 className="text-2xl font-heading uppercase tracking-wide text-[#0F0F0F] pb-2 border-b border-[#E8E8E8]">
             1. Curated Storefront Palette (Figma Color Style)
@@ -176,7 +175,6 @@ export default function StorefrontDesignSystemPage() {
           </h2>
 
           <div className="bg-white rounded-3xl border border-[#E8E8E8] p-6 space-y-6 shadow-xs">
-            {/* Sidebar properties summary */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
               <div className="p-3 bg-[#FCFAF6] rounded-xl border border-[#E8E8E8]">
                 <span className="text-[#676767] block">Position:</span>
@@ -219,7 +217,6 @@ export default function StorefrontDesignSystemPage() {
           </div>
         </section>
 
-        {/* Section 3: Typography Scale */}
         <section className="my-12 space-y-6">
           <h2 className="text-2xl font-heading uppercase tracking-wide text-[#0F0F0F] pb-2 border-b border-[#E8E8E8]">
             3. Typography Hierarchy & Scales
@@ -242,14 +239,12 @@ export default function StorefrontDesignSystemPage() {
           </div>
         </section>
 
-        {/* Section 3: Interactive UI Primitives */}
         <section className="my-12 space-y-6">
           <h2 className="text-2xl font-bold text-[#1A1A1A] pb-2 border-b border-[#E2DDCF]">
             3. Interactive UI Primitives Showcase
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Buttons Showcase */}
             <div className="p-6 rounded-3xl bg-white border border-[#E2DDCF] shadow-xs space-y-4">
               <h3 className="text-base font-bold text-[#1A1A1A]">Button Variants & States</h3>
               <div className="flex flex-wrap gap-3">
@@ -277,7 +272,6 @@ export default function StorefrontDesignSystemPage() {
               </div>
             </div>
 
-            {/* Badges Showcase */}
             <div className="p-6 rounded-3xl bg-white border border-[#E2DDCF] shadow-xs space-y-4">
               <h3 className="text-base font-bold text-[#1A1A1A]">Badge Semantics</h3>
               <div className="flex flex-wrap gap-2.5">
@@ -291,7 +285,6 @@ export default function StorefrontDesignSystemPage() {
               </div>
             </div>
 
-            {/* Form Fields Showcase */}
             <div className="p-6 rounded-3xl bg-white border border-[#E2DDCF] shadow-xs space-y-4">
               <h3 className="text-base font-bold text-[#1A1A1A]">Input & Field States</h3>
               <div className="space-y-3">
@@ -314,7 +307,6 @@ export default function StorefrontDesignSystemPage() {
               </div>
             </div>
 
-            {/* Disclosures & Accordions */}
             <div className="p-6 rounded-3xl bg-white border border-[#E2DDCF] shadow-xs space-y-4">
               <h3 className="text-base font-bold text-[#1A1A1A]">Information Disclosures</h3>
               <div className="divide-y divide-[#E2DDCF]">

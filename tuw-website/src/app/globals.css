@@ -117,7 +117,6 @@ h6,
   height: 4.5625rem;
 }
 
-/* Storefront Layout & Geometry Utilities */
 /* Hero fills exactly the first screen below the header, so no sliver of the
    next section shows. Header = 2.25rem announcement bar (shown at every width)
    + main bar (4.5625rem + 1px border). svh keeps it steady while mobile URL
@@ -235,7 +234,6 @@ h6,
   opacity: 0.95;
 }
 
-/* Header mega-menu panel reveal */
 @keyframes tuw-mega-in {
   from {
     opacity: 0;

@@ -91,14 +91,12 @@ export default function Modal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex p-4 sm:p-8 overflow-y-auto"
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Modal Surface */}
       <div
         ref={surfaceRef}
         tabIndex={-1}

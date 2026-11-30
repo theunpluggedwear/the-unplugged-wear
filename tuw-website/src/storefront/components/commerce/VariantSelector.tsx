@@ -79,7 +79,6 @@ export default function VariantSelector({
   const chosenSize = controlledSize !== undefined ? controlledSize : internalSize;
   const selectedSize = chosenSize ? sizes.find((s) => s.size === chosenSize.size) ?? chosenSize : null;
 
-  // Track active radio option selections per group
   const [selectedRadioValues, setSelectedRadioValues] = useState<Record<string, string>>(() => {
     const initial: Record<string, string> = {};
     if (product.radioGroups) {
@@ -111,7 +110,6 @@ export default function VariantSelector({
   const soldOut = hasSizes && (selectedSize ? !selectedSize.inStock : sizes.every((s) => !s.inStock));
 
 
-  // Calculate cumulative price delta from selected radio options
   const radioDeltaINR = (product.radioGroups || []).reduce((acc, group) => {
     const selectedOptionId =
       selectedRadioValues[group.groupKey] || group.defaultValue || group.options[0]?.id;

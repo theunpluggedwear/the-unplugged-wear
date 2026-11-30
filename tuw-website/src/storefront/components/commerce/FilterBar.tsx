@@ -125,7 +125,6 @@ export default function FilterBar({
     <div className="flex flex-col gap-4 pb-2">
       {/* ======================================================== */}
       {/* 1. ONE ROW: category pills (left, scroll on phones) +      */}
-      {/*    Filter & Sort by (right)                               */}
       {/* ======================================================== */}
       <div className="flex items-center gap-4 border-b border-store-card-border/80 pb-4">
         <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar p-1 -m-1">
@@ -166,7 +165,6 @@ export default function FilterBar({
         </button>
       </div>
 
-      {/* Active Filter Chips */}
       {activeFiltersCount > 0 && (
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-store-muted">Active:</span>

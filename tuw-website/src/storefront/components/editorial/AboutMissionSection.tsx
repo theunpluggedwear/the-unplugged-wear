@@ -40,7 +40,6 @@ export default function AboutMissionSection({
           </div>
         </div>
 
-        {/* Mission Content Column */}
         <div className="lg:col-span-6 order-1 lg:order-2 space-y-6 flex flex-col justify-center">
           <span className="text-xs uppercase font-semibold tracking-luxury text-store-gold block">
             {eyebrow}
