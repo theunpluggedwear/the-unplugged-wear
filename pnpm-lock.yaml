@@ -14,6 +14,9 @@ importers:
       pg:
         specifier: 8.13.1
         version: 8.13.1
+      playwright-core:
+        specifier: ^1.65.2
+        version: 1.65.2
 
   packages/heart:
     dependencies:
@@ -1730,6 +1733,11 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   postcss@8.5.23:
     resolution: {integrity: sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg==}
     engines: {node: ^10 || ^12 || >=14}
@@ -3164,6 +3172,8 @@ snapshots:
   pgpass@1.0.6: {}
 
   picocolors@1.1.1: {}
+
+  playwright-core@1.65.2: {}
 
   postcss@8.5.23:
     dependencies:

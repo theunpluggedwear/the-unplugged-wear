@@ -10,6 +10,8 @@ coverage/
 # next.js (any level)
 .next/
 out/
+# layout-shift audit output (videos, reports, saved browser sessions)
+out/layout-shift/
 dist/
 build/
 

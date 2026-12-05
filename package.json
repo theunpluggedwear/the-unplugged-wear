@@ -30,10 +30,14 @@
     "load:check": "node scripts/load-check.mjs",
     "lint:comments": "node scripts/check-comments.mjs",
     "comments:update": "node scripts/check-comments.mjs --update",
-    "comments:audit": "node scripts/check-comments.mjs --audit"
+    "comments:audit": "node scripts/check-comments.mjs --audit",
+    "shifts:login": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs login .opencode/skills/fix-layout-shift/shifts-admin.config.cjs",
+    "shifts:run": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs run .opencode/skills/fix-layout-shift/shifts-admin.config.cjs before",
+    "shifts:compare": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs compare before after"
   },
   "devDependencies": {
     "autocannon": "^9.0.0",
-    "pg": "8.13.1"
+    "pg": "8.13.1",
+    "playwright-core": "^1.65.2"
   }
 }
