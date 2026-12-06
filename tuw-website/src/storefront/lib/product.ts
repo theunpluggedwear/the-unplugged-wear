@@ -1,9 +1,7 @@
-// Product helpers shared by the product page, cards and size guide. Pure functions only.
 import type { Product, ProductType } from './types';
 
 export const RETURN_WINDOW_DAYS = 7;
 
-/** Shopper-facing name for each category (breadcrumbs, eyebrows). */
 export const CATEGORY_LABELS: Record<Product['category'], string> = {
   hoodies: 'Hoodies & Sweats',
   tees: 'T-shirts & Tops',
@@ -15,7 +13,6 @@ export const CATEGORY_LABELS: Record<Product['category'], string> = {
   capsules: 'Capsules',
 };
 
-/** Layout family for a product; hand-written products fall back to their category. */
 export function productTypeOf(product: Product): ProductType {
   if (product.productType) return product.productType;
   if (product.category === 'kids') return 'kids-apparel';
@@ -27,7 +24,6 @@ export function productTypeOf(product: Product): ProductType {
 export const isWearable = (type: ProductType) =>
   type === 'apparel' || type === 'kids-apparel' || type === 'pet';
 
-/** Label for the size/variant picker. */
 export function variantLabelOf(product: Product): string {
   if (product.variantLabel) return product.variantLabel;
   const type = productTypeOf(product);
@@ -36,13 +32,8 @@ export function variantLabelOf(product: Product): string {
   return isWearable(type) ? 'Size' : 'Option';
 }
 
-/** Images on the page are sample shots until real product photography exists. */
 export const isPlaceholderImage = (alt: string) => /^placeholder/i.test(alt);
 
-/**
- * Up to `count` products to show beside this one: same category first, then the
- * same audience, then anything; pieces with photos ahead of those without.
- */
 export function relatedProductsFor(product: Product, catalogue: Product[], count = 4): Product[] {
   const others = catalogue.filter((p) => p.id !== product.id && p.publicationStatus !== 'draft');
   const score = (p: Product) =>
@@ -61,16 +52,11 @@ const addBusinessDays = (from: Date, days: number) => {
   let added = 0;
   while (added < days) {
     date.setDate(date.getDate() + 1);
-    if (date.getDay() !== 0) added += 1; // print floor works Monday–Saturday
+    if (date.getDay() !== 0) added += 1;
   }
   return date;
 };
 
-/**
- * Demo delivery window for a 6-digit Indian PIN: 2–3 business days to print,
- * then 3–6 days with the courier. Same window everywhere until live courier
- * serviceability is connected. Returns null for an invalid PIN.
- */
 export function deliveryEstimate(pin: string, today = new Date()) {
   if (!/^[1-8]\d{5}$/.test(pin)) return null;
   return {
@@ -79,12 +65,10 @@ export function deliveryEstimate(pin: string, today = new Date()) {
   };
 }
 
-/** A shop listing filter; the menu, shop page and collections share it. */
 export interface ShopFilter {
   audience?: 'men' | 'women' | 'kids';
   category?: Product['category'];
   type?: ProductType;
-  /** Case-insensitive words; a product matches if its title contains any of them. */
   q?: string[];
   isNew?: boolean;
 }
@@ -105,7 +89,6 @@ export function matchesShopFilter(product: Product, filter: ShopFilter): boolean
   return true;
 }
 
-/** Shop URL for a filter, e.g. /shop?audience=men&category=hoodies. */
 export function shopHref(filter: ShopFilter): string {
   const params = new URLSearchParams();
   if (filter.audience) params.set('audience', filter.audience);
@@ -117,19 +100,13 @@ export function shopHref(filter: ShopFilter): string {
   return query ? `/shop?${query}` : '/shop';
 }
 
-// ---- Price tiers (partner prices some sizes higher; TL-BE-05) ----------
-
-/** Display name for a category; staff-created categories fall back to their slug. */
 export const categoryLabel = (category: string): string =>
   CATEGORY_LABELS[category as Product['category']] ?? category.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
-/** True when sizes carry their own prices; the product price is then "From". */
 export const hasPriceTiers = (p: Product): boolean => p.sizes.some((s) => s.priceINR !== undefined);
 
-/** Unit price for a chosen size (falls back to the product price). */
 export const sizePriceINR = (p: Product, size?: string | null): number =>
   p.sizes.find((s) => s.size === size)?.priceINR ?? p.priceINR;
 
-/** "₹1,299" or "From ₹399" for cards and headlines. */
 export const priceLabel = (p: Product): string =>
   `${hasPriceTiers(p) ? 'From ' : ''}₹${p.priceINR.toLocaleString('en-IN')}`;
