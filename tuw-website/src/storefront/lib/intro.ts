@@ -1,10 +1,9 @@
 import { INTRO_TOTAL_MS } from './intro-machine.ts';
 
-// Once-per-session eligibility is decided by this pre-paint bootstrap,
-// never on the server: it sets data-tuw-intro on <html> only for eligible
-// homepage document visits, and the overlay stays hidden without it — so
-// no-JS, blocked-script or storage-unavailable visits keep the storefront.
-export const INTRO_SEEN_KEY = 'tuw_intro_seen';
+// Eligibility is decided by this pre-paint bootstrap, never on the server:
+// it sets data-tuw-intro on <html> for every homepage document visit (except
+// reduced motion), and the overlay stays hidden without it — so no-JS or
+// blocked-script visits keep the storefront.
 
 /** Runs while parsing, before first paint/hydration: owns eligibility,
  *  skip/inert/focus handling; the reveal itself stays CSS-driven. */
@@ -13,19 +12,10 @@ export function buildIntroBootstrapScript(): string {
 if(window.__tuwIntroBootstrapped){return;}window.__tuwIntroBootstrapped=true;
 if(document.readyState!=="loading"){return;}
 if(window.location.pathname!=="/"){return;}
-var KEY="${INTRO_SEEN_KEY}";var TOTAL=${INTRO_TOTAL_MS};
-function isSeen(){
-try{if(window.sessionStorage.getItem(KEY)==="1"){return true;}}catch(e){return true;}
-try{return (";"+document.cookie).indexOf(";"+KEY+"=1")>=0;}catch(e){return false;}
-}
-function markSeen(){
-try{window.sessionStorage.setItem(KEY,"1");}catch(e){}
-try{document.cookie=KEY+"=1; path=/; SameSite=Lax";}catch(e){}
-}
-if(isSeen()){return;}
+var TOTAL=${INTRO_TOTAL_MS};
 var reduced=false;
 try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
-if(reduced){markSeen();return;}
+if(reduced){return;}
 var root=document.documentElement;
 root.setAttribute("data-tuw-intro","on");
 var active=true;var inerted=[];
@@ -38,7 +28,6 @@ if(!active){return;}
 active=false;
 var wasInOverlay=false;
 try{var ov0=document.querySelector(".intro-shutter-wrap");wasInOverlay=!!(ov0&&document.activeElement&&ov0.contains(document.activeElement));}catch(e){}
-markSeen();
 root.removeAttribute("data-tuw-intro");
 cleanup();
 if(wasInOverlay){try{var m=document.querySelector("#main-content");if(m){m.focus({preventScroll:true});}}catch(e){}}
@@ -71,7 +60,7 @@ var t=e.target;
 if(t&&t.closest&&t.closest(".intro-shutter-wrap")){dismiss();}
 },true);
 window.addEventListener("pagehide",function(){
-if(active){active=false;markSeen();root.removeAttribute("data-tuw-intro");cleanup();}
+if(active){active=false;root.removeAttribute("data-tuw-intro");cleanup();}
 });
 window.addEventListener("pageshow",function(e){
 if(e.persisted&&root.hasAttribute("data-tuw-intro")){dismiss();}

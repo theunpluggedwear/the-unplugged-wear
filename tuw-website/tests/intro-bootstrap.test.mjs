@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildIntroBootstrapScript, INTRO_SEEN_KEY } from '../src/storefront/lib/intro.ts';
+import { buildIntroBootstrapScript } from '../src/storefront/lib/intro.ts';
 import { INTRO_TOTAL_MS } from '../src/storefront/lib/intro-machine.ts';
 
 /**
@@ -25,18 +25,17 @@ describe('intro bootstrap script', () => {
     assert.ok(script.includes('window.__tuwIntroBootstrapped'));
   });
 
-  test('honours the once-per-session flag in both stores, failing open', () => {
-    assert.equal(INTRO_SEEN_KEY, 'tuw_intro_seen');
-    assert.ok(script.includes('sessionStorage.getItem(KEY)==="1"'));
-    assert.ok(script.includes('document.cookie'));
-    assert.ok(script.includes('sessionStorage.setItem(KEY,"1")'));
-    // Storage throwing must skip the intro, never trap the storefront.
-    assert.ok(script.includes('catch(e){return true;}'));
+  test('plays on every homepage document visit with no seen-state storage', () => {
+    assert.ok(!script.includes('sessionStorage'));
+    assert.ok(!script.includes('document.cookie'));
+    assert.ok(!script.includes('tuw_intro_seen'));
+    assert.ok(!script.includes('markSeen'));
+    assert.ok(!script.includes('isSeen'));
   });
 
-  test('reduced motion marks seen without showing the overlay', () => {
+  test('reduced motion returns without showing the overlay', () => {
     assert.ok(script.includes('prefers-reduced-motion: reduce'));
-    assert.ok(script.includes('if(reduced){markSeen();return;}'));
+    assert.ok(script.includes('if(reduced){return;}'));
   });
 
   test('dismissal paths all remove the enable attribute and inert state', () => {
@@ -82,6 +81,10 @@ describe('intro composition', () => {
     assert.ok(css.includes('@keyframes tuw-intro-shutter-out'));
     assert.ok(css.includes('@keyframes tuw-intro-overlay-end'));
     assert.ok(css.includes('@keyframes tuw-intro-letter-in'));
+    assert.ok(
+      /html\[data-tuw-intro='on'\] \.intro-letter-char \{[^}]*animation-fill-mode: both;/.test(css),
+      'letters hold their revealed state until the shutter instead of resetting one by one',
+    );
     assert.ok(/html\[data-tuw-intro='on'\] \.intro-shutter-wrap \{\s*display: none !important;/.test(css));
     // The old transition/state-class choreography must not return.
     assert.ok(!css.includes('.intro-letter-revealed'));

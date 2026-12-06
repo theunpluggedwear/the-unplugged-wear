@@ -78,7 +78,7 @@ export default function Footer() {
   const [resetNote, setResetNote] = useState<string | null>(null);
 
   const resetDemoState = () => {
-    const keys = ['tuw_pin', 'tuw_intro_seen', 'tuw_website_v2_roadmap_checklist_v6'];
+    const keys = ['tuw_pin', 'tuw_website_v2_roadmap_checklist_v6'];
     for (const key of Object.keys(window.localStorage)) {
       if (keys.includes(key) || /checklist/i.test(key)) window.localStorage.removeItem(key);
     }
