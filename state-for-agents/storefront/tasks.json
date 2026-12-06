@@ -10,18 +10,20 @@
   },
   "_demo": "Figma source of truth established. First track TL-WEB-001 closed.",
   "summary": {
-    "total": 123,
-    "done": 119,
+    "total": 124,
+    "done": 120,
     "in_progress": 0,
     "backlog": 4
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "140ad41a",
-    "unpushed": [],
+    "tip": "5fb42d84",
+    "unpushed": [
+      "5fb42d84"
+    ],
     "next_up": "TL-WEB-BE-31",
     "pending_verifications": [],
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-06",
     "updated_by": "agent (OpenCode)"
   },
   "workflow": {
@@ -3292,6 +3294,32 @@
         "lib/invoice.ts and QA demo routes are untouched until TL-INT-GST-INVOICES lands."
       ],
       "follow_ups": []
+    },
+    {
+      "id": "TL-WEB-PERF-01",
+      "title": "Storefront performance programme: intro shell, media optimisation and deferral, critical-path resources, server/client boundaries, layout stability, technical SEO",
+      "category": "performance",
+      "status": "done",
+      "owner": "agent",
+      "started": "2026-12-05",
+      "finished": "2026-12-06",
+      "verified": true,
+      "design_match": null,
+      "pushed": false,
+      "log": "5fb42d84",
+      "key_decisions": [
+        "Brand intro moved into the static layout shell with a pre-paint eligibility bootstrap (fail-open without JS); CSS choreography preserves the original 3s sequence.",
+        "Responsive H.264 hero encodes (1600 CRF24 / 1280 CRF26, faststart, no audio) with AVIF/WebP t=2 poster; order-section and footer videos deferred via shared SectionVideo/hooks.",
+        "Fonts fetch on use (preload off); selective prefetch={false} on announcement/wishlist/footer links; static homepage sections server-rendered as slots.",
+        "Cache Components, sequential cached reads, loading boundary and streamed session boundary deliberately preserved.",
+        "Canonical origin single-sourced in lib/seo.ts; sitemap/robots generated from existing catalog/CMS reads; Product+AggregateOffer retained over ProductGroup for single-page variants."
+      ],
+      "follow_ups": [
+        "Verify on Safari/WebKit and a real handset (intro inert, AVIF poster, video autoplay, BFCache restore).",
+        "Submit sitemap in Search Console after deployment; confirm rich-result acceptance.",
+        "Duplicate Shop/About prefetch server cost and ProductCard pre-change shop baseline remain unmeasured.",
+        "Introduce CSP with per-script hashes/nonces for the three inline scripts (documented in DOC/backend/27-Hero-Media.md)."
+      ]
     }
   ]
 }

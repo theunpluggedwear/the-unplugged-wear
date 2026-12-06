@@ -15,8 +15,10 @@
   },
   "session": {
     "branch": "feat/dharmil-admin",
-    "tip": "140ad41a",
-    "unpushed": [],
+    "tip": "5fb42d84",
+    "unpushed": [
+      "5fb42d84"
+    ],
     "next_up": "TL-BE-14.02",
     "pending_verifications": [
       "SQL dry-run: apply 001 + 002 + 006-cms.sql against a real PostgreSQL instance; verify generated blogs.search_vector, slug/CHECK constraints, FK RESTRICT/CASCADE behavior, and partial indexes. psql remains unavailable locally.",
@@ -36,7 +38,7 @@
       "product editor split and FSM stages 1-6 (9a8df36..916ae0c): interactive QA of create/edit/save/import, validation focus, card persistence, expand-once, deep link, bulk actions completed; 360/768/1024/1440 overflow check passed",
       "Analytics beacon + dashboard/report accuracy: emit page/product/cart events from the storefront, verify rows in analytics tables with no PII, check KPI window/exit fields and honest empty states at 360/768/1024/1440"
     ],
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-06",
     "updated_by": "agent (OpenCode)"
   },
   "tasks": [
