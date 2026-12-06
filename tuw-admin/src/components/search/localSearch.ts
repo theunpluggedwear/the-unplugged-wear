@@ -30,7 +30,7 @@ export function getPopularTargets(): SpotlightResult[] {
       title: n.title,
       subtitle: n.subtitle,
       href: n.href,
-      tileTone: TILE_BY_INDEX[i % TILE_BY_INDEX.length],
+      tileTone: TILE_BY_INDEX[i % TILE_BY_INDEX.length] ?? 'green',
     }),
   );
 }

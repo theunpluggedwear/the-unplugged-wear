@@ -31,6 +31,8 @@
     "lint:comments": "node scripts/check-comments.mjs",
     "comments:update": "node scripts/check-comments.mjs --update",
     "comments:audit": "node scripts/check-comments.mjs --audit",
+    "lint:sensors": "node scripts/check-sensors.mjs",
+    "sensors:update": "node scripts/check-sensors.mjs --update",
     "shifts:login": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs login .opencode/skills/fix-layout-shift/shifts-admin.config.cjs",
     "shifts:run": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs run .opencode/skills/fix-layout-shift/shifts-admin.config.cjs before",
     "shifts:compare": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs compare before after"

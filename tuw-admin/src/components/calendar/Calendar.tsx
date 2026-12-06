@@ -41,6 +41,8 @@ export default function Calendar({ onApply, onClose }: CalendarProps) {
     onClose();
   };
 
+  if (!leftMonth || !rightMonth) return null;
+
   return (
     <div
       role="dialog"

@@ -86,13 +86,13 @@ export function SearchModal({ onNavigate, onClose }: SearchModalProps) {
     if (e.key === 'Enter') {
       if (at >= 0) {
         e.preventDefault();
-        rows[at].click();
+        rows[at]?.click();
       }
       return;
     }
     e.preventDefault();
     const next = e.key === 'ArrowDown' ? (at + 1) % rows.length : (at - 1 + rows.length) % rows.length;
-    rows[next].focus();
+    rows[next]?.focus();
   };
 
   return (

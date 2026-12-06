@@ -98,7 +98,10 @@ test('storefront read model: From price, per-size ladder, colour-less products, 
 });
 
 test('collections list only published ones and only visible members, in position order', { skip }, async () => {
-  const [{ id: a }, { id: b }] = (await db().execute<{ id: string }>(sql`SELECT id FROM products WHERE status = 'active' AND deleted_at IS NULL ORDER BY created_at LIMIT 2`)).rows as { id: string }[];
+  const pair = (await db().execute<{ id: string }>(sql`SELECT id FROM products WHERE status = 'active' AND deleted_at IS NULL ORDER BY created_at LIMIT 2`)).rows as { id: string }[];
+  const a = pair[0]?.id;
+  const b = pair[1]?.id;
+  assert.ok(a && b);
   await db().execute(sql`INSERT INTO collections (id, name, slug, visibility) VALUES ('00000000-0000-7000-8000-0000000c0001', 'Live', 'live', 'published'),
     ('00000000-0000-7000-8000-0000000c0002', 'Hidden', 'hidden', 'draft'),
     ('00000000-0000-7000-8000-0000000c0003', 'Later', 'later', 'scheduled')`).catch(async () => {

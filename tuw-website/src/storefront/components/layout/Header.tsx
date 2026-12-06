@@ -308,7 +308,8 @@ function AnnouncementTicker() {
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const current = ANNOUNCEMENTS[index];
+  const current = ANNOUNCEMENTS[index] ?? ANNOUNCEMENTS[0];
+  if (!current) return null;
   return (
     <div
       className="flex items-center justify-center min-w-0"
@@ -503,7 +504,7 @@ export default function Header() {
                   if (current === -1) return;
                   e.preventDefault();
                   const next = (current + (e.key === 'ArrowRight' ? 1 : -1) + tops.length) % tops.length;
-                  tops[next].focus();
+                  tops[next]?.focus();
                 }}
               >
                 {navItems.map((item) => {

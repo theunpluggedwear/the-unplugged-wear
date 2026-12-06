@@ -37,7 +37,7 @@ export function computeTooltipPosition({
   margin = 8,
 }: TooltipPositionOptions): TooltipPosition {
   const order: TooltipSide[] = preferred === 'bottom' ? ['bottom', 'top'] : ['top', 'bottom'];
-  let side = order[0];
+  let side: TooltipSide = order[0] ?? preferred;
   let top =
     side === 'top' ? trigger.top - tooltip.height - offset : trigger.bottom + offset;
   const fits =
@@ -46,7 +46,7 @@ export function computeTooltipPosition({
       : top + tooltip.height <= viewport.height - margin;
 
   if (!fits) {
-    side = order[1];
+    side = order[1] ?? side;
     top =
       side === 'top' ? trigger.top - tooltip.height - offset : trigger.bottom + offset;
   }

@@ -11,7 +11,7 @@ export function parseChartCell(v: number | string): number | string | null {
 }
 
 export function baseName(url: string): string {
-  const part = url.split('?')[0].split('/');
+  const part = (url.split('?')[0] ?? url).split('/');
   return part[part.length - 1] || url;
 }
 

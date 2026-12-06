@@ -90,7 +90,7 @@ export function synthesizeVariants(product: ProductVariantSource): VariantLike[]
     sku: buildVariantSku(product.id, combo.colorIdx, combo.size),
     variantKey: buildVariantKey(combo.color, combo.size),
     price: deriveVariantPrice(base, product.priceAdjustments, combo.color, combo.size),
-    stock: stocks[index],
+    stock: stocks[index] ?? 0,
   }));
 }
 
@@ -127,9 +127,9 @@ export function minFromPrice(variants: VariantLike[]): number {
 }
 
 export function hasPriceSpread(variants: VariantLike[]): boolean {
-  if (variants.length < 2) return false;
-  const first = variants[0].price;
-  return variants.some((v) => v.price !== first);
+  const first = variants[0];
+  if (!first) return false;
+  return variants.some((v) => v.price !== first.price);
 }
 
 export function pruneAdjustments(

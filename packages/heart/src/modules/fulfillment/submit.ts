@@ -53,6 +53,7 @@ async function lease(planned: { orderId: string; orderNumber: string; gateway: '
       const { rows: [row] } = await tx.execute<{ id: string; external_ref: string; submit_attempts: number }>(sql`
         UPDATE fulfillment_orders SET submit_attempts = submit_attempts + 1, updated_at = now()
         WHERE id = ${existing.id} RETURNING id, external_ref, submit_attempts`);
+      if (!row) throw new AppError('NOT_FOUND', 'Fulfillment order vanished while leasing.');
       return { id: row.id, ref: row.external_ref, attempts: row.submit_attempts, fallbackSkus };
     }
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -64,6 +65,7 @@ async function lease(planned: { orderId: string; orderNumber: string; gateway: '
           VALUES (${uuidv7()}, ${orderId}, ${group.provider.id}, ${ref}, 'initial', 'pending',
                   ${gateway}, ${codAmountPaise !== null ? toRupees(codAmountPaise) : null}::numeric, ${null}, 1)
           RETURNING id, external_ref, submit_attempts`);
+        if (!created) throw new AppError('NOT_FOUND', 'Fulfillment order was not created.');
         return { id: created.id, ref: created.external_ref, attempts: created.submit_attempts, fallbackSkus };
       } catch (error) {
         await tx.execute(sql`ROLLBACK TO SAVEPOINT ref_try`);

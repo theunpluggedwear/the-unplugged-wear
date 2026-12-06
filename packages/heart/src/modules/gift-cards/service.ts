@@ -121,7 +121,7 @@ export async function reverseForOrder(tx: Transaction, orderId: string, actor: s
       }
     }
   }
-  return total ? { cardId, amountPaise: total } : null;
+  return total && cardId ? { cardId, amountPaise: total } : null;
 }
 
 export async function adjust(tx: Transaction, input: { cardId: string; amountPaise: number; direction: 'credit' | 'debit'; note: string; idempotencyKey: string; actor: string }): Promise<{ balancePaise: number }> {

@@ -323,6 +323,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (idx <= 0) return prev;
       const next = [...prev];
       const [item] = next.splice(idx, 1);
+      if (!item) return prev;
       return [item, ...next];
     });
   };
@@ -334,6 +335,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
       if (from < 0 || to < 0 || from === to) return prev;
       const next = [...prev];
       const [item] = next.splice(from, 1);
+      if (!item) return prev;
       next.splice(to, 0, item);
       return next;
     });
@@ -1391,7 +1393,8 @@ export default function ProductsView({ initialProducts, categories, perms, store
           normalized.some((cell) => ['sizes', 'size', 'base price', 'price'].includes(cell))
         );
       });
-      if (headerRowIndex < 0) {
+      const headerRow = grid[headerRowIndex];
+      if (headerRowIndex < 0 || !headerRow) {
         showToast({
           type: 'warning',
           title: 'Header row not found',
@@ -1400,7 +1403,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
         return;
       }
 
-      const headers = grid[headerRowIndex].map((h) => h.trim().toLowerCase());
+      const headers = headerRow.map((h) => h.trim().toLowerCase());
       const col = (names: string[]) => {
         for (const n of names) {
           const i = headers.indexOf(n);

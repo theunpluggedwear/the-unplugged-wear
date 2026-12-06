@@ -137,6 +137,7 @@ export async function createClaim(input: {
     throw error;
   }
   const { rows: [claim] } = await getDb().execute<ClaimSql>(sql`${SELECT_CLAIM} WHERE c.id = ${id}`);
+  if (!claim) throw new AppError('NOT_FOUND', 'That claim does not exist.');
   return toClaim(claim);
 }
 
@@ -188,6 +189,7 @@ export async function updateClaim(input: {
       });
     }
     const { rows: [after] } = await tx.execute<ClaimSql>(sql`${SELECT_CLAIM} WHERE c.id = ${claim.id}`);
+    if (!after) throw new AppError('NOT_FOUND', 'That claim does not exist.');
     return toClaim(after);
   });
 }

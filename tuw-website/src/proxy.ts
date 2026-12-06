@@ -23,7 +23,7 @@ const GUEST_ONLY = new Set(['/login', '/register']);
 /** Same rule as safeNext in @tuw/heart: same-site paths only, never back to a guest-only page. */
 function returnPath(raw: string | null): string {
   if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return '/account';
-  const path = raw.split(/[?#]/, 1)[0];
+  const path = raw.split(/[?#]/, 1)[0] ?? raw;
   return GUEST_ONLY.has(path) ? '/account' : raw;
 }
 

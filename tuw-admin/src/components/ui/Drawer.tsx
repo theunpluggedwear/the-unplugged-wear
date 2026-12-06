@@ -88,6 +88,7 @@ export default function Drawer({
       if (items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
+      if (!first || !last) return;
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();

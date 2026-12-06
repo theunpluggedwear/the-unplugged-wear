@@ -38,7 +38,7 @@ function catalogFacts(products: Product[]) {
     // One card per main category, with the first photo from that category.
     CATEGORY_CARDS: (['hoodies', 'tees', 'pants', 'kids', 'accessories'] as Product['category'][]).map((category) => ({
       category,
-      image: products.find((p) => p.category === category && p.images[0])?.images[0].url ?? '/images/samples/women-white-cardigan.jpg',
+      image: products.find((p) => p.category === category && p.images[0])?.images[0]?.url ?? '/images/samples/women-white-cardigan.jpg',
     })),
   };
 }

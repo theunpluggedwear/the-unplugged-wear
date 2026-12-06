@@ -64,7 +64,7 @@ export default function Listbox({ label, showLabel = false, value, options, onCh
     let next = active;
     for (let i = 0; i < options.length; i += 1) {
       next = (next + step + options.length) % options.length;
-      if (!options[next].disabled) break;
+      if (!options[next]?.disabled) break;
     }
     setActive(next);
   };

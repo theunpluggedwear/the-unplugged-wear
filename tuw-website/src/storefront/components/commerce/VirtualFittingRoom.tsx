@@ -60,9 +60,9 @@ function buildFittingSet(audience: FittingAudience, products: Product[]): Fittin
     .map((p, i) => ({
       id: p.id,
       title: p.title,
-      cat: p.title.split(' ').slice(-1)[0].toUpperCase(),
+      cat: (p.title.split(' ').slice(-1)[0] ?? '').toUpperCase(),
       priceINR: p.priceINR,
-      image: photos[i],
+      image: photos[i] ?? '',
     }));
   return { base: { ...(looks[0] ?? { id: '', title: '', cat: '', priceINR: 0, image: '' }), badge: 'Sample photos' }, cards: looks };
 }
@@ -136,7 +136,7 @@ export default function VirtualFittingRoom() {
     if (!nearRoom) return;
     let cancelled = false;
     const set = FITTING_SETS[audience];
-    const urls = [...new Set([set.base.image, set.cards[0]?.image, set.cards[1]?.image].filter(Boolean))];
+    const urls = [...new Set([set.base.image, set.cards[0]?.image, set.cards[1]?.image].filter((u): u is string => Boolean(u)))];
     urls.forEach((src) => {
       if (cancelled) return;
       const im = new Image();
@@ -390,8 +390,9 @@ export default function VirtualFittingRoom() {
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length === 0) return;
-        const index = Number((visible[0].target as HTMLElement).dataset.index);
+        const firstVisible = visible[0];
+        if (!firstVisible) return;
+        const index = Number((firstVisible.target as HTMLElement).dataset.index);
         if (!Number.isNaN(index) && index !== currentRef.current) enqueue(index);
       },
       sideways

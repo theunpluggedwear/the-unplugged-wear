@@ -35,7 +35,8 @@ export default function Carousel({ slides, ariaLabel = 'Gallery', aspect = '4 / 
   const rawIndex = index ?? innerIndex;
   if (slides.length === 0) return null;
   const safeIndex = ((rawIndex % slides.length) + slides.length) % slides.length;
-  const slide = slides[safeIndex];
+  const slide = slides[safeIndex] ?? slides[0];
+  if (!slide) return null;
   const navBtn = {
     display: 'inline-flex',
     alignItems: 'center',
