@@ -1,7 +1,3 @@
-// Shop URL contract and filtering rules. Pure functions only, so the server
-// renders the grid and the client toolbar builds the same URLs from the same
-// source. Everything a shopper can filter by lives in the query string.
-
 import type { Product, ProductType } from './types';
 import { CATEGORY_LABELS, matchesShopFilter } from './product';
 
@@ -14,7 +10,6 @@ const SORTS: ShopSort[] = ['featured', 'price-high', 'price-low', 'newest'];
 const AUDIENCES: ShopAudience[] = ['men', 'women', 'kids'];
 const TYPES: ProductType[] = ['apparel', 'kids-apparel', 'pet', 'drinkware', 'wall-art', 'phone-case', 'bag', 'stationery', 'home'];
 
-/** Category pills above the grid. `value` is the `category` query value. */
 export const SHOP_CATEGORY_PILLS = [
   { value: '', label: 'View all' },
   { value: 'tees', label: 'T-shirts' },
@@ -24,8 +19,6 @@ export const SHOP_CATEGORY_PILLS = [
   { value: 'accessories', label: 'Accessories' },
 ];
 
-// Filter drawer options. Counts are not baked in: the grid computes the real
-// number of matches from the catalogue (see shopFacetCounts).
 export const FIGMA_FILTER_COLORS = [
   { value: 'black', name: 'Black', hex: '#1A1A1A' },
   { value: 'white', name: 'White', hex: '#FFFFFF' },
@@ -74,7 +67,6 @@ export const SHOP_TYPE_LABELS: Record<ProductType, string> = {
 
 const AUDIENCE_LABELS: Record<string, string> = { men: 'Men', women: 'Women', kids: 'Kids' };
 
-/** Everything the shop page needs, parsed once on the server. */
 export interface ShopQuery {
   category: string;
   size: string;
@@ -85,7 +77,6 @@ export interface ShopQuery {
   type?: ProductType;
   q: string[];
   isNew: boolean;
-  /** How many matching pieces to show (the "Load more" cursor). */
   show: number;
 }
 
@@ -97,7 +88,6 @@ const asString = (value: string | string[] | undefined): string =>
 export const toShopSort = (value: string): ShopSort =>
   (SORTS as string[]).includes(value) ? (value as ShopSort) : 'featured';
 
-/** Read filters from the URL, ignoring anything unrecognised. */
 export function parseShopQuery(params: ShopSearchParams = {}): ShopQuery {
   const audience = asString(params.audience);
   const type = asString(params.type);
@@ -116,11 +106,6 @@ export function parseShopQuery(params: ShopSearchParams = {}): ShopQuery {
   };
 }
 
-/**
- * Canonical shop URL for a query. Defaults are omitted so the same results
- * always share one address. Patching a filter returns to the first page,
- * because "Load more" only makes sense for the filters it was clicked under.
- */
 export function shopQueryHref(query: ShopQuery, patch?: Partial<ShopQuery>): string {
   const next: ShopQuery = { ...query, ...patch };
   const resetPage = patch
@@ -144,8 +129,6 @@ export function shopQueryHref(query: ShopQuery, patch?: Partial<ShopQuery>): str
   return search ? `/shop?${search}` : '/shop';
 }
 
-// Colour values in the URL are broad families ("navy-blue") while a product
-// carries a specific name ("Slate Navy"), so match on shared words as well.
 const COLOR_SYNONYMS: Record<string, string[]> = {
   black: ['black', 'carbon'],
   white: ['white', 'bone', 'ecru'],
@@ -176,7 +159,6 @@ function matchesPrice(product: Product, band: string): boolean {
   return true;
 }
 
-/** Apply every filter in the query, then sort. Returns a new array. */
 export function filterShopProducts(products: Product[], query: ShopQuery): Product[] {
   let result = [...products];
 
@@ -222,7 +204,6 @@ export function filterShopProducts(products: Product[], query: ShopQuery): Produ
   return result;
 }
 
-/** Heading reads like the menu path, e.g. "Men · Hoodies & Sweats". */
 export function shopHeading(query: ShopQuery): string {
   const categoryLabel =
     AUDIENCE_LABELS[query.category] ??
@@ -241,7 +222,6 @@ export function shopHeading(query: ShopQuery): string {
   );
 }
 
-/** Match counts beside each filter option, computed once from the catalogue. */
 export interface ShopFacetCounts {
   categories: Record<string, number>;
   colors: Record<string, number>;

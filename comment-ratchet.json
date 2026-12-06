@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T16:35:57.770Z",
-  "total": 2550,
+  "generatedAt": "2026-12-06T17:22:28.991Z",
+  "total": 2531,
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": 1,
     "packages/heart/src/integrations/email/index.ts": 1,
@@ -286,7 +286,6 @@
     "tuw-website/src/storefront/lib/policies.ts": 10,
     "tuw-website/src/storefront/lib/razorpay-checkout.ts": 1,
     "tuw-website/src/storefront/lib/session.tsx": 12,
-    "tuw-website/src/storefront/lib/shop-query.ts": 19,
     "tuw-website/src/storefront/lib/site-settings.tsx": 4,
     "tuw-website/src/storefront/lib/site.ts": 4,
     "tuw-website/src/storefront/lib/types.ts": 22,
