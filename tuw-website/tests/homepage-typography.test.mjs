@@ -24,6 +24,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const SECTION_FILES = [
   'src/app/_components/LegacyHome.tsx',
+  'src/app/page.tsx',
   'src/storefront/components/commerce/OurPhilosophy.tsx',
   'src/storefront/components/commerce/VirtualFittingRoom.tsx',
   'src/storefront/components/layout/BrandIntro.tsx',
@@ -129,8 +130,8 @@ describe('Homepage typography roles (weight & size only)', () => {
 
     const descriptions = [
       { name: 'Explore description (16px)', src: page, re: /<p className="(?:mt-3 )?text-base text-store-text-secondary font-sans leading-relaxed">/ },
-      { name: 'Customer Experience description (16 -> 20px)', src: page, re: /<p className="text-base sm:text-xl text-white\/70 font-sans leading-relaxed">/ },
-      { name: 'Recommendations description (18px, frozen)', src: page, re: /<p className="text-lg text-store-text-secondary font-sans mt-1">/ },
+      { name: 'Customer Experience description (16 -> 20px)', src: read('src/app/page.tsx'), re: /<p className="text-base sm:text-xl text-white\/70 font-sans leading-relaxed">/ },
+      { name: 'Recommendations description (18px, frozen)', src: read('src/app/page.tsx'), re: /<p className="text-lg text-store-text-secondary font-sans mt-1">/ },
       { name: 'Stratosphere description (16 -> 18px)', src: page, re: /<p className="text-base sm:text-lg text-white\/80 max-w-xl mx-auto leading-relaxed font-sans">/ },
       { name: 'VFR description (18px)', src: vfr, re: /<p className="text-lg text-store-text-secondary font-sans mt-2 max-w-lg">/ },
     ];
@@ -159,7 +160,8 @@ describe('Homepage typography roles (weight & size only)', () => {
       'hero headline stays a 28-40px / 400 caption (luxury-house scale, not a billboard)'
     );
     assert.ok(/text-sm text-white\/75 font-sans font-light/.test(page), 'hero subtitle stays 14px / 300');
-    assert.ok(page.includes('heroVideoRef.current?.pause()'), 'looping hero video pauses for reduced-motion visitors');
+    assert.ok(page.includes('<HeroMedia />'), 'hero media is delegated to the lifecycle component');
+    assert.ok(read('src/storefront/lib/media.ts').includes("prefers-reduced-motion: reduce"), 'reduced-motion visitors never attach the hero video');
     assert.ok(!page.includes('aria-label="Pause background video"'), 'the hero intentionally has no on-screen pause control');
     assert.ok(/font-heading font-black uppercase jitter-brand-signature/.test(footer), 'footer brand signature stays 900');
   });

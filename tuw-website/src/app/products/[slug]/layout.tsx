@@ -24,19 +24,25 @@ export async function generateMetadata({
   if (resolved?.kind !== 'product') return { title: 'Piece Not Found | The Unplugged Wear' };
   const { product } = resolved;
   const path = `/products/${product.slug}`;
+  const description =
+    product.description?.trim() || `${product.title} by The Unplugged Wear, printed to order in Tiruppur.`;
   return {
-    // APP_URL makes the canonical and share links absolute; without it Next
-    // falls back to the request origin.
-    ...(process.env.APP_URL ? { metadataBase: new URL(process.env.APP_URL) } : {}),
     title: `${product.title} | The Unplugged Wear`,
-    description: product.description,
+    description,
     alternates: { canonical: path },
     openGraph: {
       title: product.title,
-      description: product.description,
+      description,
       url: path,
       siteName: 'The Unplugged Wear',
+      type: 'website',
       ...(product.images[0] ? { images: [{ url: product.images[0].url, alt: product.images[0].alt }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.title,
+      description,
+      ...(product.images[0] ? { images: [product.images[0].url] } : {}),
     },
   };
 }

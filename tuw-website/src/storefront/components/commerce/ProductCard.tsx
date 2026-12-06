@@ -159,6 +159,7 @@ export default function ProductCard({
           <ImageWithFallback
             src={activeImage}
             alt={product.title}
+            loading="lazy"
             fallbackText="Photo coming soon"
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />

@@ -75,7 +75,14 @@ export default function CartPage() {
         </div>
 
         {!bagReady && cart.length === 0 ? (
-          <p role="status" className="py-20 text-center text-sm text-[#666]">Loading your bag…</p>
+          <div role="status" className="py-20 text-center rounded-3xl bg-white border border-[#E2DDCF] px-8 max-w-2xl mx-auto shadow-xs">
+            <div className="w-16 h-16 rounded-full bg-[#F4F1EA] flex items-center justify-center text-[#8A8A8A] mx-auto mb-4">
+              <ShoppingBag size={28} />
+            </div>
+            <div className="h-7" aria-hidden="true" />
+            <p className="text-sm text-[#666] mt-2 leading-relaxed">Loading your bag…</p>
+            <div className="mt-6 h-14" aria-hidden="true" />
+          </div>
         ) : bagError && cart.length === 0 ? (
           <div role="alert" className="py-20 text-center rounded-3xl bg-white border border-[#E2DDCF] px-8 max-w-2xl mx-auto shadow-xs">
             <h2 className="tuw-h3 text-xl text-store-charcoal">We couldn’t load your bag</h2>

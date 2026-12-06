@@ -99,6 +99,25 @@ export default function VirtualFittingRoom() {
   const reducedRef = useRef(false);
   const runRef = useRef(0);
 
+  const roomRef = useRef<HTMLDivElement>(null);
+  const [nearRoom, setNearRoom] = useState(false);
+
+  useEffect(() => {
+    const room = roomRef.current;
+    if (!room) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearRoom(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px 300px 0px', threshold: 0 },
+    );
+    observer.observe(room);
+    return () => observer.disconnect();
+  }, []);
+
   const stageRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const baseImgRef = useRef<HTMLImageElement>(null);
@@ -112,15 +131,22 @@ export default function VirtualFittingRoom() {
     reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }, []);
 
-  // Pre-decode all audience images so repeat clicks and transitions run instantly
+  // Decode current + likely-next looks only once near the viewport; play() preloads the rest on demand.
   useEffect(() => {
-    const urls = [FITTING_SETS[audience].base.image, ...FITTING_SETS[audience].cards.map((c) => c.image)];
+    if (!nearRoom) return;
+    let cancelled = false;
+    const set = FITTING_SETS[audience];
+    const urls = [...new Set([set.base.image, set.cards[0]?.image, set.cards[1]?.image].filter(Boolean))];
     urls.forEach((src) => {
+      if (cancelled) return;
       const im = new Image();
       im.src = src;
       void im.decode?.().catch(() => undefined);
     });
-  }, [audience]);
+    return () => {
+      cancelled = true;
+    };
+  }, [audience, nearRoom]);
 
   const preloadSrc = useCallback((src: string): Promise<void> => {
     return new Promise((resolve) => {
@@ -398,7 +424,7 @@ export default function VirtualFittingRoom() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div ref={roomRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
         <div>
           <h2 className="font-heading text-[clamp(1.75rem,4vw+0.5rem,3rem)] font-medium tracking-tight text-store-text-primary">
@@ -511,6 +537,7 @@ export default function VirtualFittingRoom() {
                   alt=""
                   width={941}
                   height={1672}
+                  loading="lazy"
                   draggable={false}
                 />
               </div>
@@ -526,6 +553,7 @@ export default function VirtualFittingRoom() {
                   alt=""
                   width={941}
                   height={1672}
+                  loading="lazy"
                   draggable={false}
                 />
               </div>

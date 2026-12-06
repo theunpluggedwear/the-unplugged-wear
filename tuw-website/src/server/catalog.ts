@@ -31,6 +31,31 @@ export async function getCatalog(): Promise<Catalog> {
   };
 }
 
+export function toNavProduct(product: Product): Product {
+  return {
+    id: product.id,
+    productId: product.productId,
+    slug: product.slug,
+    aliases: product.aliases,
+    title: product.title,
+    subtitle: product.subtitle,
+    category: product.category,
+    audience: product.audience,
+    priceINR: product.priceINR,
+    compareAtPriceINR: product.compareAtPriceINR,
+    images: product.images,
+    colors: product.colors,
+    sizes: product.sizes,
+    sizeChartId: product.sizeChartId,
+    productType: product.productType,
+    variantLabel: product.variantLabel,
+    isNew: product.isNew,
+    isBestseller: product.isBestseller,
+    publicationStatus: product.publicationStatus,
+    priceIsDraft: product.priceIsDraft,
+  } as Product;
+}
+
 /** Product by slug or old slug (renamed products keep resolving). */
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const { products, giftCards } = await getCatalog();

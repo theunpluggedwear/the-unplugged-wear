@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 
 // The page is a client component, so its metadata lives here.
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact' },
   title: 'Contact Us | The Unplugged Wear',
   description: 'Questions about an order, sizing or a product? Get in touch with The Unplugged Wear — we reply within one business day.',
 };

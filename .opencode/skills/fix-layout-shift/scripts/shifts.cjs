@@ -214,12 +214,19 @@ function installShiftCollector() {
   };
 
   window.__shifts = [];
+  // Shifts with hadRecentInput are excluded from the CLS metric by spec, but
+  // they are still movement the visitor has to survive: a filter panel landing
+  // a second after the tap, a control that vanishes, a scroll that jumps. Keep
+  // them in their own list so they can be judged (Hard Rule 3) rather than
+  // silently dropped.
+  window.__shiftsAfterInput = [];
   try {
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        if (!entry || entry.hadRecentInput || !entry.value) continue;
+        if (!entry || !entry.value) continue;
         const at = entry.startTime;
         const lastInput = inputs.length ? inputs[inputs.length - 1] : -1;
+        const nearInput = lastInput >= 0 && at >= lastInput && at - lastInput <= INPUT_WINDOW_MS;
         const sources = (entry.sources || []).map((s) => {
           const prev = s.previousRect || {};
           const curr = s.currentRect || {};
@@ -234,17 +241,22 @@ function installShiftCollector() {
           return { node: nameOf(s.node), from: p, to: c, dx: c.x - p.x, dy: c.y - p.y };
         });
         if (!sources.length) continue;
-        window.__shifts.push({
+        const record = {
           value: Math.round(entry.value * 10000) / 10000,
           at: Math.round(at),
-          afterInput: lastInput >= 0 && at >= lastInput && at - lastInput <= INPUT_WINDOW_MS,
+          hadRecentInput: Boolean(entry.hadRecentInput),
+          afterInput: Boolean(entry.hadRecentInput) || nearInput,
           sources,
-        });
+        };
+        // CLS counts only entries without recent input.
+        if (entry.hadRecentInput) window.__shiftsAfterInput.push(record);
+        else window.__shifts.push(record);
       }
     });
     observer.observe({ type: 'layout-shift', buffered: true });
   } catch (err) {
     window.__shifts = [];
+    window.__shiftsAfterInput = [];
     window.__shiftCollectorError = String(err);
   }
 }
@@ -301,6 +313,38 @@ async function readShifts(page) {
     if (Array.isArray(window.__shifts)) return window.__shifts;
     return [];
   });
+}
+
+function sessionWindowCls(shifts) {
+  let max = 0;
+  let windowStart = null;
+  let lastAt = null;
+  let sum = 0;
+  for (const shift of shifts) {
+    if (windowStart === null || shift.at - lastAt > 1000 || shift.at - windowStart >= 5000) {
+      windowStart = shift.at;
+      sum = 0;
+    }
+    sum += shift.value;
+    lastAt = shift.at;
+    if (sum > max) max = sum;
+  }
+  return Math.round(max * 10000) / 10000;
+}
+
+function findFfmpeg() {
+  if (process.env.FFMPEG_PATH && exists(process.env.FFMPEG_PATH)) return process.env.FFMPEG_PATH;
+  const probe = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+  if (!probe.error && (probe.status === 0 || probe.status === 1)) return 'ffmpeg';
+  const pnpmDir = path.join(REPO_ROOT, 'node_modules', '.pnpm');
+  if (exists(pnpmDir)) {
+    for (const entry of fs.readdirSync(pnpmDir)) {
+      if (!entry.startsWith('ffmpeg-static@')) continue;
+      const candidate = path.join(pnpmDir, entry, 'node_modules', 'ffmpeg-static', 'ffmpeg.exe');
+      if (exists(candidate)) return candidate;
+    }
+  }
+  return null;
 }
 
 async function watchForShifts(page, opts) {
@@ -432,7 +476,12 @@ async function recordPage(cfg, label, entry, width) {
     }
     await outlineShifts(page, shifts);
     await page.waitForTimeout(1200);
-    const cls = shifts.reduce((sum, s) => sum + s.value, 0);
+    const cls = sessionWindowCls(shifts);
+    // movement that carried `hadRecentInput`: excluded from CLS by spec, but
+    // still movement the visitor had to survive
+    const shiftsAfterInput = await page
+      .evaluate(() => (Array.isArray(window.__shiftsAfterInput) ? window.__shiftsAfterInput : []))
+      .catch(() => []);
     record = {
       path: entry.path,
       flow: entry.name || null,
@@ -440,6 +489,7 @@ async function recordPage(cfg, label, entry, width) {
       title,
       cls: Math.round(cls * 10000) / 10000,
       shifts,
+      shiftsAfterInput,
       notes,
     };
     const video = page.video();
@@ -502,6 +552,27 @@ function writeReport(cfg, label, records) {
         `${r.cls.toFixed(4)} | ${r.video}${r.error ? ' ⚠ failed' : ''} |`,
     );
   }
+  const afterInputRows = records.filter((r) => (r.shiftsAfterInput || []).length);
+  if (afterInputRows.length) {
+    lines.push('');
+    lines.push('## Movement excluded from CLS (`hadRecentInput`)');
+    lines.push('');
+    lines.push('Per the CLS spec these entries do not count toward the score. They are');
+    lines.push('listed separately because a delayed filter update, a control that vanishes or');
+    lines.push('a scroll that jumps is still something the visitor has to survive. Judge each');
+    lines.push('one: did the user ask for this movement, right now?');
+    lines.push('');
+    lines.push('| page | width | excluded entries | worst | what moved |');
+    lines.push('| --- | --- | --- | --- | --- |');
+    for (const r of afterInputRows) {
+      const worst = r.shiftsAfterInput.reduce((max, s) => Math.max(max, s.value), 0);
+      const first = r.shiftsAfterInput[0].sources[0] || {};
+      lines.push(
+        `| ${r.path}${r.flow ? ` [${r.flow}]` : ''} | ${r.width} | ${r.shiftsAfterInput.length} | ` +
+          `${worst.toFixed(4)} | ${first.node || '—'} |`,
+      );
+    }
+  }
   lines.push('');
   lines.push('## Shifts, page by page');
   for (const r of records) {
@@ -544,6 +615,38 @@ function parseFlags(argv) {
   return { flags, rest };
 }
 
+/**
+ * Which (route|flow, width) passes a run should record.
+ *
+ * The filter is EXACT path matching. The original implementation was
+ * `p === flags.routes || p.includes(flags.routes)`, so `--routes=/` matched
+ * every path in the config (every path contains a slash) and ran the whole
+ * matrix. `--routes=/shop` also pulled in nothing else by luck, which is why
+ * the bug was only visible on the homepage filter. No filter supplied means
+ * every route, which is the full-audit default.
+ *
+ * Returns [] when a filter matches nothing, so the caller can fail loudly
+ * instead of silently running everything.
+ */
+function selectEntries(cfg, flags) {
+  const widths = flags && flags.width ? [Number(flags.width)] : cfg.widths;
+  const raw = flags && typeof flags.routes === 'string' ? flags.routes : null;
+  const wantedList = raw ? raw.split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const wanted = (p) => !wantedList || wantedList.includes(p);
+  const entries = [];
+  for (const route of cfg.routes || []) {
+    if (!wanted(route.path)) continue;
+    for (const width of widths) entries.push({ entry: route, width });
+  }
+  for (const flow of cfg.flows || []) {
+    // normalise: flows declare `route:` in the configs; everything downstream uses `path:`
+    const entry = { path: flow.route || flow.path, name: flow.name, steps: flow.steps };
+    if (!wanted(entry.path) && !(entry.name && wanted(entry.name))) continue;
+    for (const width of widths) entries.push({ entry, width });
+  }
+  return entries;
+}
+
 async function cmdLogin(configPath) {
   const cfg = loadConfig(configPath);
   const { chromium } = loadPlaywright();
@@ -571,19 +674,7 @@ async function cmdRun(configPath, label, flags) {
   const cfg = loadConfig(configPath);
   if (!label) fail('`run` needs a label, e.g. "before" or "after".');
   loadPlaywright(); // fail early with install instructions, not after the first route
-  const entries = [];
-  const widthsOf = () => (flags.width ? [Number(flags.width)] : cfg.widths);
-  const wanted = (p) => !flags.routes || p === flags.routes || p.includes(flags.routes);
-  for (const route of cfg.routes) {
-    if (!wanted(route.path)) continue;
-    for (const width of widthsOf()) entries.push({ entry: route, width });
-  }
-  for (const flow of cfg.flows) {
-    // normalize: flows declare `route:` in the configs; everything downstream uses `path:`
-    const entry = { path: flow.route || flow.path, name: flow.name, steps: flow.steps };
-    if (!wanted(entry.path) && !(entry.name && wanted(entry.name))) continue;
-    for (const width of widthsOf()) entries.push({ entry, width });
-  }
+  const entries = selectEntries(cfg, flags || {});
   if (!entries.length) fail(`no routes matched (config: ${configPath}).`);
 
   info(`Recording ${cfg.name} → ${path.relative(REPO_ROOT, path.join(OUT_ROOT, label))} (${entries.length} passes)`);
@@ -618,10 +709,11 @@ async function cmdCompare(beforeLabel, afterLabel) {
   const before = JSON.parse(fs.readFileSync(path.join(beforeDir, 'report.json'), 'utf8'));
   const after = JSON.parse(fs.readFileSync(path.join(afterDir, 'report.json'), 'utf8'));
   const compareDir = path.join(OUT_ROOT, 'compare');
+  fs.rmSync(compareDir, { recursive: true, force: true }); // drop stale videos from older pairs
   fs.mkdirSync(compareDir, { recursive: true });
 
-  const ffmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
-  const hasFfmpeg = !ffmpeg.error && (ffmpeg.status === 0 || ffmpeg.status === 1);
+  const ffmpegBin = findFfmpeg();
+  const hasFfmpeg = Boolean(ffmpegBin);
   const made = [];
   const skipped = [];
   const key = (r) => `${r.path}${r.flow ? ` [${r.flow}]` : ''} @ ${r.width}px`;
@@ -640,7 +732,7 @@ async function cmdCompare(beforeLabel, afterLabel) {
       const out = path.join(compareDir, `${slugify(b.path)}${b.flow ? `-${slugify(b.flow)}` : ''}-${b.width}.mp4`);
       try {
         execFileSync(
-          'ffmpeg',
+          ffmpegBin,
           [
             '-y', '-v', 'error',
             '-i', bVideo,
@@ -657,7 +749,7 @@ async function cmdCompare(beforeLabel, afterLabel) {
       }
     }
   } else {
-    info('ffmpeg not found on PATH — writing the CLS table only. Install ffmpeg for side-by-side videos.');
+    info('ffmpeg not found on PATH or in node_modules/.pnpm/ffmpeg-static — writing the CLS table only.');
   }
 
   const lines = [];
@@ -704,7 +796,19 @@ async function main() {
   fail(`unknown command "${command}".`, HELP);
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+// Exported for the regression checks that pin the route filter and the
+// session-window CLS rule. Running the file directly stays the CLI.
+module.exports = {
+  parseFlags,
+  selectEntries,
+  sessionWindowCls,
+  findFfmpeg,
+  slugify,
+};
+
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

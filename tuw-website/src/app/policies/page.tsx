@@ -6,6 +6,13 @@ import Footer from '@storefront/components/layout/Footer';
 import Breadcrumb from '@storefront/components/ui/Breadcrumb';
 import { getPolicies, type PolicySlug } from '@storefront/lib/policies';
 import { getStorefrontSettings } from '@/server/settings';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/policies' },
+  title: 'Policies | The Unplugged Wear',
+  description: 'Shipping, returns, privacy and terms for The Unplugged Wear. Draft policies, still being finalised.',
+};
 
 const ICONS: Record<PolicySlug, LucideIcon> = {
   returns: RefreshCw,

@@ -17,7 +17,20 @@ export async function generateMetadata({
   const { slug } = await params;
   const page = await getCollectionPage(slug);
   if (!page) return { title: 'Collection Not Found | The Unplugged Wear' };
-  return { title: `${page.collection.title} | The Unplugged Wear`, description: page.collection.description };
+  const path = `/collections/${page.collection.slug}`;
+  return {
+    title: `${page.collection.title} | The Unplugged Wear`,
+    description: page.collection.description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: page.collection.title,
+      description: page.collection.description,
+      url: path,
+      siteName: 'The Unplugged Wear',
+      type: 'website',
+      images: [{ url: '/videos/posters/hero-gate-1600.webp', width: 1600, height: 800, alt: page.collection.title }],
+    },
+  };
 }
 
 export default async function CollectionLayout({

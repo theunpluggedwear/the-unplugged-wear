@@ -320,6 +320,7 @@ function AnnouncementTicker() {
       <Link
         key={index}
         href={current.href}
+        prefetch={false}
         className="tuw-announce-in truncate text-white/90 hover:text-white underline-offset-4 hover:underline"
       >
         {current.text}
@@ -601,6 +602,7 @@ export default function Header() {
               {/* 2. Wishlist */}
               <Link
                 href="/account/wishlist"
+                prefetch={false}
                 aria-label={wishlist.length ? `Wishlist, ${wishlist.length} saved` : 'Wishlist'}
                 className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-store-text-primary hover:text-black hover:bg-black/5 active:scale-95 transition-all cursor-pointer"
               >

@@ -6,6 +6,7 @@ import type { ShopSearchParams } from '@storefront/lib/shop-query';
 import ShopResults from './_components/ShopResults';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/shop' },
   title: 'Shop All | The Unplugged Wear',
   description: 'Hoodies, tees, joggers and everyday objects from The Unplugged Wear, each printed to order in Tiruppur.',
 };

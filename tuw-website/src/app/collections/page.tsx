@@ -7,6 +7,7 @@ import EmptyState from '@storefront/components/ui/EmptyState';
 import { getCollections } from '@/server/collections';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/collections' },
   title: 'Collections | The Unplugged Wear',
   description: 'Browse The Unplugged Wear by collection: hoodies and sweats, everyday tees, and objects.',
 };

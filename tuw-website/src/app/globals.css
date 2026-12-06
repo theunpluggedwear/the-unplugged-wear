@@ -255,7 +255,11 @@ h6,
   }
 }
 
-/* Homespace ID Staggered Letter-by-Letter Curtain Intro Standards */
+/* Brand introduction: CSS-choreographed curtain, enabled only when the
+   pre-paint bootstrap sets data-tuw-intro on <html>. Hidden by default so
+   a blocked/absent script (or no JavaScript) yields the plain storefront.
+   Timings arrive as custom properties from intro-machine.ts — the single
+   source of truth shared with the bootstrap script. */
 .intro-shutter-wrap {
   position: fixed;
   inset: 0;
@@ -263,32 +267,64 @@ h6,
   height: 100vh;
   z-index: 9999;
   background-color: #080809;
-  display: flex;
+  display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   will-change: transform;
   transform: translateY(0);
-  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
 }
 
-.intro-shutter-up {
-  transform: translateY(-120vh);
+html[data-tuw-intro='on'] {
+  overflow: hidden;
 }
 
-.intro-shutter-lip {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: 20vh;
-  pointer-events: none;
-  background: linear-gradient(180deg, #080809 0%, rgba(8, 8, 9, 0.85) 45%, transparent 100%);
+html[data-tuw-intro='on'] .intro-shutter-wrap {
+  display: flex;
+  animation-name: tuw-intro-shutter-out, tuw-intro-overlay-end;
+  animation-duration: var(--intro-shutter-duration, 950ms), 1ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1), linear;
+  animation-delay: var(--intro-shutter-delay, 2050ms), var(--intro-total, 3000ms);
+  animation-fill-mode: forwards, forwards;
+}
+
+@keyframes tuw-intro-shutter-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-120vh);
+  }
+}
+
+@keyframes tuw-intro-overlay-end {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+html[data-tuw-intro='on'] .intro-emblem-motion {
+  animation-name: tuw-intro-emblem-in;
+  animation-duration: var(--intro-emblem-duration, 700ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: var(--intro-emblem-delay, 100ms);
+  animation-fill-mode: backwards;
+}
+
+@keyframes tuw-intro-emblem-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .intro-emblem-motion {
   will-change: transform, opacity;
-  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .intro-letter-mask {
@@ -303,18 +339,66 @@ h6,
   will-change: transform, opacity;
   transform: translateY(115%);
   opacity: 0;
-  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.intro-letter-revealed .intro-letter-char {
-  transform: translateY(0);
-  opacity: 1;
+html[data-tuw-intro='on'] .intro-letter-char {
+  animation-name: tuw-intro-letter-in;
+  animation-duration: var(--intro-letter-duration, 650ms);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-delay: var(--intro-letter-delay, 320ms);
+  animation-fill-mode: backwards;
+}
+
+@keyframes tuw-intro-letter-in {
+  from {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+html[data-tuw-intro='on'] .intro-tagline-motion {
+  animation-name: tuw-intro-tagline-in;
+  animation-duration: var(--intro-tagline-duration, 700ms);
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-delay: var(--intro-tagline-delay, 1250ms);
+  animation-fill-mode: backwards;
+}
+
+@keyframes tuw-intro-tagline-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.intro-shutter-lip {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 20vh;
+  pointer-events: none;
+  background: linear-gradient(180deg, #080809 0%, rgba(8, 8, 9, 0.85) 45%, transparent 100%);
 }
 
 .intro-brand-typography {
   font-size: clamp(2rem, 6.2vw, 6rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-tuw-intro='on'] .intro-shutter-wrap {
+    display: none !important;
+  }
 }
 
 /* --------------------------------------------------------------------------

@@ -13,6 +13,8 @@ import {
   MapPin,
 } from 'lucide-react';
 import { subscribeNewsletterAction } from '@/server/newsletter-actions';
+import SectionVideo from '@/app/_components/SectionVideo';
+import { resolveFooterMedia } from '@storefront/lib/media';
 import TuwEmblem from './TuwEmblem';
 import { CopyrightYear } from './CopyrightYear';
 
@@ -138,7 +140,7 @@ export default function Footer() {
                   <ul className="space-y-2.5 text-base text-store-text-secondary">
                     {column.links.map((link) => (
                       <li key={link.href}>
-                        <Link href={link.href} className="inline-flex items-center min-h-6 hover:text-store-text-primary transition-colors">
+                        <Link href={link.href} prefetch={false} className="inline-flex items-center min-h-6 hover:text-store-text-primary transition-colors">
                           {link.label}
                         </Link>
                       </li>
@@ -157,14 +159,10 @@ export default function Footer() {
             <div className="flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-12 pb-8 sm:pb-10 border-b border-white/10">
               <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
                 <div className="jitter-video-badge shrink-0">
-                  <video
-                    src="/videos/h3.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    className="w-full h-full object-cover scale-105"
+                  <SectionVideo
+                    media={resolveFooterMedia()}
+                    mediaClassName="scale-105"
+                    controlClassName="absolute bottom-2 right-2 z-30 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-colors hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   />
                   <div className="absolute inset-0 bg-primary-dark/20 pointer-events-none" />
                 </div>

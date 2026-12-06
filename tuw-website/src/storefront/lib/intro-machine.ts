@@ -1,25 +1,14 @@
-export const INTRO_PHASES = ['staged', 'emblem', 'letters', 'tagline', 'shutter', 'done'] as const;
-export type IntroPhase = (typeof INTRO_PHASES)[number];
-
-export const INTRO_DELAYS: Record<Exclude<IntroPhase, 'done' | 'staged'>, number> = {
+export const INTRO_DELAYS = {
   emblem: 100,
   letters: 320,
   tagline: 1250,
   shutter: 2050,
-};
+} as const;
 
-export function nextIntroPhase(phase: IntroPhase): IntroPhase {
-  const index = INTRO_PHASES.indexOf(phase);
-  return INTRO_PHASES[Math.min(index + 1, INTRO_PHASES.length - 1)]!;
-}
+export const INTRO_LETTER_STAGGER_MS = 45;
+export const INTRO_EMBLEM_DURATION_MS = 700;
+export const INTRO_LETTER_DURATION_MS = 650;
+export const INTRO_TAGLINE_DURATION_MS = 700;
+export const INTRO_SHUTTER_DURATION_MS = 950;
 
-export function introFlags(phase: IntroPhase) {
-  const index = INTRO_PHASES.indexOf(phase);
-  return {
-    emblemVisible: index >= 1,
-    lettersVisible: index >= 2,
-    taglineVisible: index >= 3,
-    shutterUp: index >= 4,
-    done: phase === 'done',
-  };
-}
+export const INTRO_TOTAL_MS = INTRO_DELAYS.shutter + INTRO_SHUTTER_DURATION_MS;
