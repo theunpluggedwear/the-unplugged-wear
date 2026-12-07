@@ -33,7 +33,7 @@ export interface CollectionFormDrawerProps {
   onSave: (id: string | undefined, payload: Omit<CollectionItem, 'id' | 'updatedAt'>) => Promise<CollectionSaveResult>;
 }
 
-export type CollectionSaveResult = { ok: true } | { ok: false; message: string; field?: string };
+export type CollectionSaveResult = { ok: true } | { ok: false; message: string; field?: string | undefined };
 
 export default function CollectionFormDrawer({
   isOpen,

@@ -8,26 +8,26 @@ import Checkbox from './Checkbox';
 export interface SearchableSelectOption {
   value: string;
   label: string;
-  description?: string;
-  meta?: string;
-  keywords?: string;
-  disabled?: boolean;
+  description?: string | undefined;
+  meta?: string | undefined;
+  keywords?: string | undefined;
+  disabled?: boolean | undefined;
 }
 
 interface CommonProps {
   options: SearchableSelectOption[];
-  label?: string;
-  helperText?: string;
-  error?: string;
-  required?: boolean;
-  placeholder?: string;
-  searchPlaceholder?: string;
-  emptyText?: string;
-  searchable?: boolean;
-  disabled?: boolean;
-  fullWidth?: boolean;
-  ariaLabel?: string;
-  maxListHeight?: number;
+  label?: string | undefined;
+  helperText?: string | undefined;
+  error?: string | undefined;
+  required?: boolean | undefined;
+  placeholder?: string | undefined;
+  searchPlaceholder?: string | undefined;
+  emptyText?: string | undefined;
+  searchable?: boolean | undefined;
+  disabled?: boolean | undefined;
+  fullWidth?: boolean | undefined;
+  ariaLabel?: string | undefined;
+  maxListHeight?: number | undefined;
 }
 
 interface CoreProps extends CommonProps {

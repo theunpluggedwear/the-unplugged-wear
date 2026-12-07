@@ -19,9 +19,9 @@ export interface StaffInvite {
 }
 
 interface SignUpPageProps {
-  initialMode?: SignUpStateMode;
+  initialMode?: SignUpStateMode | undefined;
   
-  invite?: StaffInvite | null;
+  invite?: StaffInvite | null | undefined;
 }
 
 function SignUpPageContent({ initialMode, invite = null }: SignUpPageProps) {

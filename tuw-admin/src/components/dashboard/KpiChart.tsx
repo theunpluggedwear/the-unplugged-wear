@@ -6,7 +6,7 @@ export type KpiChartKind = 'area' | 'bar' | 'line';
 
 interface KpiChartProps {
   values: number[];
-  days?: string[];
+  days?: string[] | undefined;
   kind: KpiChartKind;
   format: (value: number) => string;
   label: string;

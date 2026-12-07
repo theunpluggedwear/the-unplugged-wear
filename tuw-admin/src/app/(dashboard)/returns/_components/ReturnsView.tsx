@@ -99,7 +99,7 @@ const MOVE_LABEL: Record<ReturnStatus, string> = {
   disputed: 'Mark disputed',
 };
 
-export default function ReturnsView({ initial, perms, openRma }: { initial: ListResult; perms: string[]; openRma?: string }) {
+export default function ReturnsView({ initial, perms, openRma }: { initial: ListResult; perms: string[]; openRma?: string | undefined }) {
   const { showToast } = useToast();
   const canManage = perms.includes('return.manage');
 

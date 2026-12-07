@@ -18,7 +18,7 @@ export function ReportCard({ title, hint, action, children }: { title: string; h
   );
 }
 
-export function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
+export function Tile({ label, value, hint }: { label: string; value: string; hint?: string | undefined }) {
   return (
     <div className="flex flex-col gap-1 rounded-card border border-subtle bg-surface p-4">
       <span className="text-[13px] font-medium text-secondary">{label}</span>
@@ -31,7 +31,7 @@ export function Tile({ label, value, hint }: { label: string; value: string; hin
 export const PALETTE = ['#7539FF', '#175CD3', '#10B981', '#F59E0B', '#EC4899', '#0EA5E9', '#84CC16', '#5D6772'];
 
 export function ShareBars({ rows, empty }: {
-  rows: Array<{ key: string; label: React.ReactNode; value: number; display: string; sub?: string; color?: string }>;
+  rows: Array<{ key: string; label: React.ReactNode; value: number; display: string; sub?: string | undefined; color?: string | undefined }>;
   empty: string;
 }) {
   const total = rows.reduce((a, r) => a + r.value, 0);

@@ -4,17 +4,17 @@ import React, { forwardRef, useState } from 'react';
 import InfoTooltip from './InfoTooltip';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
+  label?: string | undefined;
   
-  labelSize?: number;
+  labelSize?: number | undefined;
   
-  labelTooltip?: string;
-  error?: string;
-  helperText?: string;
-  iconPrefix?: React.ReactNode;
-  prefixIcon?: React.ReactNode;
-  iconSuffix?: React.ReactNode;
-  fullWidth?: boolean;
+  labelTooltip?: string | undefined;
+  error?: string | undefined;
+  helperText?: string | undefined;
+  iconPrefix?: React.ReactNode | undefined;
+  prefixIcon?: React.ReactNode | undefined;
+  iconSuffix?: React.ReactNode | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(

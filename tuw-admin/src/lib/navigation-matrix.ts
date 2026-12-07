@@ -11,19 +11,19 @@ interface NavColumnShape {
   links: NavLinkShape[];
 }
 interface NavFeatureShape {
-  productSlug?: string;
-  image?: string;
-  imagePosition?: string;
-  title?: string;
-  caption?: string;
-  href?: string;
+  productSlug?: string | undefined;
+  image?: string | undefined;
+  imagePosition?: string | undefined;
+  title?: string | undefined;
+  caption?: string | undefined;
+  href?: string | undefined;
 }
 interface NavItemShape {
   label: string;
   href: string;
-  columns?: NavColumnShape[];
-  features?: NavFeatureShape[];
-  shopAll?: NavLinkShape;
+  columns?: NavColumnShape[] | undefined;
+  features?: NavFeatureShape[] | undefined;
+  shopAll?: NavLinkShape | undefined;
 }
 
 export interface MatrixRow {
@@ -36,7 +36,7 @@ export interface MatrixRow {
   kind: NavKind;
   label: string;
   href: string;
-  meta?: string;
+  meta?: string | undefined;
   capacity?: { used: number; max: number; noun: string };
   parentId: string | null;
   hasChildren: boolean;

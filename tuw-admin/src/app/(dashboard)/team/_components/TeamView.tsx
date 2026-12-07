@@ -36,7 +36,7 @@ export default function TeamView({ members, invites, currentUserId }: TeamViewPr
   const [formRole, setFormRole] = useState<StaffRole>('support');
   const [inviteKey, setInviteKey] = useState('');
   const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string; link?: string } | null>(null);
+  const [message, setMessage] = useState<{ tone: 'error' | 'info'; text: string; link?: string | undefined } | null>(null);
 
   const rows: Row[] = useMemo(
     () => [

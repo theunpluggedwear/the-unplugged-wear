@@ -8,9 +8,9 @@ export interface AnimatedNumberProps {
   className?: string;
   style?: React.CSSProperties;
   
-  upClassName?: string;
+  upClassName?: string | undefined;
   
-  downClassName?: string;
+  downClassName?: string | undefined;
   
   minDurationMs?: number;
   

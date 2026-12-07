@@ -4,13 +4,13 @@ import React from 'react';
 import Button from './Button';
 
 export interface EmptyStateProps {
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
   title: string;
-  description?: string;
-  actionText?: string;
-  actionLabel?: string;
-  onAction?: () => void;
-  style?: React.CSSProperties;
+  description?: string | undefined;
+  actionText?: string | undefined;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
+  style?: React.CSSProperties | undefined;
 }
 
 export default function EmptyState({

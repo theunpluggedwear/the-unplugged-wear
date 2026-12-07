@@ -26,7 +26,7 @@ interface SidebarNavItemProps {
   active: boolean;
   isCollapsed: boolean;
   variant?: 'branch' | 'footer' | 'danger';
-  badge?: SidebarBadge;
+  badge?: SidebarBadge | undefined;
 }
 
 

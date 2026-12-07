@@ -14,7 +14,7 @@ type AuthView = 'login' | 'reset-password' | 'recovery-sent' | 'set-password';
 type StateMode = 'default' | 'filled' | 'error' | 'reset' | 'recovery' | 'new-password';
 
 interface LoginPageProps {
-  initialMode?: StateMode;
+  initialMode?: StateMode | undefined;
 }
 
 function LoginPageContent({ initialMode }: LoginPageProps) {

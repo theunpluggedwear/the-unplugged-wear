@@ -15,7 +15,7 @@ interface MetricCardProps {
   vsText?: string;
   sparkTone: SparklineTone;
   sparkValues?: number[];
-  sparkDays?: string[];
+  sparkDays?: string[] | undefined;
   chartKind?: KpiChartKind;
   formatValue?: (value: number) => string;
   showTotal?: boolean;

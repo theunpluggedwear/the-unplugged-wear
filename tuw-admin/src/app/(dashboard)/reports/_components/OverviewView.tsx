@@ -28,7 +28,7 @@ function change(cur: number | null, prev: number | null): number | null {
   return ((cur - prev) / Math.abs(prev)) * 100;
 }
 
-function Delta({ cur, prev, betterWhenLower = false, compare }: { cur: number | null; prev: number | null; betterWhenLower?: boolean; compare: boolean }) {
+function Delta({ cur, prev, betterWhenLower = false, compare }: { cur: number | null; prev: number | null; betterWhenLower?: boolean | undefined; compare: boolean }) {
   if (!compare) return null;
   const pct = change(cur, prev);
   if (pct === null) {
@@ -53,7 +53,7 @@ function Delta({ cur, prev, betterWhenLower = false, compare }: { cur: number | 
 }
 
 function Kpi({ label, value, hint, k, data, compare, betterWhenLower, format }: {
-  label: string; value: string; hint?: string; k: Key; data: ReportOverview; compare: boolean; betterWhenLower?: boolean; format: (v: number) => string;
+  label: string; value: string; hint?: string; k: Key; data: ReportOverview; compare: boolean; betterWhenLower?: boolean | undefined; format: (v: number) => string;
 }) {
   const cur = data.current[k] as number | null;
   const prev = data.prior[k] as number | null;

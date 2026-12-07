@@ -5,11 +5,11 @@ import React from 'react';
 export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label?: string;
-  description?: string;
-  disabled?: boolean;
+  label?: string | undefined;
+  description?: string | undefined;
+  disabled?: boolean | undefined;
   
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
 }
 
 export default function Switch({

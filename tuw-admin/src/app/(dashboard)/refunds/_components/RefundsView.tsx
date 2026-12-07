@@ -24,7 +24,7 @@ const STATUS: Record<RefundRow['status'], { label: string; variant: 'success' | 
 };
 const REASONS = ['Customer cancellation', 'Damaged or misprinted item', 'Item could not be printed', 'Late delivery goodwill', 'Exchange price difference', 'Other'];
 
-export default function RefundsView({ initial, perms, openForOrder }: { initial: ListResult; perms: string[]; openForOrder?: string }) {
+export default function RefundsView({ initial, perms, openForOrder }: { initial: ListResult; perms: string[]; openForOrder?: string | undefined }) {
   const { showToast } = useToast();
   const router = useRouter();
   const canRefund = perms.includes('order.refund');

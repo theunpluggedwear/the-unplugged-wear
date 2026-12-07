@@ -15,7 +15,7 @@ export const listPagesAction = guards.action({ permission: 'content.manage', inp
   content.adminListPages(ctx.user!.id));
 
 export const savePageAction = guards.action({ permission: 'content.manage', input: s.savePage }, async ({ input, ctx }) => {
-  const page = await content.adminSavePage(input, ctx.user!.id);
+  const page = await content.adminSavePage({ slug: input.slug, title: input.title, blocks: input.blocks, isActive: input.isActive, ...(input.seo !== undefined ? { seo: input.seo } : {}) }, ctx.user!.id);
   return { page, storefront: await refresh(CMS_TAGS.pages) };
 });
 
@@ -39,7 +39,7 @@ export const listFaqsAction = guards.action({ permission: 'content.manage', inpu
   content.adminListFaqs(ctx.user!.id));
 
 export const saveFaqAction = guards.action({ permission: 'content.manage', input: s.saveFaq }, async ({ input, ctx }) => {
-  const faq = await content.adminSaveFaq(input, ctx.user!.id);
+  const faq = await content.adminSaveFaq({ scope: input.scope, question: input.question, answer: input.answer, sortOrder: input.sortOrder, isPublished: input.isPublished, ...(input.id !== undefined ? { id: input.id } : {}), ...(input.productId !== undefined ? { productId: input.productId } : {}), ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}), ...(input.groupLabel !== undefined ? { groupLabel: input.groupLabel } : {}) }, ctx.user!.id);
   return { faq, storefront: await refresh(FAQ_TAG) };
 });
 
@@ -52,7 +52,7 @@ export const listMediaAction = guards.action({ permission: 'content.manage', inp
   content.adminListMedia(input.usage, ctx.user!.id));
 
 export const saveMediaAction = guards.action({ permission: 'content.manage', input: s.saveMedia }, ({ input, ctx }) =>
-  content.adminSaveMedia(input, ctx.user!.id));
+  content.adminSaveMedia({ url: input.url, usage: input.usage, ...(input.id !== undefined ? { id: input.id } : {}), ...(input.filename !== undefined ? { filename: input.filename } : {}), ...(input.sizeBytes !== undefined ? { sizeBytes: input.sizeBytes } : {}), ...(input.alt !== undefined ? { alt: input.alt } : {}), ...(input.width !== undefined ? { width: input.width } : {}), ...(input.height !== undefined ? { height: input.height } : {}), ...(input.mimeType !== undefined ? { mimeType: input.mimeType } : {}) }, ctx.user!.id));
 
 export const deleteMediaAction = guards.action({ permission: 'content.manage', input: s.mediaRef }, ({ input, ctx }) =>
   content.adminDeleteMedia(input.id, ctx.user!.id));
@@ -71,10 +71,10 @@ export const saveHomeJournalAction = guards.action({ permission: 'content.manage
 });
 
 export const listDesignsAction = guards.action({ permission: 'content.manage', input: s.listDesigns }, ({ input, ctx }) =>
-  content.adminListDesigns(input, ctx.user!.id));
+  content.adminListDesigns({ ...(input.category !== undefined ? { category: input.category } : {}), ...(input.status !== undefined ? { status: input.status } : {}) }, ctx.user!.id));
 
 export const saveDesignAction = guards.action({ permission: 'content.manage', input: s.saveDesign }, ({ input, ctx }) =>
-  content.adminSaveDesign(input, ctx.user!.id));
+  content.adminSaveDesign({ name: input.name, category: input.category, status: input.status, ...(input.id !== undefined ? { id: input.id } : {}), ...(input.designer !== undefined ? { designer: input.designer } : {}), ...(input.placement !== undefined ? { placement: input.placement } : {}), ...(input.dimensions !== undefined ? { dimensions: input.dimensions } : {}), ...(input.fileFormat !== undefined ? { fileFormat: input.fileFormat } : {}), ...(input.fileSizeBytes !== undefined ? { fileSizeBytes: input.fileSizeBytes } : {}), ...(input.mediaId !== undefined ? { mediaId: input.mediaId } : {}), ...(input.notes !== undefined ? { notes: input.notes } : {}) }, ctx.user!.id));
 
 export const deleteDesignAction = guards.action({ permission: 'content.manage', input: s.designRef }, ({ input, ctx }) =>
   content.adminDeleteDesign(input.id, ctx.user!.id));

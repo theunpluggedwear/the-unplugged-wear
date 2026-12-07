@@ -25,6 +25,9 @@ export default function LinkButton({
   icon,
   className = '',
   style = {},
+  onClick,
+  onMouseEnter,
+  onTouchStart,
   ...props
 }: LinkButtonProps) {
   return (
@@ -33,6 +36,9 @@ export default function LinkButton({
       className={className}
       style={{ ...getButtonStyle(variant, size, fullWidth, false), ...style }}
       {...props}
+      {...(onClick !== undefined ? { onClick } : {})}
+      {...(onMouseEnter !== undefined ? { onMouseEnter } : {})}
+      {...(onTouchStart !== undefined ? { onTouchStart } : {})}
     >
       {icon && <span style={{ display: 'inline-flex', alignItems: 'center' }}>{icon}</span>}
       {children}

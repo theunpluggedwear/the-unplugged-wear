@@ -15,7 +15,7 @@ interface SidebarNavGroupProps {
   groupActive: boolean;
   stemIdx: number;
   onToggle: (key: string) => void;
-  pending?: { count: number; tone: 'brand' | 'danger' };
+  pending?: { count: number; tone: 'brand' | 'danger' } | undefined;
   children: React.ReactNode;
 }
 

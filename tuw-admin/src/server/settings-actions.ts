@@ -22,5 +22,5 @@ export const updateProviderAction = guards.action(
     permission: 'settings.manage',
     input: z.object({ slug: z.string().min(1).max(30), isActive: z.boolean().optional(), environment: z.enum(['sandbox', 'live']).optional() }),
   },
-  async ({ input, ctx }) => updateProvider(input.slug, { isActive: input.isActive, environment: input.environment }, ctx.user!.id),
+  async ({ input, ctx }) => updateProvider(input.slug, { ...(input.isActive !== undefined ? { isActive: input.isActive } : {}), ...(input.environment !== undefined ? { environment: input.environment } : {}) }, ctx.user!.id),
 );

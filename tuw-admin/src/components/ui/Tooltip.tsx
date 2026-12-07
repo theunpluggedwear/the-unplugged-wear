@@ -161,11 +161,11 @@ export default function Tooltip({
 
   const child = React.isValidElement(children)
     ? React.cloneElement(
-        children as React.ReactElement<{ 'aria-describedby'?: string }>,
+        children as React.ReactElement<{ 'aria-describedby'?: string | undefined }>,
         {
           'aria-describedby':
             [
-              (children as React.ReactElement<{ 'aria-describedby'?: string }>).props[
+              (children as React.ReactElement<{ 'aria-describedby'?: string | undefined }>).props[
                 'aria-describedby'
               ],
               anim.visible ? tooltipId : undefined,

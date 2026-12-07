@@ -7,10 +7,10 @@ import { guards } from './session';
 import { refreshStorefront } from './storefront-cache';
 
 export const listPostsAction = guards.action({ permission: 'content.manage', input: s.listInput }, ({ input, ctx }) =>
-  marketing.adminListPosts(input, ctx.user!.id));
+  marketing.adminListPosts({ status: input.status, page: input.page, perPage: input.perPage, ...(input.q !== undefined ? { q: input.q } : {}) }, ctx.user!.id));
 
 export const savePostAction = guards.action({ permission: 'content.manage', input: s.savePost }, async ({ input, ctx }) => {
-  const post = await marketing.adminSavePost(input, ctx.user!.id);
+  const post = await marketing.adminSavePost({ slug: input.slug, title: input.title, authorId: input.authorId, content: input.content, status: input.status, isFeatured: input.isFeatured, noindex: input.noindex, tagIds: input.tagIds, ...(input.id !== undefined ? { id: input.id } : {}), ...(input.subtitle !== undefined ? { subtitle: input.subtitle } : {}), ...(input.excerpt !== undefined ? { excerpt: input.excerpt } : {}), ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}), ...(input.coverMediaId !== undefined ? { coverMediaId: input.coverMediaId } : {}), ...(input.ogMediaId !== undefined ? { ogMediaId: input.ogMediaId } : {}), ...(input.publishedAt !== undefined ? { publishedAt: input.publishedAt } : {}), ...(input.seoTitle !== undefined ? { seoTitle: input.seoTitle } : {}), ...(input.seoDescription !== undefined ? { seoDescription: input.seoDescription } : {}), ...(input.canonicalUrl !== undefined ? { canonicalUrl: input.canonicalUrl } : {}) }, ctx.user!.id);
   
   const storefront = await refreshStorefront([BLOG_TAG, CMS_TAGS.home]);
   return { post, storefront };

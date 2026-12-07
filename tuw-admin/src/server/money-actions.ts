@@ -9,15 +9,15 @@ import { guards } from './session';
 
 
 
-export const listPaymentsAction = guards.action({ permission: 'order.view', input: s.moneyList }, async ({ input }) => orders.listPayments(input));
+export const listPaymentsAction = guards.action({ permission: 'order.view', input: s.moneyList }, async ({ input }) => orders.listPayments({ page: input.page, perPage: input.perPage, ...(input.q !== undefined ? { q: input.q } : {}), ...(input.status !== undefined ? { status: input.status } : {}) }));
 
-export const listRefundsAction = guards.action({ permission: 'order.view', input: s.moneyList }, async ({ input }) => orders.listRefunds(input));
+export const listRefundsAction = guards.action({ permission: 'order.view', input: s.moneyList }, async ({ input }) => orders.listRefunds({ page: input.page, perPage: input.perPage, ...(input.q !== undefined ? { q: input.q } : {}), ...(input.status !== undefined ? { status: input.status } : {}) }));
 
 export const refundableOrderAction = guards.action({ permission: 'order.view', input: s.orderRef }, async ({ input }) => orders.refundableOrder(input.orderNumber));
 
 export const issueRefundAction = guards.action({ permission: 'order.refund', input: s.refundIssue }, async ({ input, ctx }) => {
-  const { amount, refundKey, ...rest } = input;
-  return orders.issueRefund({ ...rest, idempotencyKey: refundKey, amountPaise: toPaise(amount.toFixed(2)) }, ctx.user!.id);
+  const { amount, refundKey, destination, ...rest } = input;
+  return orders.issueRefund({ ...rest, idempotencyKey: refundKey, amountPaise: toPaise(amount.toFixed(2)), ...(destination !== undefined ? { destination } : {}) }, ctx.user!.id);
 });
 
 export const markRefundPaidAction = guards.action({ permission: 'order.refund', input: s.refundComplete }, async ({ input, ctx }) => {

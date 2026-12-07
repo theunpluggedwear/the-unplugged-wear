@@ -54,7 +54,7 @@ function CopyButton({ value, what }: { value: string; what: string }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string | undefined }) {
   return (
     <div className="rounded-[10px] bg-canvas p-3.5">
       <div className="text-[12px] text-secondary">{label}</div>

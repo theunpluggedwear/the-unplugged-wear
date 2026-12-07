@@ -13,7 +13,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const { q, page, perPage } = query.success ? query.data : {};
   const validId = params.customer && /^[0-9a-f-]{36}$/i.test(params.customer) ? params.customer : null;
   const [list, stats, detail, history] = await Promise.all([
-    customers.listCustomers({ q, page, perPage: perPage ?? 10 }),
+    customers.listCustomers({ ...(q !== undefined ? { q } : {}), ...(page !== undefined ? { page } : {}), perPage: perPage ?? 10 }),
     customers.customerStats(),
     validId ? customers.getCustomerDetail(validId).catch(() => null) : Promise.resolve(null),
     validId && claims.perms.includes('order.view') ? adminCustomerOrders(validId).catch(() => null) : Promise.resolve(null),

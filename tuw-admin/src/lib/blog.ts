@@ -22,7 +22,7 @@ export interface BlogAuthor {
   userId?: string;
   name: string;
   slug: string;
-  roleTitle?: string;
+  roleTitle?: string | undefined;
   bio?: string;
   avatarUrl?: string;
   isActive: boolean;
@@ -41,7 +41,7 @@ export interface BlogMediaAsset {
   caption?: string;
   credit?: string;
   usage: 'blog';
-  uploadedBy?: string;
+  uploadedBy?: string | undefined;
   uploadedAt: string;
 }
 
@@ -92,12 +92,12 @@ export interface BlogPost {
   id: string;
   slug: string;
   title: string;
-  subtitle?: string;
-  excerpt?: string;
-  categoryId?: string;
+  subtitle?: string | undefined;
+  excerpt?: string | undefined;
+  categoryId?: string | undefined;
   authorId: string;
-  coverMediaId?: string;
-  ogMediaId?: string;
+  coverMediaId?: string | undefined;
+  ogMediaId?: string | undefined;
   content: BlogContent;
   contentSchemaVersion: 1;
   
@@ -106,16 +106,16 @@ export interface BlogPost {
   readingTimeMinutes: number;
   status: BlogStatus;
   isFeatured: boolean;
-  publishedAt?: string;
+  publishedAt?: string | undefined;
   tagIds: string[];
   inlineMediaIds: string[];
-  seoTitle?: string;
-  seoDescription?: string;
-  canonicalUrl?: string;
+  seoTitle?: string | undefined;
+  seoDescription?: string | undefined;
+  canonicalUrl?: string | undefined;
   noindex: boolean;
   version: number;
-  createdBy?: string;
-  updatedBy?: string;
+  createdBy?: string | undefined;
+  updatedBy?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }

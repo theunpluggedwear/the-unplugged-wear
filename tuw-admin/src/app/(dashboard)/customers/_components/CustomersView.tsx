@@ -36,7 +36,7 @@ export default function CustomersView({ list, stats, detail, history, storefront
   const [noteError, setNoteError] = useState<string | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [createKey, setCreateKey] = useState('');
-  const [createMsg, setCreateMsg] = useState<{ tone: 'error' | 'ok'; text: string; link?: string } | null>(null);
+  const [createMsg, setCreateMsg] = useState<{ tone: 'error' | 'ok'; text: string; link?: string | undefined } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [newCustomerForm, setNewCustomerForm] = useState({ name: '', email: '', phone: '', initialNote: '' });

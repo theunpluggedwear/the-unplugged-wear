@@ -45,7 +45,7 @@ import type { CardKey } from './editor/cards';
 
 
 
-export default function ProductsView({ initialProducts, categories, perms, storefrontOrigin, initialLibrary, initialSizeCharts, openId }: { initialProducts: ProductItem[]; categories: string[]; perms: string[]; storefrontOrigin: string; initialLibrary: LibraryAttribute[]; initialSizeCharts: SizeChart[]; openId?: string }) {
+export default function ProductsView({ initialProducts, categories, perms, storefrontOrigin, initialLibrary, initialSizeCharts, openId }: { initialProducts: ProductItem[]; categories: string[]; perms: string[]; storefrontOrigin: string; initialLibrary: LibraryAttribute[]; initialSizeCharts: SizeChart[]; openId?: string | undefined }) {
   
   const assetSrc = (url: string) => (url.startsWith('/') ? `${storefrontOrigin}${url}` : url);
   
@@ -1036,7 +1036,7 @@ export default function ProductsView({ initialProducts, categories, perms, store
     }));
   };
 
-  const showSaveError = (error: { message: string; details: { field?: string }[] }) => {
+  const showSaveError = (error: { message: string; details: { field?: string | undefined }[] }) => {
     const fieldName = error.details[0]?.field ?? '';
     if (fieldName) revealField(fieldName);
     showToast({ type: 'warning', title: 'Not saved', description: error.message });

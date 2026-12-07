@@ -55,7 +55,7 @@ export default function OrdersView({ initial, perms, openOrder: openFromLink, qu
   storefrontOrigin: string;
   initial: ListResult;
   perms: string[];
-  openOrder?: string;
+  openOrder?: string | undefined;
   query: string;
   tab: AdminOrderTab;
   page: number;

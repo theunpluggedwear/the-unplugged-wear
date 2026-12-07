@@ -18,7 +18,7 @@ export interface ProductAttribute {
   builtin: boolean;
   displayType: 'pill' | 'swatch' | 'radio';
   swatchHex: Record<string, string>;
-  libraryId?: string;
+  libraryId?: string | undefined;
 }
 
 export interface PhotoSettings {

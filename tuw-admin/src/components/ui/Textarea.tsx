@@ -3,10 +3,10 @@
 import React, { useState } from 'react';
 
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  helperText?: string;
-  error?: string;
-  fullWidth?: boolean;
+  label?: string | undefined;
+  helperText?: string | undefined;
+  error?: string | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 export default function Textarea({

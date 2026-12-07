@@ -9,11 +9,11 @@ export interface SelectOption {
 }
 
 export interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string;
-  helperText?: string;
-  error?: string;
-  options?: SelectOption[];
-  fullWidth?: boolean;
+  label?: string | undefined;
+  helperText?: string | undefined;
+  error?: string | undefined;
+  options?: SelectOption[] | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 export default function Select({

@@ -22,7 +22,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const preset = isSalesRange(params.preset) ? params.preset : undefined;
   const range = preset
     ? rangeToParams(preset)
-    : params.from ? { from: params.from, to: params.to } : rangeToParams('This week');
+    : params.from ? { from: params.from, ...(params.to !== undefined ? { to: params.to } : {}) } : rangeToParams('This week');
   const label = preset ?? (params.from ? labelFor(params.from, params.to) : 'This week');
   return (
     <DashboardLiveView
