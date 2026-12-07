@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T17:22:28.991Z",
-  "total": 2531,
+  "generatedAt": "2026-12-07T05:59:24.050Z",
+  "total": 2508,
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": 1,
     "packages/heart/src/integrations/email/index.ts": 1,
@@ -234,7 +234,6 @@
     "tuw-website/src/server/session.ts": 3,
     "tuw-website/src/server/settings.ts": 5,
     "tuw-website/src/server/webhook-handler.ts": 1,
-    "tuw-website/src/storefront/components/commerce/AccountProfileSection.tsx": 4,
     "tuw-website/src/storefront/components/commerce/BagLine.tsx": 8,
     "tuw-website/src/storefront/components/commerce/BagPromoCode.tsx": 6,
     "tuw-website/src/storefront/components/commerce/ColorSwatchSelector.tsx": 1,
@@ -274,7 +273,6 @@
     "tuw-website/src/storefront/components/ui/scroll-lock.ts": 6,
     "tuw-website/src/storefront/lib/account.tsx": 5,
     "tuw-website/src/storefront/lib/bag.ts": 17,
-    "tuw-website/src/storefront/lib/db.ts": 3,
     "tuw-website/src/storefront/lib/format.ts": 7,
     "tuw-website/src/storefront/lib/intro.ts": 6,
     "tuw-website/src/storefront/lib/invoice.ts": 12,
@@ -289,7 +287,6 @@
     "tuw-website/src/storefront/lib/site-settings.tsx": 4,
     "tuw-website/src/storefront/lib/site.ts": 4,
     "tuw-website/src/storefront/lib/types.ts": 22,
-    "tuw-website/src/storefront/mocks/fixtures.ts": 16,
     "tuw-website/src/storefront/mocks/store.tsx": 40,
     "db/migrate/001-auth.sql": 43,
     "db/migrate/002-catalog.sql": 60,

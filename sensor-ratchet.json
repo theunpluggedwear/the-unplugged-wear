@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-06T18:55:09.695Z",
+  "generatedAt": "2026-12-07T06:01:27.698Z",
   "totals": {
-    "complexity": 268,
+    "complexity": 267,
     "max-depth": 26,
-    "max-lines-per-function": 286,
-    "no-nested-ternary": 284,
+    "max-lines-per-function": 273,
+    "no-nested-ternary": 283,
     "sonarjs/cognitive-complexity": 119,
-    "@typescript-eslint/no-unnecessary-condition": 114,
+    "@typescript-eslint/no-unnecessary-condition": 108,
     "@typescript-eslint/no-floating-promises": 244,
-    "@typescript-eslint/switch-exhaustiveness-check": 5,
-    "loc": 83570
+    "@typescript-eslint/switch-exhaustiveness-check": 4,
+    "loc": 80838
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -4005,28 +4005,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 21
     },
-    "tuw-admin/src/components/forms/FieldWrapper.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 1,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 91
-    },
-    "tuw-admin/src/components/forms/Form.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 69
-    },
     "tuw-admin/src/components/forms/LoginPage.tsx": {
       "complexity": 1,
       "max-depth": 0,
@@ -4048,17 +4026,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 423
-    },
-    "tuw-admin/src/components/forms/UnsavedNotice.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 82
     },
     "tuw-admin/src/components/layout/DashboardShell.tsx": {
       "complexity": 0,
@@ -4082,17 +4049,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 95
     },
-    "tuw-admin/src/components/layout/index.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 6
-    },
     "tuw-admin/src/components/layout/page-skeletons.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -4103,17 +4059,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 249
-    },
-    "tuw-admin/src/components/layout/ProfileMenu.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 110
     },
     "tuw-admin/src/components/layout/sidebar-nav/index.ts": {
       "complexity": 0,
@@ -4268,28 +4213,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 84
-    },
-    "tuw-admin/src/components/operations/BulkActionBar.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 100
-    },
-    "tuw-admin/src/components/operations/OrderTimeline.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 2,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 1,
-      "loc": 146
     },
     "tuw-admin/src/components/providers/ToastProvider.tsx": {
       "complexity": 0,
@@ -4995,17 +4918,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 186
     },
-    "tuw-admin/src/lib/db.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 5
-    },
     "tuw-admin/src/lib/format.ts": {
       "complexity": 0,
       "max-depth": 0,
@@ -5061,28 +4973,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 38
     },
-    "tuw-admin/src/lib/page-titles.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 52
-    },
-    "tuw-admin/src/lib/site.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
-    },
     "tuw-admin/src/lib/tokens.ts": {
       "complexity": 0,
       "max-depth": 0,
@@ -5115,17 +5005,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 63
-    },
-    "tuw-admin/src/lib/types.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 6
     },
     "tuw-admin/src/plugins/personalization/actions.ts": {
       "complexity": 0,
@@ -6502,17 +6381,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 6
     },
-    "tuw-website/src/app/products/[slug]/_components/GiftCardPurchase.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 125
-    },
     "tuw-website/src/app/products/[slug]/_components/LiveStock.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -6975,17 +6843,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 10
     },
-    "tuw-website/src/storefront/components/commerce/AccountProfileSection.tsx": {
-      "complexity": 1,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 2,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 206
-    },
     "tuw-website/src/storefront/components/commerce/BagLine.tsx": {
       "complexity": 1,
       "max-depth": 0,
@@ -7228,138 +7085,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 600
     },
-    "tuw-website/src/storefront/components/editorial/AboutAtelierProcess.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 64
-    },
-    "tuw-website/src/storefront/components/editorial/AboutCraftHighlight.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 81
-    },
-    "tuw-website/src/storefront/components/editorial/AboutCustomerReviews.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 1,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 112
-    },
-    "tuw-website/src/storefront/components/editorial/AboutHero.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 61
-    },
-    "tuw-website/src/storefront/components/editorial/AboutMissionSection.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 81
-    },
-    "tuw-website/src/storefront/components/editorial/AboutStorySection.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 79
-    },
-    "tuw-website/src/storefront/components/editorial/AboutTeamSection.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 1,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 90
-    },
-    "tuw-website/src/storefront/components/editorial/AboutValuePillars.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 1,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 70
-    },
-    "tuw-website/src/storefront/components/editorial/EditorialFeatureSplit.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 60
-    },
-    "tuw-website/src/storefront/components/editorial/EditorialQuote.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 44
-    },
-    "tuw-website/src/storefront/components/editorial/index.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 33
-    },
-    "tuw-website/src/storefront/components/editorial/InstagramFeedSection.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 1,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 119
-    },
     "tuw-website/src/storefront/components/editorial/PolicyPage.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -7469,17 +7194,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 174
-    },
-    "tuw-website/src/storefront/components/layout/index.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 8
     },
     "tuw-website/src/storefront/components/layout/MobileMenu.tsx": {
       "complexity": 0,
@@ -7899,17 +7613,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 6
     },
-    "tuw-website/src/storefront/lib/db.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 5
-    },
     "tuw-website/src/storefront/lib/format.ts": {
       "complexity": 0,
       "max-depth": 0,
@@ -8173,17 +7876,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 284
-    },
-    "tuw-website/src/storefront/mocks/fixtures.ts": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 813
     },
     "tuw-website/src/storefront/mocks/store.tsx": {
       "complexity": 0,
