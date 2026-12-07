@@ -20,7 +20,7 @@ export interface FulfillmentOrderLine {
 export interface FulfillmentOrderInput {
   reference: string;
   gateway: 'prepaid' | 'cod';
-  codAmountPaise?: number;
+  codAmountPaise?: number | undefined;
   totalPaise?: number;
   lines: FulfillmentOrderLine[];
   shipTo: { name: string; line1: string; line2?: string | null; city: string; state: string; postalCode: string; phone: string; email: string; country?: string };

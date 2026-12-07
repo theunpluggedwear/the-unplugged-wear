@@ -46,8 +46,8 @@ export interface AdminDiscountCode {
 }
 
 export interface DiscountInput {
-  code: string; discountType: 'percent' | 'fixed'; value: number; minOrderAmount?: number | null; maxUses?: number | null;
-  startsAt?: string | null; endsAt?: string | null; isActive: boolean;
+  code: string; discountType: 'percent' | 'fixed'; value: number; minOrderAmount?: number | null | undefined; maxUses?: number | null | undefined;
+  startsAt?: string | null | undefined; endsAt?: string | null | undefined; isActive: boolean;
 }
 
 export async function adminListDiscounts(): Promise<AdminDiscountCode[]> {

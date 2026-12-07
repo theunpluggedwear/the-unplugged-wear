@@ -14,7 +14,7 @@ export interface TakePaymentInput {
   method: PayMethod;
   amountPaise: number;
   reference: string;
-  simulate?: 'decline';
+  simulate?: 'decline' | undefined;
 }
 
 export async function takePayment(tx: Transaction, gateway: PaymentGateway, input: TakePaymentInput): Promise<{ paymentId: string; captured: boolean }> {
@@ -103,7 +103,7 @@ export interface NewRefund {
   reason: string;
   method: RefundMethod;
   
-  destination?: string;
+  destination?: string | undefined;
   
   idempotencyKey: string;
   actorId: string;

@@ -10,7 +10,7 @@ export type Database = NodePgDatabase<typeof schema>;
 export { tables };
 export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
-const globalForDb = globalThis as unknown as { __tuwPool?: pg.Pool; __tuwDb?: Database };
+const globalForDb = globalThis as unknown as { __tuwPool?: pg.Pool | undefined; __tuwDb?: Database | undefined };
 
 export function connectionString(env: NodeJS.ProcessEnv = process.env): string {
   const url = env.DATABASE_URL ?? env.DATABASE_URL_UNPOOLED;

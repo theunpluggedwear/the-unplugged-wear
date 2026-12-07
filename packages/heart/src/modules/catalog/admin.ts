@@ -205,7 +205,7 @@ async function claimSlug(tx: Transaction, slug: string, productId: string | null
   if (rows.length) throw field('slug', 'Another product already uses this URL slug.', 'CONFLICT');
 }
 
-interface VariantDraft { color: string | null; size: string; sku?: string; paise: number; pinned: boolean; stock: number; loadedStock?: number; weight: number | null; ship: number | null; dims: string | null }
+interface VariantDraft { color: string | null; size: string; sku?: string | undefined; paise: number; pinned: boolean; stock: number; loadedStock?: number | undefined; weight: number | null; ship: number | null; dims: string | null }
 
 function variantDrafts(input: ProductInput): VariantDraft[] {
   const rows = input.variants ?? (input.colors.length ? input.colors : [NO_COLOR]).flatMap((color, ci, colors) =>

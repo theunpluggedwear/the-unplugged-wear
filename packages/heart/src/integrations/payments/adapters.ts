@@ -18,8 +18,8 @@ export interface PaymentGateway {
   liveReady(): boolean;
   createPayment(input: PaymentIntentInput): Promise<PaymentResult>;
   refund(input: { providerRef: string; amountPaise: number; reference: string }): Promise<PaymentResult>;
-  getPayment?(providerPaymentId: string): Promise<{ status: string; amountPaise?: number; currency?: string } | null>;
-  getOrderPayments?(providerOrderId: string): Promise<{ id: string; status: string; amountPaise?: number; currency?: string }[]>;
+  getPayment?(providerPaymentId: string): Promise<{ status: string; amountPaise?: number | undefined; currency?: string | undefined } | null>;
+  getOrderPayments?(providerOrderId: string): Promise<{ id: string; status: string; amountPaise?: number | undefined; currency?: string | undefined }[]>;
   clientConfig?(): { keyId: string } | null;
 }
 

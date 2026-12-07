@@ -8,7 +8,7 @@ export interface EmailMessage {
   subject: string;
   template: string;
   link?: string;
-  dedupeKey?: string;
+  dedupeKey?: string | undefined;
 }
 
 export interface EmailDeliveryResult {

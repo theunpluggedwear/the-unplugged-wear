@@ -1,7 +1,7 @@
 
 export interface ImportSourceRow {
   rowNo: number;
-  serialNo?: number;
+  serialNo?: number | undefined;
   name: string;
   styleCode: string;
   gender: string;
@@ -10,12 +10,12 @@ export interface ImportSourceRow {
   placements: string[];
   costPaise: number;
   sizePrices?: Record<string, number>;
-  weightG?: number;
-  shippingWeightG?: number;
-  dimensions?: string;
-  taxRate?: number;
+  weightG?: number | undefined;
+  shippingWeightG?: number | undefined;
+  dimensions?: string | undefined;
+  taxRate?: number | undefined;
   hsnCode: string;
-  category?: string;
+  category?: string | undefined;
   raw: Record<string, unknown>;
 }
 
@@ -23,9 +23,9 @@ export interface ImportVariantDraft {
   color: string | null;
   option: string;
   costPaise: number;
-  weightG?: number;
-  shippingWeightG?: number;
-  dimensions?: string;
+  weightG?: number | undefined;
+  shippingWeightG?: number | undefined;
+  dimensions?: string | undefined;
   rowNo: number;
 }
 
@@ -37,15 +37,15 @@ export interface ImportProductGroup {
   styleCode: string | null;
   gender: string;
   hsnCode: string | null;
-  taxRate?: number;
-  category?: string;
+  taxRate?: number | undefined;
+  category?: string | undefined;
   colors: string[];
   options: string[];
   optionAxis: OptionAxis;
   placements: string[];
-  weightG?: number;
-  shippingWeightG?: number;
-  dimensions?: string;
+  weightG?: number | undefined;
+  shippingWeightG?: number | undefined;
+  dimensions?: string | undefined;
   variants: ImportVariantDraft[];
   rows: ImportSourceRow[];
 }

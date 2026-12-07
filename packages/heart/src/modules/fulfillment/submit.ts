@@ -179,7 +179,7 @@ async function recordFailure(input: {
 }
 
 
-export async function submitDueOrders(limit = 25): Promise<{ processed: number; failed: number; note?: string }> {
+export async function submitDueOrders(limit = 25): Promise<{ processed: number; failed: number; note?: string | undefined }> {
   
   
   if (!(await getSetting('fulfillment.auto_submit'))) {

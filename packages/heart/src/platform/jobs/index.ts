@@ -5,7 +5,7 @@ import type pg from 'pg';
 export interface JobResult {
   processed: number;
   failed?: number;
-  note?: string;
+  note?: string | undefined;
 }
 
 export interface JobDefinition {

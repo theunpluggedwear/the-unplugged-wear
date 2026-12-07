@@ -19,7 +19,7 @@ export interface StorefrontProduct {
   title: string;
   subtitle: string;
   category: string;
-  audience?: ('men' | 'women' | 'kids')[];
+  audience?: ('men' | 'women' | 'kids')[] | undefined;
   partnerStyleCode?: string;
   priceINR: number;
   priceMinorINR: number;
@@ -36,7 +36,7 @@ export interface StorefrontProduct {
   careInstructions: string[];
   composition: string;
   publicationStatus: 'published';
-  partnerProvider?: 'Qikink Direct API' | 'Printrove Hub' | 'Custom Atelier';
+  partnerProvider?: 'Qikink Direct API' | 'Printrove Hub' | 'Custom Atelier' | undefined;
   partnerAvailability?: 'ready_to_print' | 'partner_delayed' | 'discontinued';
   sustainabilityBadge?: string;
   isNew?: boolean;

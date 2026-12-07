@@ -102,7 +102,7 @@ async function call(config: QikinkConfig, path: string, init: { method?: string;
     response = await fetch(`${config.baseUrl}${path}`, {
       method: init.method ?? 'GET',
       headers,
-      body: payload,
+      ...(payload !== undefined ? { body: payload } : {}),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {

@@ -22,15 +22,15 @@ export interface NormalizedWebhookEvent {
   eventType: string;
   kind: WebhookKind;
   raw: unknown;
-  providerOrderId?: string;
-  providerPaymentId?: string;
-  providerRefundId?: string;
-  providerDocumentId?: string;
-  documentStatus?: string;
-  amountPaise?: number;
-  currency?: string;
-  status?: string;
-  occurredAt?: string;
+  providerOrderId?: string | undefined;
+  providerPaymentId?: string | undefined;
+  providerRefundId?: string | undefined;
+  providerDocumentId?: string | undefined;
+  documentStatus?: string | undefined;
+  amountPaise?: number | undefined;
+  currency?: string | undefined;
+  status?: string | undefined;
+  occurredAt?: string | undefined;
 }
 
 export interface WebhookProvider {

@@ -14,7 +14,7 @@ export interface ConfirmPaidInput {
   providerOrderId: string;
   providerPaymentId: string;
   amountPaise: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export async function confirmPaidOrder(input: ConfirmPaidInput): Promise<{ orderId: string; orderNumber: string }> {

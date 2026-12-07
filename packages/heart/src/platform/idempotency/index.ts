@@ -14,7 +14,7 @@ export interface ClaimInput {
   key: string;
   requestHash: string;
   userId?: string | null;
-  ttlHours?: number;
+  ttlHours?: number | undefined;
   leaseSeconds?: number;
 }
 

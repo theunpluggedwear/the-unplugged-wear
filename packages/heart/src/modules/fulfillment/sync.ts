@@ -145,7 +145,7 @@ export async function syncFulfillment(fulfillmentId: string): Promise<ProviderOr
 }
 
 
-export async function syncOpenFulfillment(limit = 50): Promise<{ processed: number; failed: number; note?: string }> {
+export async function syncOpenFulfillment(limit = 50): Promise<{ processed: number; failed: number; note?: string | undefined }> {
   return withTransaction(async (tx) => {
     const rows = await loadOpen(null, limit, tx);
     let processed = 0;

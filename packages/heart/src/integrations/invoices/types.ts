@@ -43,9 +43,9 @@ export interface CreateInvoiceInput {
 
 export interface InvoiceResult {
   providerDocumentId: string;
-  providerOrderId?: string;
-  providerPaymentId?: string;
-  url?: string;
+  providerOrderId?: string | undefined;
+  providerPaymentId?: string | undefined;
+  url?: string | undefined;
   status: InvoiceStatus;
   amountPaise: number;
   amountPaidPaise?: number;
@@ -78,12 +78,12 @@ export interface InvoiceProvider {
 
 export interface NormalizedInvoiceEvent {
   provider: string;
-  providerDocumentId?: string;
-  providerOrderId?: string;
-  providerPaymentId?: string;
-  status?: string;
-  paymentStatus?: string;
-  amountPaise?: number;
-  currency?: string;
+  providerDocumentId?: string | undefined;
+  providerOrderId?: string | undefined;
+  providerPaymentId?: string | undefined;
+  status?: string | undefined;
+  paymentStatus?: string | undefined;
+  amountPaise?: number | undefined;
+  currency?: string | undefined;
   raw: unknown;
 }

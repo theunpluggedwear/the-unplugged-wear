@@ -55,7 +55,7 @@ export const records = (rows: object[]): SQL => sql`jsonb_to_recordset(${JSON.st
 
 const valueKey = (definitionId: string, value: string) => `${definitionId}|${value.toLowerCase()}`;
 
-export async function ensureAttributeValues(db: Db, items: { definitionId: string; value: string; swatchHex?: string | null }[]): Promise<Map<string, string>> {
+export async function ensureAttributeValues(db: Db, items: { definitionId: string; value: string; swatchHex?: string | null | undefined }[]): Promise<Map<string, string>> {
   const unique = [...new Map(items.map((i) => [valueKey(i.definitionId, i.value), i])).values()];
   const ids = new Map<string, string>();
   if (!unique.length) return ids;
