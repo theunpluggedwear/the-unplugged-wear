@@ -23,13 +23,13 @@ export const completeQaDemoPaymentAction = guards.action({
 
   const order = await orders.getOrderForViewer(doc.orderNumber, {
     userId: ctx.user!.id,
-    receipt: input.receipt,
+    ...(input.receipt !== undefined ? { receipt: input.receipt } : {}),
   });
 
   await invoices.markInvoicePaid({
     provider: QA_DEMO_INVOICE_PROVIDER,
     providerDocumentId: doc.providerDocumentId,
-    providerOrderId: doc.providerOrderId ?? undefined,
+    ...(doc.providerOrderId !== null && doc.providerOrderId !== undefined ? { providerOrderId: doc.providerOrderId } : {}),
     providerPaymentId: `demo_pay_${doc.providerDocumentId}`,
     status: 'paid',
     paymentStatus: 'captured',

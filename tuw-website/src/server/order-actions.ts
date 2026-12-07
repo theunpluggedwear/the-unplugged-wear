@@ -26,7 +26,7 @@ export const previewDiscountAction = guards.action({ access: 'public', input: s.
 });
 
 export const getOrderAction = guards.action({ access: 'public', input: s.receiptRef }, async ({ input, ctx }) =>
-  orders.getOrderForViewer(input.orderNumber, { userId: ctx.user?.id ?? null, receipt: input.receipt }));
+  orders.getOrderForViewer(input.orderNumber, { userId: ctx.user?.id ?? null, ...(input.receipt !== undefined ? { receipt: input.receipt } : {}) }));
 
 export const myOrdersAction = guards.action({ access: 'customer', input: z.object({}) }, async ({ ctx }) => orders.listMyOrders(ctx.user!.id));
 

@@ -8,10 +8,10 @@ export interface EmptyStateProps {
   icon?: React.ReactNode;
   title: string;
   description: string;
-  actionLabel?: string;
-  actionHref?: string;
-  onAction?: () => void;
-  className?: string;
+  actionLabel?: string | undefined;
+  actionHref?: string | undefined;
+  onAction?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export default function EmptyState({

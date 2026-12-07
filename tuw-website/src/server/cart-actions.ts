@@ -24,8 +24,22 @@ export const getBagAction = guards.action({ access: 'public', input: z.object({}
 
 export const addToBagAction = guards.action({ access: 'public', input: s.addLine }, async ({ input, ctx }) => {
   const owner: CartOwner = ctx.user ? { userId: ctx.user.id } : { sessionId: await session.ensureGuestId() };
-  const { productId, ...rest } = input;
-  const view = await cart.addLine(owner, { productRef: productId, ...rest });
+  const view = await cart.addLine(owner, {
+    productRef: input.productId,
+    ...(input.color !== undefined ? { color: input.color } : {}),
+    ...(input.size !== undefined ? { size: input.size } : {}),
+    qty: input.qty,
+    ...(input.personalization !== undefined ? {
+      personalization: {
+        ...(input.personalization.monogram !== undefined ? { monogram: input.personalization.monogram } : {}),
+        ...(input.personalization.placement !== undefined ? { placement: input.personalization.placement } : {}),
+        ...(input.personalization.recipientName !== undefined ? { recipientName: input.personalization.recipientName } : {}),
+        ...(input.personalization.recipientEmail !== undefined ? { recipientEmail: input.personalization.recipientEmail } : {}),
+        ...(input.personalization.message !== undefined ? { message: input.personalization.message } : {}),
+      },
+    } : {}),
+    ...(input.previewImageUrl !== undefined ? { previewImageUrl: input.previewImageUrl } : {}),
+  });
   return { cartId: view.id, lines: view.lines };
 });
 
@@ -35,7 +49,7 @@ export const setBagQtyAction = guards.action({ access: 'guestOrCustomer', input:
 });
 
 export const changeBagVariantAction = guards.action({ access: 'guestOrCustomer', input: s.changeVariant }, async ({ input, ctx }) => {
-  const view = await cart.changeLineVariant(ownerOf(ctx)!, input.lineId, { color: input.color, size: input.size });
+  const view = await cart.changeLineVariant(ownerOf(ctx)!, input.lineId, { ...(input.color !== undefined ? { color: input.color } : {}), ...(input.size !== undefined ? { size: input.size } : {}) });
   return { cartId: view.id, lines: view.lines };
 });
 

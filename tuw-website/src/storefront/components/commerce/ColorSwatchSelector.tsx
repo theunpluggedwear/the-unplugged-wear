@@ -5,11 +5,11 @@ import { Check } from 'lucide-react';
 import { ProductColor } from '@storefront/lib/types';
 
 export interface ColorSwatchSelectorProps {
-  colors?: ProductColor[];
-  selectedColor?: ProductColor;
+  colors?: ProductColor[] | undefined;
+  selectedColor?: ProductColor | undefined;
   onSelect: (color: ProductColor) => void;
-  label?: string;
-  className?: string;
+  label?: string | undefined;
+  className?: string | undefined;
 }
 
 export default function ColorSwatchSelector({

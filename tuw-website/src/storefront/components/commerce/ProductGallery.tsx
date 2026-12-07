@@ -14,9 +14,9 @@ export interface ProductGalleryProps {
     label?: string;
   }[];
   title: string;
-  videoUrl?: string;
-  selectedColorValue?: string;
-  colors?: { value: string; name: string }[];
+  videoUrl?: string | undefined;
+  selectedColorValue?: string | undefined;
+  colors?: { value: string; name: string }[] | undefined;
 }
 
 type Slide =

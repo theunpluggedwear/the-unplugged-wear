@@ -28,12 +28,12 @@ const MAX_LINE_QTY = 100;
 
 export interface VariantSelectorProps {
   product: Product;
-  selectedColor?: ProductColor;
-  onColorChange?: (color: ProductColor) => void;
-  selectedSize?: ProductSize | null;
-  onSizeChange?: (size: ProductSize | null) => void;
-  personalizationEnabled?: boolean;
-  fitNote?: string | null;
+  selectedColor?: ProductColor | undefined;
+  onColorChange?: ((color: ProductColor) => void) | undefined;
+  selectedSize?: ProductSize | null | undefined;
+  onSizeChange?: ((size: ProductSize | null) => void) | undefined;
+  personalizationEnabled?: boolean | undefined;
+  fitNote?: string | null | undefined;
 }
 
 export default function VariantSelector({

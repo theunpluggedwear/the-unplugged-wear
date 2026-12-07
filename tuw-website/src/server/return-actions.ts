@@ -23,7 +23,7 @@ export const recordReturnEvidenceAction = guards.action({
       sizeBytes: z.number().int().min(0).max(50_000_000).optional(),
     })).min(1).max(10),
   }),
-}, async ({ input, ctx }) => returns.recordDemoEvidence(ctx.user!.id, input.files));
+}, async ({ input, ctx }) => returns.recordDemoEvidence(ctx.user!.id, input.files.map((file) => ({ name: file.name, ...(file.mimeType !== undefined ? { mimeType: file.mimeType } : {}), ...(file.sizeBytes !== undefined ? { sizeBytes: file.sizeBytes } : {}) }))));
 
 export const createReturnAction = guards.action({ access: 'customer', input: s.create }, async ({ input, ctx }) =>
   returns.createReturn(ctx.user!.id, input));
@@ -35,4 +35,4 @@ export const getReturnAction = guards.action({ access: 'customer', input: s.retu
   returns.getMyReturn(ctx.user!.id, input.returnId));
 
 export const payDifferenceAction = guards.action({ access: 'customer', input: s.payDifference }, async ({ input, ctx }) =>
-  returns.payExchangeDifference(ctx.user!.id, input));
+  returns.payExchangeDifference(ctx.user!.id, { returnId: input.returnId, method: input.method, ...(input.simulate !== undefined ? { simulate: input.simulate } : {}) }));

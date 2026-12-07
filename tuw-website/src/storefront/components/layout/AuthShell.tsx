@@ -115,9 +115,9 @@ export default function AuthShell({
 export interface AuthFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   id: string;
   label: string;
-  error?: string;
-  hint?: string;
-  endSlot?: React.ReactNode;
+  error?: string | undefined;
+  hint?: string | undefined;
+  endSlot?: React.ReactNode | undefined;
 }
 
 export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(function AuthField(

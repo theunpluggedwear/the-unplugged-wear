@@ -5,7 +5,7 @@ import type { ShopFilter } from '../../lib/product';
 export interface NavLink {
   label: string;
   href: string;
-  filter?: ShopFilter;
+  filter?: ShopFilter | undefined;
 }
 
 export interface NavColumn {
@@ -14,20 +14,20 @@ export interface NavColumn {
 }
 
 export interface NavFeature {
-  productSlug?: string;
-  image?: string;
-  imagePosition?: string;
-  title?: string;
-  caption?: string;
-  href?: string;
+  productSlug?: string | undefined;
+  image?: string | undefined;
+  imagePosition?: string | undefined;
+  title?: string | undefined;
+  caption?: string | undefined;
+  href?: string | undefined;
 }
 
 export interface NavItem {
   label: string;
   href: string;
-  columns?: NavColumn[];
-  features?: NavFeature[];
-  shopAll?: NavLink;
+  columns?: NavColumn[] | undefined;
+  features?: NavFeature[] | undefined;
+  shopAll?: NavLink | undefined;
 }
 
 export const NAV_ITEMS: NavItem[] = menuData as NavItem[];

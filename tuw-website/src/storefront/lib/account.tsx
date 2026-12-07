@@ -36,14 +36,14 @@ export function AccountDataProvider({ data, children }: { data: Promise<AccountD
   return <AccountContext value={data}>{children}</AccountContext>;
 }
 
-export type ActionOutcome = { ok: true } | { ok: false; message: string; field?: string };
+export type ActionOutcome = { ok: true } | { ok: false; message: string; field?: string | undefined };
 
 export function useAccount() {
   const promise = useContext(AccountContext);
   const initial = promise ? use(promise) : null;
   const [data, setData] = useState(initial);
 
-  const apply = useCallback(<T,>(result: { ok: true; data: T } | { ok: false; error: { message: string; details: { field?: string }[] } }, update: (d: T) => void): ActionOutcome => {
+  const apply = useCallback(<T,>(result: { ok: true; data: T } | { ok: false; error: { message: string; details: { field?: string | undefined }[] } }, update: (d: T) => void): ActionOutcome => {
     if (!result.ok) return { ok: false, message: result.error.message, field: result.error.details[0]?.field };
     update(result.data);
     return { ok: true };

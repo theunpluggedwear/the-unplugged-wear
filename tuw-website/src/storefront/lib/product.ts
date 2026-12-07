@@ -66,11 +66,11 @@ export function deliveryEstimate(pin: string, today = new Date()) {
 }
 
 export interface ShopFilter {
-  audience?: 'men' | 'women' | 'kids';
-  category?: Product['category'];
-  type?: ProductType;
-  q?: string[];
-  isNew?: boolean;
+  audience?: 'men' | 'women' | 'kids' | undefined;
+  category?: Product['category'] | undefined;
+  type?: ProductType | undefined;
+  q?: string[] | undefined;
+  isNew?: boolean | undefined;
 }
 
 export function matchesShopFilter(product: Product, filter: ShopFilter): boolean {

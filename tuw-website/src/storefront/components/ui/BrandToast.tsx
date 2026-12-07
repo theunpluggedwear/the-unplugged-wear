@@ -8,10 +8,10 @@ import { Check, Info, X, AlertCircle } from 'lucide-react';
 export interface BrandToastProps {
   id: string | number;
   title: string;
-  description?: string;
-  image?: string;
-  tone?: 'success' | 'info' | 'warning' | 'error';
-  action?: { label: string; href?: string; onClick?: () => void };
+  description?: string | undefined;
+  image?: string | undefined;
+  tone?: 'success' | 'info' | 'warning' | 'error' | undefined;
+  action?: { label: string; href?: string | undefined; onClick?: (() => void) | undefined } | undefined;
 }
 
 export default function BrandToast({ id, title, description, image, tone = 'success', action }: BrandToastProps) {

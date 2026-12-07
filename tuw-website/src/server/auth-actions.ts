@@ -26,7 +26,7 @@ export const loginAction = guards.action({ access: 'public', input: authSchemas.
 });
 
 export const registerAction = guards.action({ access: 'public', input: authSchemas.register }, async ({ input, ctx }) => {
-  const tokens = await auth.register(input, await session.requestMeta());
+  const tokens = await auth.register({ email: input.email, password: input.password, firstName: input.firstName, lastName: input.lastName, ...(input.phone !== undefined ? { phone: input.phone } : {}) }, await session.requestMeta());
   await session.setSession(tokens, true);
   await adoptGuestBag(ctx.guestSessionId, tokens.claims.sub);
   return { next: safeNext(input.next, '/account'), verifyLink: tokens.verifyLink ?? null };

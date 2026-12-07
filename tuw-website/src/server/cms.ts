@@ -21,7 +21,7 @@ export async function cmsHomePosts(config: HomeCmsConfig['journal']): Promise<Po
     const chosen = await listPublishedByIds(config.postIds);
     if (chosen.length) return chosen.slice(0, config.count);
   }
-  const latest = await listPublished({ category: config.categorySlug ?? undefined, perPage: config.count });
+  const latest = await listPublished({ ...(config.categorySlug !== null ? { category: config.categorySlug } : {}), perPage: config.count });
   return latest.rows;
 }
 

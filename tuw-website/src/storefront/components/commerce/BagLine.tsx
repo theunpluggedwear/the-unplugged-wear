@@ -79,7 +79,7 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
   return (
     <div className={`py-5 flex gap-4 ${unavailable ? 'opacity-60' : ''}`}>
       {href ? (
-        <Link href={href} onClick={onNavigate} className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal" tabIndex={-1} aria-hidden="true">
+        <Link href={href} {...(onNavigate !== undefined ? { onClick: onNavigate } : {})} className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-store-charcoal" tabIndex={-1} aria-hidden="true">
           {thumbnail}
         </Link>
       ) : (
@@ -90,7 +90,7 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
         <div className="flex items-start justify-between gap-3">
           <h4 className="text-sm font-semibold text-store-charcoal leading-snug">
             {href ? (
-              <Link href={href} onClick={onNavigate} className="hover:underline underline-offset-4 decoration-store-card-border">
+              <Link href={href} {...(onNavigate !== undefined ? { onClick: onNavigate } : {})} className="hover:underline underline-offset-4 decoration-store-card-border">
                 {item.title}
               </Link>
             ) : (

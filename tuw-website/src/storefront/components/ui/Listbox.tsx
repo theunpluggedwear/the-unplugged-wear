@@ -6,9 +6,9 @@ import { Check, ChevronDown } from 'lucide-react';
 export interface ListboxOption {
   value: string;
   label: string;
-  swatch?: string;
-  disabled?: boolean;
-  note?: string;
+  swatch?: string | undefined;
+  disabled?: boolean | undefined;
+  note?: string | undefined;
 }
 
 export interface ListboxProps {

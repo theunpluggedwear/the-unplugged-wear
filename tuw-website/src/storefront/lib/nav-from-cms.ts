@@ -4,16 +4,16 @@ import type { ShopFilter } from './product';
 interface CmsLink {
   label: string;
   href: string;
-  filter?: Record<string, unknown>;
+  filter?: Record<string, unknown> | undefined;
 }
 
 interface CmsFeature {
-  productSlug?: string;
-  image?: string;
-  imagePosition?: string;
-  title?: string;
-  caption?: string;
-  href?: string;
+  productSlug?: string | undefined;
+  image?: string | undefined;
+  imagePosition?: string | undefined;
+  title?: string | undefined;
+  caption?: string | undefined;
+  href?: string | undefined;
 }
 
 interface CmsColumn {
@@ -24,9 +24,9 @@ interface CmsColumn {
 interface CmsItem {
   label: string;
   href: string;
-  columns?: CmsColumn[];
-  features?: CmsFeature[];
-  shopAll?: CmsLink;
+  columns?: CmsColumn[] | undefined;
+  features?: CmsFeature[] | undefined;
+  shopAll?: CmsLink | undefined;
 }
 
 const AUDIENCES = new Set(['men', 'women', 'kids']);

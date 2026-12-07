@@ -28,7 +28,7 @@ export default function SecurityCard() {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [errors, setErrors] = useState<{ current?: string; next?: string; confirm?: string }>({});
+  const [errors, setErrors] = useState<{ current?: string | undefined; next?: string | undefined; confirm?: string | undefined }>({});
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<Note>(null);
 

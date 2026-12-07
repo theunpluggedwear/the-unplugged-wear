@@ -29,7 +29,36 @@ export async function POST(req: NextRequest) {
     const sessionId = context.guestSessionId ?? await session.ensureGuestId();
     const result = await recordAnalyticsEvents(
       { sessionId, userId: context.user?.id ?? null },
-      parsed.data,
+      {
+        ...(parsed.data.pageViews !== undefined ? {
+          pageViews: parsed.data.pageViews.map((view) => ({
+            id: view.id,
+            page: view.page,
+            ...(view.referrer !== undefined ? { referrer: view.referrer } : {}),
+            ...(view.eventKind !== undefined ? { eventKind: view.eventKind } : {}),
+            ...(view.device !== undefined ? { device: view.device } : {}),
+            ...(view.durationMs !== undefined ? { durationMs: view.durationMs } : {}),
+            ...(view.exited !== undefined ? { exited: view.exited } : {}),
+          })),
+        } : {}),
+        ...(parsed.data.productViews !== undefined ? { productViews: parsed.data.productViews } : {}),
+        ...(parsed.data.cartEvents !== undefined ? {
+          cartEvents: parsed.data.cartEvents.map((event) => ({
+            id: event.id,
+            cartId: event.cartId,
+            eventType: event.eventType,
+            ...(event.payload !== undefined ? { payload: event.payload } : {}),
+          })),
+        } : {}),
+        ...(parsed.data.searches !== undefined ? {
+          searches: parsed.data.searches.map((search) => ({
+            id: search.id,
+            term: search.term,
+            hits: search.hits,
+            ...(search.resultsClicked !== undefined ? { resultsClicked: search.resultsClicked } : {}),
+          })),
+        } : {}),
+      },
     );
     return NextResponse.json({ ok: true, recorded: result });
   } catch (error) {

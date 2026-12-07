@@ -10,7 +10,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   isLoading?: boolean;
   icon?: React.ReactNode;
   iconPosition?: 'left' | 'right';
-  href?: string;
+  href?: string | undefined;
 }
 
 export default function Button({
@@ -51,10 +51,10 @@ export default function Button({
       <Link
         href={href}
         className={baseClasses}
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement> | undefined}
-        aria-label={props['aria-label']}
-        title={props.title}
-        id={props.id}
+        {...(onClick !== undefined ? { onClick: onClick as unknown as React.MouseEventHandler<HTMLAnchorElement> } : {})}
+        {...(props['aria-label'] !== undefined ? { 'aria-label': props['aria-label'] } : {})}
+        {...(props.title !== undefined ? { title: props.title } : {})}
+        {...(props.id !== undefined ? { id: props.id } : {})}
       >
         {isLoading ? (
           <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />

@@ -39,7 +39,7 @@ interface Picked {
 const CARD = 'bg-store-surface border border-store-card-border p-6 sm:p-8';
 const LABEL = 'block text-sm font-medium text-store-charcoal';
 
-export default function NewReturnView({ initialOrderNumber }: { initialOrderNumber?: string }) {
+export default function NewReturnView({ initialOrderNumber }: { initialOrderNumber?: string | undefined }) {
   const router = useRouter();
   const [orders, setOrders] = useState<{ orderNumber: string; deliveredAt: string; deadline: string | null; itemCount: number }[] | null>(null);
   const [orderNumber, setOrderNumber] = useState(initialOrderNumber ?? '');

@@ -5,15 +5,15 @@ import { Ruler, AlertCircle } from 'lucide-react';
 import { ProductSize } from '@storefront/lib/types';
 
 export interface VariantPillSelectorProps {
-  sizes?: ProductSize[];
-  selectedSize?: ProductSize | null;
+  sizes?: ProductSize[] | undefined;
+  selectedSize?: ProductSize | null | undefined;
   onSelect: (size: ProductSize) => void;
-  label?: string;
-  onSizeGuideClick?: () => void;
-  sizeGuideLabel?: string;
-  columns?: 2 | 3 | 4 | 5 | 6 | 'auto';
-  validationError?: string | null;
-  className?: string;
+  label?: string | undefined;
+  onSizeGuideClick?: (() => void) | undefined;
+  sizeGuideLabel?: string | undefined;
+  columns?: 2 | 3 | 4 | 5 | 6 | 'auto' | undefined;
+  validationError?: string | null | undefined;
+  className?: string | undefined;
 }
 
 export default function VariantPillSelector({

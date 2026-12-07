@@ -1,13 +1,13 @@
 export interface PreviewInput {
   productId: string;
-  color?: string;
-  size?: string;
+  color?: string | undefined;
+  size?: string | undefined;
   monogram: string;
-  placement?: string;
-  maxChars?: number;
-  angle?: string;
-  family?: string;
-  imageUrl?: string;
+  placement?: string | undefined;
+  maxChars?: number | undefined;
+  angle?: string | undefined;
+  family?: string | undefined;
+  imageUrl?: string | undefined;
 }
 
 export const PREVIEW_ANGLES = ['Front', 'Back', 'Left Pocket', 'Side', 'Wrap'] as const;
@@ -87,10 +87,10 @@ export function isPreviewImageUrl(value: string): boolean {
 }
 
 export interface PreviewFamilyInput {
-  category?: string;
-  productType?: string;
-  name?: string;
-  image?: string;
+  category?: string | undefined;
+  productType?: string | undefined;
+  name?: string | undefined;
+  image?: string | undefined;
 }
 
 export function previewFamilyFor(input: PreviewFamilyInput = {}): PreviewFamily {

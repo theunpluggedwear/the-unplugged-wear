@@ -21,7 +21,20 @@ export const changePasswordAction = guards.action({ access: 'customer', input: a
 });
 
 export const saveAddressAction = guards.action({ access: 'customer', input: s.address }, async ({ input, ctx }) =>
-  customers.saveAddress(await me(ctx.user!.id), input));
+  customers.saveAddress(await me(ctx.user!.id), {
+    type: input.type,
+    label: input.label,
+    recipientName: input.recipientName,
+    phone: input.phone,
+    line1: input.line1,
+    line2: input.line2,
+    city: input.city,
+    state: input.state,
+    postalCode: input.postalCode,
+    country: input.country,
+    ...(input.id !== undefined ? { id: input.id } : {}),
+    ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
+  }));
 
 export const deleteAddressAction = guards.action({ access: 'customer', input: s.addressId }, async ({ input, ctx }) =>
   customers.deleteAddress(await me(ctx.user!.id), input.addressId));

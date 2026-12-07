@@ -16,17 +16,17 @@ import { uploadPersonalizationImageAction } from '@/server/personalization-actio
 export interface PersonalizationPanelProps {
   productId: string;
   maxChars: number;
-  printAreas?: string[];
-  color?: string;
-  size?: string;
+  printAreas?: string[] | undefined;
+  color?: string | undefined;
+  size?: string | undefined;
   productName: string;
   priceINR: number;
   image: string;
-  category?: string;
-  productType?: string;
-  disabled?: boolean;
-  onActiveChange?: (active: boolean) => void;
-  onAdded?: () => void;
+  category?: string | undefined;
+  productType?: string | undefined;
+  disabled?: boolean | undefined;
+  onActiveChange?: ((active: boolean) => void) | undefined;
+  onAdded?: (() => void) | undefined;
 }
 
 export default function PersonalizationPanel({

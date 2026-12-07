@@ -8,7 +8,7 @@ import Input from '@storefront/components/ui/Input';
 
 export interface NotifyMeProps {
   productId: string;
-  color?: string;
+  color?: string | undefined;
   size: string;
 }
 

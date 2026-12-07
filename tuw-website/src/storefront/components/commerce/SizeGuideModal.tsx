@@ -8,8 +8,8 @@ export interface SizeGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
   chart: SizeChartData;
-  sizeHeader?: string;
-  sizes?: string[];
+  sizeHeader?: string | undefined;
+  sizes?: string[] | undefined;
 }
 
 const sameSize = (a: string, b: string) => a.replace(/\s+/g, '').toLowerCase() === b.replace(/\s+/g, '').toLowerCase();

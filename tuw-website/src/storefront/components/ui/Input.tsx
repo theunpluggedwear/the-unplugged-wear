@@ -1,11 +1,11 @@
 import React from 'react';
 
 export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'> {
-  label?: string;
-  error?: string;
-  helperText?: string;
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
+  label?: string | undefined;
+  error?: string | undefined;
+  helperText?: string | undefined;
+  prefix?: React.ReactNode | undefined;
+  suffix?: React.ReactNode | undefined;
 }
 
 export default function Input({

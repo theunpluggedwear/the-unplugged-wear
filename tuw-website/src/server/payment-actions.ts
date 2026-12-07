@@ -45,7 +45,7 @@ export const getCheckoutQuoteAction = guards.action({ access: 'guestOrCustomer',
   if (!bag.lines.length) return { payablePaise: 0, totalPaise: 0, discountPaise: 0, giftCardPaise: 0 };
   return orders.quoteCheckout(
     bag.lines.map((l) => ({ productUuid: l.productUuid, variantId: l.variantId, unitPaise: l.unitPaise, qty: l.qty })),
-    { discountCode: input.discountCode, giftCardCode: input.giftCardCode, speed: input.speed, method: input.method },
+    { ...(input.discountCode !== undefined ? { discountCode: input.discountCode } : {}), ...(input.giftCardCode !== undefined ? { giftCardCode: input.giftCardCode } : {}), speed: input.speed, method: input.method },
   );
 });
 
@@ -81,4 +81,4 @@ export const confirmPaymentAction = guards.action({
 export const getCheckoutStatusAction = guards.action({
   access: 'guestOrCustomer',
   input: z.object({ orderNumber: z.string().trim().max(30), receipt: z.string().optional() }),
-}, ({ input, ctx }) => orders.getOrderForViewer(input.orderNumber, { userId: ctx.user?.id ?? null, receipt: input.receipt }));
+}, ({ input, ctx }) => orders.getOrderForViewer(input.orderNumber, { userId: ctx.user?.id ?? null, ...(input.receipt !== undefined ? { receipt: input.receipt } : {}) }));

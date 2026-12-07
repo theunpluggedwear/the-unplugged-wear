@@ -36,9 +36,9 @@ export interface ChecklistItem {
   route: string;
   purpose: string;
   status: PageStatus;
-  notes?: string;
-  isCustom?: boolean;
-  image?: string;
+  notes?: string | undefined;
+  isCustom?: boolean | undefined;
+  image?: string | undefined;
 }
 
 export const HOSTED_BASE_URL = 'https://tuw-storefront.vercel.app';

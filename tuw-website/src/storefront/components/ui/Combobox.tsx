@@ -10,13 +10,13 @@ export interface ComboboxProps {
   value: string;
   options: string[];
   onChange: (value: string) => void;
-  placeholder?: string;
-  allowCustom?: boolean;
-  error?: string;
-  required?: boolean;
-  inputClassName?: string;
-  emptyText?: string;
-  labelClassName?: string;
+  placeholder?: string | undefined;
+  allowCustom?: boolean | undefined;
+  error?: string | undefined;
+  required?: boolean | undefined;
+  inputClassName?: string | undefined;
+  emptyText?: string | undefined;
+  labelClassName?: string | undefined;
 }
 
 export default function Combobox({

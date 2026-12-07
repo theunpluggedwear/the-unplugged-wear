@@ -6,9 +6,9 @@ import { ProductRadioGroup } from '@storefront/lib/types';
 
 export interface RadioOptionSelectorProps {
   group: ProductRadioGroup;
-  selectedValue?: string;
+  selectedValue?: string | undefined;
   onSelect: (optionId: string) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export default function RadioOptionSelector({

@@ -11,10 +11,10 @@ export interface SelectOption {
 
 export interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
   options: SelectOption[];
-  label?: string;
-  error?: string;
-  helperText?: string;
-  onChange?: (value: string) => void;
+  label?: string | undefined;
+  error?: string | undefined;
+  helperText?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
 }
 
 export default function Select({
