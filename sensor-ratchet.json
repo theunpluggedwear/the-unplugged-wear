@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-07T15:26:57.791Z",
+  "generatedAt": "2026-12-07T18:37:31.766Z",
   "totals": {
-    "complexity": 254,
+    "complexity": 246,
     "max-depth": 25,
-    "max-lines-per-function": 262,
-    "no-nested-ternary": 263,
-    "sonarjs/cognitive-complexity": 115,
-    "@typescript-eslint/no-unnecessary-condition": 102,
+    "max-lines-per-function": 259,
+    "no-nested-ternary": 262,
+    "sonarjs/cognitive-complexity": 113,
+    "@typescript-eslint/no-unnecessary-condition": 100,
     "@typescript-eslint/no-floating-promises": 242,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 79150
+    "loc": 79401
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -574,15 +574,103 @@
       "loc": 160
     },
     "packages/heart/src/modules/catalog/admin.ts": {
-      "complexity": 8,
+      "complexity": 0,
       "max-depth": 0,
-      "max-lines-per-function": 3,
-      "no-nested-ternary": 1,
-      "sonarjs/cognitive-complexity": 2,
-      "@typescript-eslint/no-unnecessary-condition": 2,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 650
+      "loc": 10
+    },
+    "packages/heart/src/modules/catalog/adminCart.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 78
+    },
+    "packages/heart/src/modules/catalog/adminCategories.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 61
+    },
+    "packages/heart/src/modules/catalog/adminCollections.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 82
+    },
+    "packages/heart/src/modules/catalog/adminDiscounts.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 24
+    },
+    "packages/heart/src/modules/catalog/adminProducts.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 269
+    },
+    "packages/heart/src/modules/catalog/adminSearch.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 24
+    },
+    "packages/heart/src/modules/catalog/adminShared.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 29
+    },
+    "packages/heart/src/modules/catalog/adminWrite.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 324
     },
     "packages/heart/src/modules/catalog/catalog.int.test.ts": {
       "complexity": 0,
