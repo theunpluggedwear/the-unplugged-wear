@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-07T13:50:47.762Z",
+  "generatedAt": "2026-12-07T15:26:57.791Z",
   "totals": {
-    "complexity": 259,
+    "complexity": 254,
     "max-depth": 25,
-    "max-lines-per-function": 264,
-    "no-nested-ternary": 269,
-    "sonarjs/cognitive-complexity": 117,
-    "@typescript-eslint/no-unnecessary-condition": 108,
-    "@typescript-eslint/no-floating-promises": 243,
+    "max-lines-per-function": 262,
+    "no-nested-ternary": 263,
+    "sonarjs/cognitive-complexity": 115,
+    "@typescript-eslint/no-unnecessary-condition": 102,
+    "@typescript-eslint/no-floating-promises": 242,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 78429
+    "loc": 79150
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -6106,6 +6106,50 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 1625
     },
+    "tuw-website/src/app/checkout/AddressFields.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 211
+    },
+    "tuw-website/src/app/checkout/AddressStep.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 139
+    },
+    "tuw-website/src/app/checkout/CartStep.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 242
+    },
+    "tuw-website/src/app/checkout/CheckoutStepper.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 84
+    },
     "tuw-website/src/app/checkout/layout.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -6117,16 +6161,38 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 26
     },
-    "tuw-website/src/app/checkout/page.tsx": {
-      "complexity": 5,
+    "tuw-website/src/app/checkout/OrderSummary.tsx": {
+      "complexity": 0,
       "max-depth": 0,
-      "max-lines-per-function": 3,
-      "no-nested-ternary": 6,
-      "sonarjs/cognitive-complexity": 2,
-      "@typescript-eslint/no-unnecessary-condition": 6,
-      "@typescript-eslint/no-floating-promises": 1,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 1309
+      "loc": 482
+    },
+    "tuw-website/src/app/checkout/page.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 1,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 316
+    },
+    "tuw-website/src/app/checkout/PaymentStep.tsx": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 67
     },
     "tuw-website/src/app/checkout/success/layout.tsx": {
       "complexity": 0,
@@ -6149,6 +6215,39 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 371
+    },
+    "tuw-website/src/app/checkout/useCheckoutAddress.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 212
+    },
+    "tuw-website/src/app/checkout/useCheckoutTotals.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 135
+    },
+    "tuw-website/src/app/checkout/usePlaceOrder.ts": {
+      "complexity": 0,
+      "max-depth": 0,
+      "max-lines-per-function": 0,
+      "no-nested-ternary": 0,
+      "sonarjs/cognitive-complexity": 0,
+      "@typescript-eslint/no-unnecessary-condition": 0,
+      "@typescript-eslint/no-floating-promises": 0,
+      "@typescript-eslint/switch-exhaustiveness-check": 0,
+      "loc": 142
     },
     "tuw-website/src/app/collections/[slug]/layout.tsx": {
       "complexity": 0,

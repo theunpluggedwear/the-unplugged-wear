@@ -252,7 +252,11 @@ describe('Deterministic local fonts (Windows == macOS)', () => {
     assert.ok(cssContent.includes('.tuw-droplet-swatch'), 'globals.css must define .tuw-droplet-swatch');
 
     // Figma Canonical Checkout Invariants (media_1793276628297_7100bb4c.png)
-    const checkoutContent = readFileSync(join(repoRoot, 'src/app/checkout/page.tsx'), 'utf8');
+    const checkoutContent = [
+      'src/app/checkout/page.tsx',
+      'src/app/checkout/OrderSummary.tsx',
+      'src/app/checkout/CheckoutStepper.tsx',
+    ].map((f) => readFileSync(join(repoRoot, f), 'utf8')).join('\n');
     const paymentContent = readFileSync(join(repoRoot, 'src/storefront/components/commerce/PaymentSimulationPanel.tsx'), 'utf8');
 
     assert.ok(!checkoutContent.includes('#7539FF'), 'checkout/page.tsx must not contain admin purple #7539FF');
@@ -282,7 +286,7 @@ describe('Demo sign-in and checkout flow', () => {
   });
 
   test('express delivery replaces the standard fee instead of adding to it', () => {
-    const checkout = read('src/app/checkout/page.tsx');
+    const checkout = read('src/app/checkout/useCheckoutTotals.ts');
     assert.ok(checkout.includes("deliverySpeed === 'express' ? EXPRESS_FEE : shippingFee"), 'one delivery fee is chosen');
     assert.ok(!/total \+ \(deliverySpeed/.test(checkout), 'express must not be added on top of the total');
     // Same arithmetic as the page: ₹2,399 tee below the free-shipping threshold.
