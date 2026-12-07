@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildIntroBootstrapScript } from '../src/storefront/lib/intro.ts';
-import { INTRO_TOTAL_MS } from '../src/storefront/lib/intro-machine.ts';
+import { INTRO_TOTAL_MS } from '../src/storefront/lib/intro.ts';
 
 /**
  * Brand-intro lifecycle guardrails. The intro is a server-rendered,

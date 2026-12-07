@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import TuwEmblem from './TuwEmblem';
-import { buildIntroBootstrapScript } from '@storefront/lib/intro';
 import {
+  buildIntroBootstrapScript,
   INTRO_DELAYS,
   INTRO_EMBLEM_DURATION_MS,
   INTRO_LETTER_DURATION_MS,
@@ -9,7 +9,7 @@ import {
   INTRO_SHUTTER_DURATION_MS,
   INTRO_TAGLINE_DURATION_MS,
   INTRO_TOTAL_MS,
-} from '@storefront/lib/intro-machine';
+} from '@storefront/lib/intro';
 
 // Server-rendered brand introduction. The choreography (emblem bloom,
 // staggered letters, tagline, shutter reveal) is CSS keyframes driven by

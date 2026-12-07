@@ -8,7 +8,7 @@ import {
   INTRO_LETTER_DURATION_MS,
   INTRO_SHUTTER_DURATION_MS,
   INTRO_TOTAL_MS,
-} from '../src/storefront/lib/intro-machine.ts';
+} from '../src/storefront/lib/intro.ts';
 
 test('purchase feedback has one active reason', () => {
   assert.deepEqual(purchaseReducer({ kind: 'idle' }, { type: 'ADD' }), { kind: 'added' });
