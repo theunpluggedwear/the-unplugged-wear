@@ -1,13 +1,6 @@
 'use client';
 
-import React, {
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, X } from 'lucide-react';
 import { usePopoverAnimation } from '@/hooks/usePopoverAnimation';
 import Checkbox from './Checkbox';
@@ -15,11 +8,8 @@ import Checkbox from './Checkbox';
 export interface SearchableSelectOption {
   value: string;
   label: string;
-  
   description?: string;
-  
   meta?: string;
-  
   keywords?: string;
   disabled?: boolean;
 }
@@ -29,18 +19,14 @@ interface CommonProps {
   label?: string;
   helperText?: string;
   error?: string;
-  
   required?: boolean;
   placeholder?: string;
-  
   searchPlaceholder?: string;
   emptyText?: string;
-  
   searchable?: boolean;
   disabled?: boolean;
   fullWidth?: boolean;
   ariaLabel?: string;
-  
   maxListHeight?: number;
 }
 
@@ -50,43 +36,118 @@ interface CoreProps extends CommonProps {
   onSelectedChange: (next: string[]) => void;
 }
 
+const TEXT_PRIMARY = 'var(--tuw-text-primary, #262626)';
+const TEXT_SECONDARY = 'var(--tuw-text-secondary, #5D6772)';
+
 const labelStyle: React.CSSProperties = {
   fontSize: 'var(--tuw-field-label-size, 14px)',
   fontWeight: 'var(--tuw-field-label-weight, 500)',
-  color: 'var(--tuw-text-primary, #262626)',
+  color: TEXT_PRIMARY,
   fontFamily: 'var(--font-main)',
 };
 
-const hintStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: 'var(--tuw-text-secondary, #5D6772)',
-  fontFamily: 'var(--font-main)',
-  marginTop: 2,
+const hintStyle: React.CSSProperties = { fontSize: 12, color: TEXT_SECONDARY, fontFamily: 'var(--font-main)', marginTop: 2 };
+const errorStyle: React.CSSProperties = { ...hintStyle, fontWeight: 500, color: 'var(--tuw-text-error, #C91818)' };
+
+const ellipsis: React.CSSProperties = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const secondaryText: React.CSSProperties = { fontSize: 12, color: TEXT_SECONDARY };
+
+const chipStyle: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: '100%', padding: '2px 3px 2px 8px', borderRadius: 999,
+  border: '1px solid var(--tuw-border-subtle, #E5E7EB)', backgroundColor: 'var(--tuw-bg-canvas, #F7F8F9)',
+  fontSize: 12, fontWeight: 500, color: TEXT_PRIMARY,
 };
 
-const errorStyle: React.CSSProperties = {
-  ...hintStyle,
-  fontWeight: 500,
-  color: 'var(--tuw-text-error, #C91818)',
+const chipRemoveStyle: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 16, height: 16, padding: 0,
+  border: 'none', borderRadius: '50%', backgroundColor: 'transparent', color: TEXT_SECONDARY, cursor: 'pointer',
 };
+
+const moreChipStyle: React.CSSProperties = {
+  padding: '2px 8px', borderRadius: 999, backgroundColor: 'var(--tuw-bg-surface-subtle, #F1F3F5)',
+  fontSize: 12, fontWeight: 600, color: TEXT_SECONDARY,
+};
+
+const footerStyle: React.CSSProperties = {
+  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '8px 12px',
+  borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)', flexShrink: 0,
+};
+
+const footerClearStyle: React.CSSProperties = {
+  padding: 0, border: 'none', background: 'transparent', fontSize: 12, fontWeight: 600,
+  fontFamily: 'var(--font-main)', color: 'var(--tuw-action-primary, #7539FF)', cursor: 'pointer',
+};
+
+const backdropStyle: React.CSSProperties = { position: 'fixed', inset: 0, zIndex: 40, cursor: 'default' };
+
+const popoverShellStyle: React.CSSProperties = {
+  zIndex: 50, maxHeight: 'min(420px, calc(100vh - 32px))', display: 'flex', flexDirection: 'column',
+  borderRadius: 'var(--tuw-radius-card, 12px)', border: '1px solid var(--tuw-border-subtle, #E5E7EB)',
+  backgroundColor: 'var(--tuw-bg-surface, #FFFFFF)',
+  boxShadow: '0 12px 32px rgba(23, 28, 51, 0.16), 0 2px 6px rgba(23, 28, 51, 0.08)',
+  overflow: 'hidden', willChange: 'opacity, transform', transform: 'translateZ(0)',
+};
+
+const optionTextStyle: React.CSSProperties = { fontSize: 13, fontWeight: 500, color: TEXT_PRIMARY, ...ellipsis };
+const optionDescriptionStyle: React.CSSProperties = { ...secondaryText, ...ellipsis };
+
+function popoverAnimation(phase: string, opensUp: boolean): string {
+  if (phase === 'closing') return opensUp ? 'popoverOutUp 0.15s ease-in both' : 'popoverOut 0.15s ease-in both';
+  return opensUp ? 'popoverInUp 0.18s ease-out both' : 'popoverIn 0.18s ease-out both';
+}
+
+function triggerBorder(error?: string, focused?: boolean, open?: boolean): string {
+  if (error) return '1px solid var(--tuw-text-error, #C91818)';
+  return focused || open ? '1px solid var(--tuw-action-primary, #7539FF)' : '1px solid var(--tuw-border-control, #D1D5DB)';
+}
+
+function focusRing(error?: string, focused?: boolean, open?: boolean): string {
+  if (error) return '0 0 0 3px rgba(201, 24, 24, 0.12)';
+  return focused || open ? '0 0 0 3px rgba(117, 57, 255, 0.12)' : 'none';
+}
+
+function placeholderFor(open: boolean, searchable: boolean, hasSelection: boolean, placeholder: string, searchPlaceholder: string): string {
+  if (open) return searchable ? searchPlaceholder : placeholder;
+  return hasSelection ? '' : placeholder;
+}
+
+function inputValueFor(multiple: boolean, open: boolean, searchable: boolean, query: string, selectedLabel: string): string {
+  if (multiple) return query;
+  return open && searchable ? query : selectedLabel;
+}
+
+function inputColorFor(multiple: boolean, selectedCount: number, hasSelectedOption: boolean, query: string): string {
+  const hasValue = multiple ? selectedCount > 0 : hasSelectedOption;
+  return hasValue || query ? TEXT_PRIMARY : 'var(--tuw-text-tertiary, #9CA3AF)';
+}
+
+function optionBackground(selected: boolean, active: boolean): string {
+  if (selected) return 'var(--tuw-bg-selected, #F8F5FF)';
+  return active ? 'var(--tuw-bg-canvas, #F7F8F9)' : 'transparent';
+}
+
+function popoverStyleFor(
+  anchor: { top: number; bottom: number; left: number; width: number; vw: number; vh: number } | null,
+  phase: string,
+  estimatedHeight: number
+): React.CSSProperties {
+  if (!anchor) return { position: 'fixed', visibility: 'hidden' };
+  const opensUp = anchor.vh - anchor.bottom < estimatedHeight && anchor.top > anchor.vh - anchor.bottom;
+  const width = Math.max(220, Math.min(anchor.width, anchor.vw - 16));
+  return {
+    ...popoverShellStyle,
+    position: 'fixed',
+    ...(opensUp ? { bottom: Math.max(8, anchor.vh - anchor.top + 6) } : { top: anchor.bottom + 6 }),
+    left: Math.max(8, Math.min(anchor.left, anchor.vw - width - 8)),
+    width,
+    animation: popoverAnimation(phase, opensUp),
+  };
+}
 
 function SearchableSelectCore({
-  options,
-  selected,
-  onSelectedChange,
-  multiple,
-  label,
-  helperText,
-  error,
-  required = false,
-  placeholder = 'Select…',
-  searchPlaceholder = 'Search…',
-  emptyText = 'No matches found.',
-  searchable = false,
-  disabled = false,
-  fullWidth = true,
-  ariaLabel,
-  maxListHeight = 280,
+  options, selected, onSelectedChange, multiple, label, helperText, error, required = false,
+  placeholder = 'Select…', searchPlaceholder = 'Search…', emptyText = 'No matches found.',
+  searchable = false, disabled = false, fullWidth = true, ariaLabel, maxListHeight = 280,
 }: CoreProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -94,14 +155,7 @@ function SearchableSelectCore({
   const deferredQuery = useDeferredValue(query);
   const [activeIndex, setActiveIndex] = useState(0);
   const [focused, setFocused] = useState(false);
-  const [anchor, setAnchor] = useState<{
-    top: number;
-    bottom: number;
-    left: number;
-    width: number;
-    vw: number;
-    vh: number;
-  } | null>(null);
+  const [anchor, setAnchor] = useState<{ top: number; bottom: number; left: number; width: number; vw: number; vh: number } | null>(null);
 
   const triggerRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -109,11 +163,12 @@ function SearchableSelectCore({
   const skipRefocus = useRef(false);
   const popoverRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const lastQuery = useRef('');
   const generatedId = React.useId();
   const fieldId = `${generatedId}-field`;
   const messageId = `${generatedId}-message`;
   const listId = `${generatedId}-listbox`;
-  const message = error ?? helperText;
+  const message = error || helperText;
 
   const anim = usePopoverAnimation(open, () => {
     setQuery('');
@@ -123,10 +178,7 @@ function SearchableSelectCore({
   });
 
   const selectedOptions = useMemo(
-    () =>
-      selected
-        .map((id) => options.find((option) => option.value === id))
-        .filter((option): option is SearchableSelectOption => Boolean(option)),
+    () => selected.map((id) => options.find((option) => option.value === id)).filter((option): option is SearchableSelectOption => Boolean(option)),
     [selected, options]
   );
 
@@ -134,43 +186,23 @@ function SearchableSelectCore({
     const q = (queryDirty ? deferredQuery : '').trim().toLowerCase();
     if (!q) return options;
     return options.filter((option) =>
-      [option.label, option.description, option.meta, option.keywords]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(q)
+      [option.label, option.description, option.meta, option.keywords].filter(Boolean).join(' ').toLowerCase().includes(q)
     );
   }, [options, deferredQuery, queryDirty]);
 
-  
-  
   useEffect(() => {
-    setActiveIndex(0);
-  }, [queryDirty, deferredQuery]);
+    const q = queryDirty ? deferredQuery : '';
+    setActiveIndex((index) => (q !== lastQuery.current ? 0 : Math.min(Math.max(0, index), Math.max(0, filtered.length - 1))));
+    lastQuery.current = q;
+  }, [queryDirty, deferredQuery, filtered.length]);
 
-  useEffect(() => {
-    setActiveIndex((index) => Math.min(Math.max(0, index), Math.max(0, filtered.length - 1)));
-  }, [filtered.length]);
-
-  
-  
   const selectedKey = selected.join('\u0000');
   useEffect(() => {
     if (!open || !searchable || multiple) return;
     setQuery(selectedOptions[0]?.label ?? '');
     setQueryDirty(false);
-    
-    
   }, [selectedKey]);
 
-  
-  
-  useEffect(() => {
-    optionRefs.current.length = filtered.length;
-  }, [filtered.length]);
-
-  
-  
   useEffect(() => {
     if (!anim.visible) return;
     const handleScroll = (event: Event) => {
@@ -187,8 +219,6 @@ function SearchableSelectCore({
     };
   }, [anim.visible]);
 
-  
-  
   useEffect(() => {
     if (!anim.visible) return;
     const frame = requestAnimationFrame(() => {
@@ -201,27 +231,18 @@ function SearchableSelectCore({
     return () => cancelAnimationFrame(frame);
   }, [anim.visible]);
 
-  
   useEffect(() => {
     if (!anim.visible) return;
+    optionRefs.current.length = filtered.length;
     optionRefs.current[activeIndex]?.scrollIntoView({ block: 'nearest' });
-  }, [activeIndex, anim.visible]);
+  }, [activeIndex, anim.visible, filtered.length]);
 
   const isSelected = (value: string) => selected.includes(value);
 
   const openPopover = useCallback(() => {
     if (disabled || !triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
-    setAnchor({
-      top: rect.top,
-      bottom: rect.bottom,
-      left: rect.left,
-      width: rect.width,
-      vw: window.innerWidth,
-      vh: window.innerHeight,
-    });
-    
-    
+    setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, width: rect.width, vw: window.innerWidth, vh: window.innerHeight });
     const seed = !multiple && searchable ? selectedOptions[0]?.label ?? '' : '';
     selectAllOnOpen.current = seed !== '';
     setQuery(seed);
@@ -238,11 +259,7 @@ function SearchableSelectCore({
     (option: SearchableSelectOption) => {
       if (option.disabled) return;
       if (multiple) {
-        onSelectedChange(
-          isSelected(option.value)
-            ? selected.filter((value) => value !== option.value)
-            : [...selected, option.value]
-        );
+        onSelectedChange(isSelected(option.value) ? selected.filter((value) => value !== option.value) : [...selected, option.value]);
       } else {
         onSelectedChange([option.value]);
         setOpen(false);
@@ -251,41 +268,34 @@ function SearchableSelectCore({
     [multiple, onSelectedChange, selected]
   );
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    if (event.key === 'Escape') {
-      if (open) {
-        event.preventDefault();
-        
-        
-        event.stopPropagation();
-        setOpen(false);
+  const handleClosedKey = (event: React.KeyboardEvent<HTMLElement>) => {
+    const printable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    if (searchable && printable) {
+      event.preventDefault();
+      openPopover();
+      selectAllOnOpen.current = false;
+      if (event.key !== ' ') {
+        setQuery(event.key);
+        setQueryDirty(true);
       }
       return;
     }
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      openPopover();
+    }
+  };
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Escape') {
+      if (!open) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+      return;
+    }
     if (!open) {
-      const printable =
-        event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (searchable && printable) {
-        
-        event.preventDefault();
-        openPopover();
-        selectAllOnOpen.current = false;
-        if (event.key !== ' ') {
-          setQuery(event.key);
-          setQueryDirty(true);
-        }
-        return;
-      }
-      if (
-        event.key === 'Enter' ||
-        event.key === ' ' ||
-        event.key === 'ArrowDown' ||
-        event.key === 'ArrowUp'
-      ) {
-        event.preventDefault();
-        openPopover();
-      }
+      handleClosedKey(event);
       return;
     }
 
@@ -328,75 +338,19 @@ function SearchableSelectCore({
   };
 
   const estimatedHeight = maxListHeight + (multiple && selected.length > 0 ? 40 : 0) + 18;
-  const opensUp = anchor ? anchor.vh - anchor.bottom < estimatedHeight && anchor.top > anchor.vh - anchor.bottom : false;
-  const popoverWidth = anchor ? Math.max(220, Math.min(anchor.width, anchor.vw - 16)) : 220;
-
-  const popoverStyle: React.CSSProperties = anchor
-    ? {
-        position: 'fixed',
-        ...(opensUp
-          ? { bottom: Math.max(8, anchor.vh - anchor.top + 6) }
-          : { top: anchor.bottom + 6 }),
-        left: Math.max(8, Math.min(anchor.left, anchor.vw - popoverWidth - 8)),
-        width: popoverWidth,
-        zIndex: 50,
-        maxHeight: 'min(420px, calc(100vh - 32px))',
-        display: 'flex',
-        flexDirection: 'column',
-        borderRadius: 'var(--tuw-radius-card, 12px)',
-        border: '1px solid var(--tuw-border-subtle, #E5E7EB)',
-        backgroundColor: 'var(--tuw-bg-surface, #FFFFFF)',
-        boxShadow: '0 12px 32px rgba(23, 28, 51, 0.16), 0 2px 6px rgba(23, 28, 51, 0.08)',
-        overflow: 'hidden',
-        willChange: 'opacity, transform',
-        transform: 'translateZ(0)',
-        animation:
-          anim.phase === 'closing'
-            ? opensUp
-              ? 'popoverOutUp 0.15s ease-in both'
-              : 'popoverOut 0.15s ease-in both'
-            : opensUp
-              ? 'popoverInUp 0.18s ease-out both'
-              : 'popoverIn 0.18s ease-out both',
-      }
-    : { position: 'fixed', visibility: 'hidden' };
-
+  const popoverStyle = popoverStyleFor(anchor, anim.phase, estimatedHeight);
   const displayChips = multiple ? selectedOptions.slice(0, 3) : [];
   const hiddenChipCount = multiple ? Math.max(0, selectedOptions.length - displayChips.length) : 0;
+  const selectedLabel = selectedOptions[0]?.label ?? '';
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
-        width: fullWidth ? '100%' : 'auto',
-        minWidth: 0,
-      }}
-    >
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, width: fullWidth ? '100%' : 'auto', minWidth: 0 }}>
       {label ? (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            minWidth: 0,
-            minHeight: 'var(--tuw-field-label-row-height, 0px)',
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, minHeight: 'var(--tuw-field-label-row-height, 0px)' }}>
           <label htmlFor={fieldId} style={labelStyle}>
             {label}
             {required ? (
-              <span
-                aria-hidden="true"
-                style={{
-                  marginLeft: 4,
-                  color: 'var(--tuw-text-secondary, #5D6772)',
-                  fontWeight: 'var(--tuw-field-label-weight, 500)',
-                }}
-              >
-                *
-              </span>
+              <span aria-hidden="true" style={{ marginLeft: 4, color: TEXT_SECONDARY, fontWeight: 'var(--tuw-field-label-weight, 500)' }}>*</span>
             ) : null}
           </label>
         </div>
@@ -412,137 +366,53 @@ function SearchableSelectCore({
         }}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node)) setFocused(false);
+          if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
         }}
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10,
-          minHeight: 44,
-          backgroundColor: disabled
-            ? 'var(--tuw-bg-canvas, #F7F8F9)'
-            : 'var(--tuw-bg-surface, #FFFFFF)',
-          border: error
-            ? '1px solid var(--tuw-text-error, #C91818)'
-            : focused || open
-              ? '1px solid var(--tuw-action-primary, #7539FF)'
-              : '1px solid var(--tuw-border-control, #D1D5DB)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44,
+          backgroundColor: disabled ? 'var(--tuw-bg-canvas, #F7F8F9)' : 'var(--tuw-bg-surface, #FFFFFF)',
+          border: triggerBorder(error, focused, open),
           borderRadius: 'var(--tuw-radius-control, 8px)',
           padding: multiple ? '6px 10px 6px 12px' : '0 14px',
-          boxShadow: error
-            ? '0 0 0 3px rgba(201, 24, 24, 0.12)'
-            : focused || open
-              ? '0 0 0 3px rgba(117, 57, 255, 0.12)'
-              : 'none',
+          boxShadow: focusRing(error, focused, open),
           transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
-          boxSizing: 'border-box',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          outline: 'none',
+          boxSizing: 'border-box', cursor: disabled ? 'not-allowed' : 'pointer', outline: 'none',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            flexWrap: multiple ? 'wrap' : 'nowrap',
-            gap: 6,
-            minWidth: 0,
-            flex: 1,
-            padding: multiple ? '3px 0' : 0,
-          }}
-        >
-          {multiple ? (
-            selectedOptions.length === 0 ? null : (
-              <>
-                {displayChips.map((option) => (
-                  <span
-                    key={option.value}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      maxWidth: '100%',
-                      padding: '2px 3px 2px 8px',
-                      borderRadius: 999,
-                      border: '1px solid var(--tuw-border-subtle, #E5E7EB)',
-                      backgroundColor: 'var(--tuw-bg-canvas, #F7F8F9)',
-                      fontSize: 12,
-                      fontWeight: 500,
-                      color: 'var(--tuw-text-primary, #262626)',
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: multiple ? 'wrap' : 'nowrap', gap: 6, minWidth: 0, flex: 1, padding: multiple ? '3px 0' : 0 }}>
+          {multiple && selectedOptions.length > 0 ? (
+            <>
+              {displayChips.map((option) => (
+                <span key={option.value} style={chipStyle}>
+                  <span style={ellipsis}>{option.label}</span>
+                  <button
+                    type="button"
+                    aria-label={`Remove ${option.label}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelectedChange(selected.filter((value) => value !== option.value));
                     }}
+                    style={chipRemoveStyle}
                   >
-                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {option.label}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${option.label}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onSelectedChange(selected.filter((value) => value !== option.value));
-                      }}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 16,
-                        height: 16,
-                        padding: 0,
-                        border: 'none',
-                        borderRadius: '50%',
-                        backgroundColor: 'transparent',
-                        color: 'var(--tuw-text-secondary, #5D6772)',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <X size={11} />
-                    </button>
-                  </span>
-                ))}
-                {hiddenChipCount > 0 && (
-                  <span
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: 999,
-                      backgroundColor: 'var(--tuw-bg-surface-subtle, #F1F3F5)',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      color: 'var(--tuw-text-secondary, #5D6772)',
-                    }}
-                  >
-                    +{hiddenChipCount} more
-                  </span>
-                )}
-              </>
-            )
+                    <X size={11} />
+                  </button>
+                </span>
+              ))}
+              {hiddenChipCount > 0 && <span style={moreChipStyle}>+{hiddenChipCount} more</span>}
+            </>
           ) : null}
 
           <input
             id={fieldId}
             ref={fieldRef}
-            value={
-              multiple
-                ? query
-                : open && searchable
-                  ? query
-                  : selectedOptions[0]?.label ?? ''
-            }
+            value={inputValueFor(multiple, open, searchable, query, selectedLabel)}
             onChange={(event) => {
               if (!searchable) return;
               setQuery(event.target.value);
               setQueryDirty(true);
             }}
             onKeyDown={handleKeyDown}
-            placeholder={
-              open
-                ? searchable
-                  ? searchPlaceholder
-                  : placeholder
-                : selected.length > 0
-                  ? ''
-                  : placeholder
-            }
+            placeholder={placeholderFor(open, searchable, selected.length > 0, placeholder, searchPlaceholder)}
             readOnly={!searchable}
             disabled={disabled}
             role="combobox"
@@ -554,27 +424,14 @@ function SearchableSelectCore({
             aria-required={required || undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={message ? messageId : undefined}
-            aria-activedescendant={
-              open && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined
-            }
+            aria-activedescendant={open && filtered[activeIndex] ? `${listId}-option-${activeIndex}` : undefined}
             autoComplete="off"
             spellCheck={false}
             style={{
-              flex: 1,
-              minWidth: multiple ? 90 : 0,
-              height: multiple ? 24 : 42,
-              padding: 0,
-              border: 'none',
-              outline: 'none',
-              background: 'transparent',
-              fontFamily: 'var(--font-main)',
-              fontSize: 14,
-              color:
-                (multiple ? selected.length > 0 : Boolean(selectedOptions[0])) || query
-                  ? 'var(--tuw-text-primary, #262626)'
-                  : 'var(--tuw-text-tertiary, #9CA3AF)',
-              textOverflow: 'ellipsis',
-              cursor: disabled ? 'not-allowed' : searchable ? 'text' : 'pointer',
+              flex: 1, minWidth: multiple ? 90 : 0, height: multiple ? 24 : 42, padding: 0, border: 'none',
+              outline: 'none', background: 'transparent', fontFamily: 'var(--font-main)', fontSize: 14,
+              color: inputColorFor(multiple, selected.length, Boolean(selectedOptions[0]), query),
+              textOverflow: 'ellipsis', cursor: disabled ? 'not-allowed' : searchable ? 'text' : 'pointer',
             }}
           />
         </div>
@@ -587,32 +444,20 @@ function SearchableSelectCore({
             else openPopover();
           }}
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            color: 'var(--tuw-text-secondary, #5D6772)',
-            transform: open ? 'rotate(180deg)' : 'none',
-            transition: 'transform 0.15s ease',
-            flexShrink: 0,
-            cursor: disabled ? 'not-allowed' : 'pointer',
+            display: 'inline-flex', alignItems: 'center', color: TEXT_SECONDARY,
+            transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease',
+            flexShrink: 0, cursor: disabled ? 'not-allowed' : 'pointer',
           }}
         >
           <ChevronDown size={16} />
         </span>
       </div>
 
-      {error ? (
-        <span id={messageId} style={errorStyle}>{error}</span>
-      ) : helperText ? (
-        <span id={messageId} style={hintStyle}>{helperText}</span>
-      ) : null}
+      {message ? <span id={messageId} style={error ? errorStyle : hintStyle}>{message}</span> : null}
 
       {anim.visible && (
         <>
-          <div
-            aria-hidden="true"
-            onClick={close}
-            style={{ position: 'fixed', inset: 0, zIndex: 40, cursor: 'default' }}
-          />
+          <div aria-hidden="true" onClick={close} style={backdropStyle} />
           <div ref={popoverRef} style={popoverStyle} onClick={(event) => event.stopPropagation()}>
             <div
               id={listId}
@@ -620,34 +465,14 @@ function SearchableSelectCore({
               aria-multiselectable={multiple || undefined}
               aria-label={ariaLabel || label || 'Options'}
               tabIndex={-1}
-              style={{
-                maxHeight: maxListHeight,
-                overflowY: 'auto',
-                padding: 6,
-                outline: 'none',
-                flex: '1 1 auto',
-              }}
+              style={{ maxHeight: maxListHeight, overflowY: 'auto', padding: 6, outline: 'none', flex: '1 1 auto' }}
             >
               {filtered.length === 0 ? (
-                <div
-                  style={{
-                    padding: '20px 12px',
-                    textAlign: 'center',
-                    fontSize: 13,
-                    color: 'var(--tuw-text-secondary, #5D6772)',
-                  }}
-                >
-                  {emptyText}
-                </div>
+                <div style={{ padding: '20px 12px', textAlign: 'center', fontSize: 13, color: TEXT_SECONDARY }}>{emptyText}</div>
               ) : (
                 filtered.map((option, index) => {
                   const optionSelected = isSelected(option.value);
                   const active = index === activeIndex;
-                  const restingBg = optionSelected
-                    ? 'var(--tuw-bg-selected, #F8F5FF)'
-                    : active
-                      ? 'var(--tuw-bg-canvas, #F7F8F9)'
-                      : 'transparent';
                   return (
                     <div
                       key={option.value}
@@ -661,16 +486,11 @@ function SearchableSelectCore({
                       onClick={() => toggleValue(option)}
                       onMouseEnter={() => setActiveIndex(index)}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        padding: '8px 10px',
-                        borderRadius: 8,
-                        backgroundColor: restingBg,
+                        display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 8,
+                        backgroundColor: optionBackground(optionSelected, active),
                         opacity: option.disabled ? 0.5 : 1,
                         cursor: option.disabled ? 'not-allowed' : 'pointer',
-                        transition: 'background-color 0.1s ease',
-                        userSelect: 'none',
+                        transition: 'background-color 0.1s ease', userSelect: 'none',
                       }}
                     >
                       {multiple && (
@@ -685,45 +505,11 @@ function SearchableSelectCore({
                       )}
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0, flex: 1 }}>
-                        <span
-                          style={{
-                            fontSize: 13,
-                            fontWeight: optionSelected ? 600 : 500,
-                            color: 'var(--tuw-text-primary, #262626)',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {option.label}
-                        </span>
-                        {option.description && (
-                          <span
-                            style={{
-                              fontSize: 12,
-                              color: 'var(--tuw-text-secondary, #5D6772)',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {option.description}
-                          </span>
-                        )}
+                        <span style={{ ...optionTextStyle, fontWeight: optionSelected ? 600 : 500 }}>{option.label}</span>
+                        {option.description && <span style={optionDescriptionStyle}>{option.description}</span>}
                       </div>
 
-                      {option.meta && (
-                        <span
-                          style={{
-                            flexShrink: 0,
-                            fontSize: 12,
-                            color: 'var(--tuw-text-secondary, #5D6772)',
-                            fontVariantNumeric: 'tabular-nums',
-                          }}
-                        >
-                          {option.meta}
-                        </span>
-                      )}
+                      {option.meta && <span style={{ flexShrink: 0, ...secondaryText, fontVariantNumeric: 'tabular-nums' }}>{option.meta}</span>}
 
                       {!multiple && optionSelected && (
                         <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--tuw-action-primary, #7539FF)' }}>
@@ -737,36 +523,9 @@ function SearchableSelectCore({
             </div>
 
             {multiple && selected.length > 0 && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  padding: '8px 12px',
-                  borderTop: '1px solid var(--tuw-border-subtle, #E5E7EB)',
-                  flexShrink: 0,
-                }}
-              >
-                <span style={{ fontSize: 12, color: 'var(--tuw-text-secondary, #5D6772)' }}>
-                  {selected.length} selected
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onSelectedChange([])}
-                  style={{
-                    padding: 0,
-                    border: 'none',
-                    background: 'transparent',
-                    fontSize: 12,
-                    fontWeight: 600,
-                    fontFamily: 'var(--font-main)',
-                    color: 'var(--tuw-action-primary, #7539FF)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Clear
-                </button>
+              <div style={footerStyle}>
+                <span style={secondaryText}>{selected.length} selected</span>
+                <button type="button" onClick={() => onSelectedChange([])} style={footerClearStyle}>Clear</button>
               </div>
             )}
           </div>
@@ -798,7 +557,5 @@ export interface SearchableMultiSelectProps extends CommonProps {
 }
 
 export function SearchableMultiSelect({ value, onChange, ...props }: SearchableMultiSelectProps) {
-  return (
-    <SearchableSelectCore {...props} multiple selected={value} onSelectedChange={onChange} />
-  );
+  return <SearchableSelectCore {...props} multiple selected={value} onSelectedChange={onChange} />;
 }

@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-07T07:05:05.460Z",
+  "generatedAt": "2026-12-07T07:30:52.835Z",
   "totals": {
     "complexity": 266,
     "max-depth": 26,
-    "max-lines-per-function": 269,
-    "no-nested-ternary": 280,
-    "sonarjs/cognitive-complexity": 118,
+    "max-lines-per-function": 267,
+    "no-nested-ternary": 272,
+    "sonarjs/cognitive-complexity": 117,
     "@typescript-eslint/no-unnecessary-condition": 107,
     "@typescript-eslint/no-floating-promises": 242,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 79756
+    "loc": 79513
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -4635,13 +4635,13 @@
     "tuw-admin/src/components/ui/SearchableSelect.tsx": {
       "complexity": 3,
       "max-depth": 0,
-      "max-lines-per-function": 3,
-      "no-nested-ternary": 9,
-      "sonarjs/cognitive-complexity": 2,
+      "max-lines-per-function": 1,
+      "no-nested-ternary": 1,
+      "sonarjs/cognitive-complexity": 1,
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 805
+      "loc": 562
     },
     "tuw-admin/src/components/ui/Select.tsx": {
       "complexity": 1,
