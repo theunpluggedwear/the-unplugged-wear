@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T08:02:35.001Z",
+  "generatedAt": "2026-12-07T08:49:09.226Z",
   "totals": {
     "complexity": 266,
     "max-depth": 26,
@@ -7,9 +7,9 @@
     "no-nested-ternary": 272,
     "sonarjs/cognitive-complexity": 117,
     "@typescript-eslint/no-unnecessary-condition": 107,
-    "@typescript-eslint/no-floating-promises": 242,
+    "@typescript-eslint/no-floating-promises": 243,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 78426
+    "loc": 78443
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -657,9 +657,9 @@
       "no-nested-ternary": 0,
       "sonarjs/cognitive-complexity": 0,
       "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 7,
+      "@typescript-eslint/no-floating-promises": 8,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 79
+      "loc": 89
     },
     "packages/heart/src/modules/catalog/planner.ts": {
       "complexity": 2,
@@ -670,7 +670,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 249
+      "loc": 256
     },
     "packages/heart/src/modules/catalog/read.ts": {
       "complexity": 1,

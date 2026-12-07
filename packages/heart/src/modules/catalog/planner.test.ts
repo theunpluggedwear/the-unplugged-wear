@@ -76,3 +76,13 @@ test('placements stay product-level; a missing Category stays uncategorised', ()
   assert.equal(tee.category, undefined);
   assert.equal(groups.find((g) => g.key === 'code:ot01')!.category, 'Tees');
 });
+
+test('per-size costs override the row base price and bad entries are dropped', () => {
+  const { rows } = parseQikinkListing([row({ qikinkId: 9, sizes: 'S,M,3XL', basePriceINR: 750, sizePrices: { S: 759, M: 759, '3XL': 779, broken: 'x', free: 0 } })]);
+  const { groups } = groupImportRows(rows);
+  const cost = (option: string) => groups[0]!.variants.find((v) => v.option === option)!.costPaise;
+  assert.equal(cost('S'), 75900);
+  assert.equal(cost('3XL'), 77900);
+  assert.equal(rows[0]!.sizePrices?.broken, undefined);
+  assert.equal(rows[0]!.sizePrices?.free, undefined);
+});

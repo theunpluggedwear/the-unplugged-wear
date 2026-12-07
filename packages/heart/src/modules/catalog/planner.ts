@@ -9,6 +9,7 @@ export interface ImportSourceRow {
   sizes: string[];
   placements: string[];
   costPaise: number;
+  sizePrices?: Record<string, number>;
   weightG?: number;
   shippingWeightG?: number;
   dimensions?: string;
@@ -102,6 +103,11 @@ export function parseQikinkListing(rows: unknown[]): { rows: ImportSourceRow[]; 
     const tax = r.taxRatePercent === undefined || r.taxRatePercent === null || r.taxRatePercent === '' ? undefined : Number(r.taxRatePercent);
     if (tax !== undefined && !(Number.isFinite(tax) && tax >= 0 && tax <= 28)) return issues.push({ row: rowNo, field: 'taxRatePercent', message: 'Tax rate must be 0–28%.' });
     const serial = Number(r.qikinkId);
+    const sizePrices = Object.fromEntries(
+      Object.entries(r.sizePrices && typeof r.sizePrices === 'object' ? (r.sizePrices as Record<string, unknown>) : {})
+        .map(([size, value]) => [size, rupeesToPaise(value)] as const)
+        .filter((entry): entry is readonly [string, number] => entry[1] !== null && entry[1] > 0)
+    );
     out.push({
       rowNo,
       serialNo: Number.isInteger(serial) && serial > 0 ? serial : undefined,
@@ -112,6 +118,7 @@ export function parseQikinkListing(rows: unknown[]): { rows: ImportSourceRow[]; 
       sizes,
       placements: splitList(r.placements),
       costPaise: cost,
+      ...(Object.keys(sizePrices).length ? { sizePrices } : {}),
       weightG: optionalInt(r.weightGrams),
       shippingWeightG: optionalInt(r.shippingWeightGrams),
       dimensions: clean(String(r.packageDimensionsCm ?? '')) || undefined,
@@ -186,7 +193,7 @@ export function groupImportRows(rows: ImportSourceRow[]): { groups: ImportProduc
               continue;
             }
             seen.set(combo, row.rowNo);
-            variants.push({ color, option, costPaise: row.costPaise, weightG: row.weightG, shippingWeightG: row.shippingWeightG, dimensions: row.dimensions, rowNo: row.rowNo });
+            variants.push({ color, option, costPaise: row.sizePrices?.[option] ?? row.costPaise, weightG: row.weightG, shippingWeightG: row.shippingWeightG, dimensions: row.dimensions, rowNo: row.rowNo });
           }
         }
       }
