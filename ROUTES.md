@@ -62,7 +62,6 @@
 | `/policies/returns` | Returns & refunds policy. |
 | `/policies/shipping` | Shipping policy. |
 | `/policies/terms` | Terms of service. |
-| `/design-system` | Storefront design-system specimen. |
 | `/checklist` | Internal QA checklist (dev only). |
 
 Any other path renders the storefront not-found page through the `[...notfound]` catch-all.
@@ -163,7 +162,6 @@ Routes are relative to the panel's own origin (`:3024` or its own Vercel project
 | `/settings/fulfillment` | Qikink / Printrove settings. |
 | `/settings/notifications` | Customer order and dispatch triggers. |
 | `/settings/taxes` | Tax rules and GST settings. |
-| `/design-system` | Admin design-system specimen (Figma node `1:26969`). |
 
 ## 11. Redirects (`tuw-admin/next.config.ts`)
 

@@ -19,7 +19,7 @@ closes. How-to: `skills/seo`.
    `summary_large_image`.
 6. **Indexing** — private and transactional pages (`/account/*`, `/cart`,
    `/checkout/*`, `/track-order`, `/reset-password`, `/search`, dev pages
-   `/design-system`, `/checklist`) are `noindex`; public pages are never
+   `/checklist`) are `noindex`; public pages are never
    accidentally `noindex`.
 7. **Images** — every meaningful `<img>` / `next/image` has descriptive `alt`;
    decorative images have `alt=""`.

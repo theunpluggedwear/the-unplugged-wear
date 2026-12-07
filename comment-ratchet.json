@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T05:59:24.050Z",
-  "total": 2508,
+  "generatedAt": "2026-12-07T06:38:39.094Z",
+  "total": 2506,
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": 1,
     "packages/heart/src/integrations/email/index.ts": 1,
@@ -186,7 +186,6 @@
     "tuw-website/src/app/collections/[slug]/page.tsx": 2,
     "tuw-website/src/app/contact/layout.tsx": 2,
     "tuw-website/src/app/contact/page.tsx": 2,
-    "tuw-website/src/app/design-system/layout.tsx": 2,
     "tuw-website/src/app/forgot-password/layout.tsx": 1,
     "tuw-website/src/app/globals.css": 35,
     "tuw-website/src/app/layout.tsx": 7,

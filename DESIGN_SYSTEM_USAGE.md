@@ -1,7 +1,6 @@
 # TUW V2 Urbanist Design System Guide
 
-> **Design Source**: [Figma TUW File (Node 1:26969)](https://www.figma.com/design/WmpPcdGcXerVgqNpgr6Q6S/TUW?node-id=1-26969&p=f&t=G4MM3KfsMyZpS186-0)  
-> **Interactive Live Specimen**: [`/design-system`](http://localhost:3000/design-system)
+> **Design Source**: [Figma TUW File (Node 1:26969)](https://www.figma.com/design/WmpPcdGcXerVgqNpgr6Q6S/TUW?node-id=1-26969&p=f&t=G4MM3KfsMyZpS186-0)
 
 ---
 

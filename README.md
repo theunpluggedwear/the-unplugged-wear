@@ -122,10 +122,10 @@ The two packages deliberately keep separate design systems, so neither can inher
 tokens.
 
 * **Admin — Urbanist, 18 semantic roles**: canvas `#F7F8F9`, surface `#FFFFFF`, primary text
-  `#262626`, action primary `#7539FF`. Specimen at `/design-system` on port 3024.
+  `#262626`, action primary `#7539FF`.
 * **Storefront — Outfit, warm editorial palette**: ivory canvas `#FAF9F6`, charcoal text
   `#1A1A1A`, dark purchase CTA `#111111`, gold accent `#C8A96A`. Admin violet never appears in a
-  customer purchase flow. Specimen at `/design-system` on port 3007.
+  customer purchase flow.
 
 ---
 

@@ -53,8 +53,6 @@ export type { DrawerProps, DrawerView } from './Drawer';
 export { default as Tabs } from './Tabs';
 export type { TabsProps, TabItem } from './Tabs';
 
-export { default as Breadcrumb } from './Breadcrumb';
-export type { BreadcrumbProps, BreadcrumbItem } from './Breadcrumb';
 
 export { default as Pagination } from './Pagination';
 export type { PaginationProps } from './Pagination';
@@ -128,8 +126,6 @@ export type { HeroCardProps } from './HeroCard';
 export { default as ItemsRow } from './ItemsRow';
 export type { ItemsRowProps } from './ItemsRow';
 
-export { default as FormSelect } from './FormSelect';
-export type { FormSelectProps } from './FormSelect';
 
 export { default as MediaFrame } from './MediaFrame';
 export type { MediaFrameProps } from './MediaFrame';

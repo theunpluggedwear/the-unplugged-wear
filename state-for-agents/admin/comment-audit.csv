@@ -1216,8 +1216,6 @@ path,line,text,category,action,issue_or_adr
 "tuw-website/src/app/contact/layout.tsx","11","// The page reads the shopper session (use()), so it streams inside Suspense.","UNCLASSIFIED","",""
 "tuw-website/src/app/contact/page.tsx","29","// Self-serve answers shown before the form, so most questions never need a message.","UNCLASSIFIED","",""
 "tuw-website/src/app/contact/page.tsx","61","// Signed-in shoppers don't retype their details (only fills empty fields).","UNCLASSIFIED","",""
-"tuw-website/src/app/design-system/layout.tsx","5","// Internal QA page: available in development, or on a deployment that sets","UNCLASSIFIED","",""
-"tuw-website/src/app/design-system/layout.tsx","6","// TUW_INTERNAL_PAGES=1 at build time (these pages prerender). Hidden (404) otherwise.","UNCLASSIFIED","",""
 "tuw-website/src/app/forgot-password/layout.tsx","4","// Private page: kept out of search results.","UNCLASSIFIED","",""
 "tuw-website/src/app/globals.css","3","/* ============================================================","UNCLASSIFIED","",""
 "tuw-website/src/app/globals.css","16","/* Figma Node 82:5702 Color Style Foundation */","UNCLASSIFIED","",""

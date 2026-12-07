@@ -69,7 +69,6 @@ module.exports = {
     { path: '/settings/notifications' },
     { path: '/settings/fulfillment' },
     { path: '/settings/attributes' },
-    { path: '/design-system' }, // primitive inventory: buttons, inputs, cards
     { path: '/access-denied' },
   ],
 

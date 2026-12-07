@@ -55,7 +55,6 @@ Every storefront route is deployed live, pre-rendered with zero runtime external
 | 3 | [**`/register`**](https://tuw-storefront.vercel.app/register) | **Customer Registration** | Standalone pixel-perfect registration screen matching Figma Node `233:11647` with lifestyle hero imagery and form validation. | 🟢 Live |
 | 4 | [**`/forgot-password`**](https://tuw-storefront.vercel.app/forgot-password) | **Forgot Password** | Secure password reset request flow with email validation and simulated recovery dispatch. | 🟢 Live |
 | 5 | [**`/reset-password`**](https://tuw-storefront.vercel.app/reset-password) | **Reset Password** | New password confirmation view with token validation and security guidelines. | 🟢 Live |
-| 6 | [**`/design-system`**](https://tuw-storefront.vercel.app/design-system) | **Design System Specimen** | Interactive specimen showcasing Outfit typography, 3-tier color tokens, 1612×529 auto-layout frame metrics, and UI component catalog. | 🟢 Live |
 | 7 | [**`/shop`**](https://tuw-storefront.vercel.app/shop) | **Catalog & Shop** | Complete product browsing with desktop FilterBar, mobile slide-over filter drawer, sort dropdown, and active filter pills. | 🟢 Live |
 | 8 | [**`/products/[slug]`**](https://tuw-storefront.vercel.app/products/monolith-heavyweight-hoodie-vintage-black) | **Product Detail Page (PDP)** | Architectural PDP with thumbnail gallery, interactive color/size selectors, stock counters, accordions, and customer reviews. | 🟢 Live |
 | 9 | [**`/collections`**](https://tuw-storefront.vercel.app/collections) | **Capsule Collections** | Seasonal slow-fashion capsule overview with high-res lookbook banners and garment counts. | 🟢 Live |
@@ -171,7 +170,7 @@ another.
 
 ### Internal QA pages
 
-`/design-system` and `/checklist` are internal tools. They work in `pnpm run dev`, and return 404 in production builds. They are prerendered, so to keep them on a deployment the variable must be set when building (on Vercel, add it as a project environment variable):
+`/checklist` is an internal tool. It works in `pnpm run dev`, and returns 404 in production builds. They are prerendered, so to keep them on a deployment the variable must be set when building (on Vercel, add it as a project environment variable):
 
 ```bash
 TUW_INTERNAL_PAGES=1 pnpm run build

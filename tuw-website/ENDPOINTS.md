@@ -77,7 +77,6 @@
 | Route | Local URL | Source File | Description |
 | :--- | :--- | :--- | :--- |
 | `/checklist` | [http://localhost:3007/checklist](http://localhost:3007/checklist) | `src/app/checklist/page.tsx` | Interactive page progress tracker: mark pages as Done/In Progress/Not Done, add custom pages, edit review notes, and live jump to routes. |
-| `/design-system` | [http://localhost:3007/design-system](http://localhost:3007/design-system) | `src/app/design-system/page.tsx` | Live UI component library: color palettes, typography scale, buttons, badges, drawers, and form controls. |
 
 
 ---

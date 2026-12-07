@@ -46,7 +46,6 @@ pnpm run start
   * `.tuw-type-caption-default` (12px / 400)
 * **Tabular Numerals**: `.tuw-tabular-nums` applied to right-aligned currency columns, counts, and financial tables.
 * **18 Semantic Color Roles**: Canvas (`#F7F8F9`), Surface (`#FFFFFF`), Primary Text (`#262626`), Secondary Text (`#5D6772`), Subtle Border (`#E2E4E6`), Control Border (`#90979F`), Action Primary (`#7539FF`), Action Hover (`#6025DB`), Selected (`#F8F5FF`), On-Primary (`#FFFFFF`), Info (`#175CD3` / `#F4F9FE`), Success (`#187343` / `#F4FBF7`), Warning (`#856300` / `#FEFBF5`), Error (`#C91818` / `#FEF4F4`).
-* **Interactive Design System Specimen**: Available in the app at [`/design-system`](file:///d:/unplugg/tuw-admin/src/app/(dashboard)/design-system/page.tsx).
 
 ---
 
@@ -114,4 +113,3 @@ All 19 components are implemented with zero cross-app dependencies:
 * **`/support`**: Ticket resolution inbox
 * **`/help`**: Canonical redirect to `/support`
 * **`/settings`**, **`/settings/*`**: General, Brand, Shipping, Payments, Fulfillment, Notifications, Taxes
-* **`/design-system`**: Interactive live token specimen (Figma Node `1:26969`)

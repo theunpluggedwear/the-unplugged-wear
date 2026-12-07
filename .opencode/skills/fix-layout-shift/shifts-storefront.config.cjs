@@ -56,7 +56,6 @@ module.exports = {
     { path: '/gift-cards/balance' },
     { path: '/track-order' },
     { path: '/checklist' },
-    { path: '/design-system' }, // primitive inventory: buttons, inputs, cards
     { path: '/login' },
     { path: '/register' },
     { path: '/forgot-password' },

@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-07T06:01:27.698Z",
+  "generatedAt": "2026-12-07T06:40:55.819Z",
   "totals": {
-    "complexity": 267,
+    "complexity": 266,
     "max-depth": 26,
-    "max-lines-per-function": 273,
-    "no-nested-ternary": 283,
-    "sonarjs/cognitive-complexity": 119,
-    "@typescript-eslint/no-unnecessary-condition": 108,
-    "@typescript-eslint/no-floating-promises": 244,
+    "max-lines-per-function": 269,
+    "no-nested-ternary": 280,
+    "sonarjs/cognitive-complexity": 118,
+    "@typescript-eslint/no-unnecessary-condition": 107,
+    "@typescript-eslint/no-floating-promises": 242,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 80838
+    "loc": 79758
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -2487,28 +2487,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 41
     },
-    "tuw-admin/src/app/(dashboard)/design-system/DesignSystemView.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 2,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 1,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 509
-    },
-    "tuw-admin/src/app/(dashboard)/design-system/page.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 8
-    },
     "tuw-admin/src/app/(dashboard)/designs/_components/DesignsManager.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -4324,17 +4302,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 92
     },
-    "tuw-admin/src/components/ui/Breadcrumb.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 53
-    },
     "tuw-admin/src/components/ui/Button.tsx": {
       "complexity": 0,
       "max-depth": 0,
@@ -4456,17 +4423,6 @@
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 89
     },
-    "tuw-admin/src/components/ui/FormSelect.tsx": {
-      "complexity": 1,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 3,
-      "sonarjs/cognitive-complexity": 1,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 159
-    },
     "tuw-admin/src/components/ui/FormTextarea.tsx": {
       "complexity": 1,
       "max-depth": 0,
@@ -4520,7 +4476,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 146
+      "loc": 142
     },
     "tuw-admin/src/components/ui/InfoTooltip.tsx": {
       "complexity": 0,
@@ -6138,28 +6094,6 @@
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
       "loc": 48
-    },
-    "tuw-website/src/app/design-system/layout.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 0,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 0,
-      "@typescript-eslint/no-floating-promises": 0,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 18
-    },
-    "tuw-website/src/app/design-system/page.tsx": {
-      "complexity": 0,
-      "max-depth": 0,
-      "max-lines-per-function": 1,
-      "no-nested-ternary": 0,
-      "sonarjs/cognitive-complexity": 0,
-      "@typescript-eslint/no-unnecessary-condition": 1,
-      "@typescript-eslint/no-floating-promises": 1,
-      "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 329
     },
     "tuw-website/src/app/error.tsx": {
       "complexity": 0,

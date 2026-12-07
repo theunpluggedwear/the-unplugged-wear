@@ -171,7 +171,6 @@ describe('Homepage typography roles (weight & size only)', () => {
     const usage = read('DESIGN_SYSTEM_USAGE.md');
     // Agent state lives at the repo root, split per surface.
     const skill = read('../state-for-agents/storefront/skills/design-system/SKILL.md');
-    const specimen = read('src/app/design-system/page.tsx');
 
     for (const doc of [designSystem, usage, skill]) {
       assert.ok(doc.includes('28–48px'), 'docs must publish the 28-48px section H2 range');
@@ -181,11 +180,6 @@ describe('Homepage typography roles (weight & size only)', () => {
     assert.ok(designSystem.includes('Storefront homepage type roles'), 'DESIGN_SYSTEM.md must document the homepage roles');
     assert.ok(designSystem.includes(H2_SIZE), 'DESIGN_SYSTEM.md must publish the exact H2 clamp');
     assert.ok(designSystem.includes('Product Recommendations | 18px (frozen'), 'DESIGN_SYSTEM.md must keep the frozen Recommendations description');
-
-    assert.ok(!specimen.includes('800 (ExtraBold)'), 'type specimen must not advertise 800');
-    assert.ok(!specimen.includes('700 (Bold)'), 'type specimen must not advertise 700');
-    assert.ok(specimen.includes('28–40px'), 'type specimen must advertise the 28-40px hero display');
-    assert.ok(specimen.includes('500 (Medium)'), 'type specimen must advertise weight 500');
   });
 });
 

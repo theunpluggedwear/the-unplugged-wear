@@ -201,7 +201,7 @@ built-in sandbox/simulator active when blank.
 | `PAYMENT_PROVIDER` | yes | yes | no | explicit gateway override; blank uses admin registry | both apps; setting it disables staff switching |
 | `INVOICE_PROVIDER` | yes | yes | no | explicit invoice adapter override | both apps; blank uses admin registry |
 | `FULFILLMENT_SUBMIT_ENABLED` | yes | — | no | kill switch; `false` blocks partner submission | admin only |
-| `TUW_INTERNAL_PAGES` | - | yes | no | build-time flag: `1` exposes `/checklist` and `/design-system` in production | website only; leave unset in deployed builds |
+| `TUW_INTERNAL_PAGES` | - | yes | no | build-time flag: `1` exposes `/checklist` in production | website only; leave unset in deployed builds |
 | `NEXT_PUBLIC_MEDIA_BASE_URL` | - | yes | no | optional media origin prefix for storefront videos/posters; blank serves same-origin `/videos` | website only; public env, set at build time |
 | `VERCEL_ENV` | - | yes | no | platform deployment environment (`production` / `preview` / `development`); preview deployments emit robots disallow-all | set by Vercel, never by hand |
 | `NODE_ENV` | managed | managed | yes | set by Next.js / Vercel, never by hand | - |
