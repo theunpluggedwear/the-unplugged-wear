@@ -6,10 +6,6 @@ import { toRupees, toPaise } from '../../platform/money/index.ts';
 import { AppError } from '../../platform/errors/index.ts';
 import { postWalletEntry } from './wallet.ts';
 
-// COD money coming back (DOC/backend/16 §5). The courier collects cash, the
-// provider pays it to our bank or wallet in one transfer; each transfer is a
-// row and every parcel it settles points at it, so "which COD orders are still
-// unremitted?" is a query, not a spreadsheet.
 
 export interface RemittanceRow {
   id: string;

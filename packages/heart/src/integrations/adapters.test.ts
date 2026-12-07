@@ -1,4 +1,3 @@
-// Unit tests for the mock adapters (no database).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mockGateway } from './payments/adapters.ts';

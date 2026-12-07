@@ -8,14 +8,9 @@ import { afterCancel } from './checkout.ts';
 import type { OrderStatus } from './read.ts';
 import { ORDER_TRANSITIONS } from '../../platform/status/index.ts';
 
-// Staff side of orders (DOC/backend/06). Lists are filtered and paged in SQL,
-// so the screen stays fast however many orders there are. A status change is
-// one conditional UPDATE plus its history row: two staff clicking at once
-// change it once, and a change the order is not ready for is refused.
 
 export type AdminOrderTab = 'all' | 'unfulfilled' | 'unpaid' | 'cancelled' | 'finished';
 
-/** Who may move an order where. Refunds and fulfilment sync drive the rest. */
 export const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = ORDER_TRANSITIONS as Record<OrderStatus, OrderStatus[]>;
 
 export interface AdminOrderRow {
@@ -36,7 +31,6 @@ export interface AdminOrderRow {
 }
 
 export interface AdminOrderDetail extends AdminOrderRow {
-  /** Provider-hosted payment invoice, when one was issued. */
   invoiceUrl: string | null;
   lines: { id: string; title: string; variant: string; qty: number; unitPaise: number; sku: string; image: string | null }[];
   subtotalPaise: number;

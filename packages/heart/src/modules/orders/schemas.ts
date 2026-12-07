@@ -14,9 +14,7 @@ export const shippingAddress = z.object({
 });
 export type ShippingAddress = z.infer<typeof shippingAddress>;
 
-/** Checkout form. Lines come from the bag on the server, never from here. */
 export const placeOrder = z.object({
-  /** One per checkout attempt, reused on retries: the same key returns the same order. */
   checkoutKey: z.string().uuid('Reload the page and try again'),
   email: z.string().trim().toLowerCase().email('Enter a valid email address').max(255).optional(),
   shippingAddress,
@@ -24,12 +22,10 @@ export const placeOrder = z.object({
   method: z.enum(['card', 'upi', 'cod']),
   discountCode: z.string().trim().toUpperCase().max(50).optional(),
   giftCardCode: z.string().trim().max(64).optional(),
-  /** Live payment already captured through the provider before order placement. */
   prepaid: z.object({
     providerOrderId: z.string().trim().max(150),
     providerPaymentId: z.string().trim().max(150),
   }).optional(),
-  /** Demo gateway only: exercise the decline path. */
   simulate: z.literal('decline').optional(),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrder>;
@@ -75,9 +71,7 @@ export const refundIssue = z.object({
   amount: rupees.refine((v) => v > 0, 'Enter an amount above zero'),
   reason: z.string().trim().min(3, 'Give a reason for the refund').max(255),
   method: z.enum(['source', 'upi', 'bank_transfer']),
-  /** UPI id or bank account for a cash-on-delivery payout; only a masked copy is stored. */
   destination: z.string().trim().max(60).optional(),
-  /** One per staff intent, reused on retries. (The guards reserve the name idempotencyKey.) */
   refundKey: z.string().uuid(),
 });
 export const refundComplete = z.object({ refundId: z.string().uuid(), payoutReference: z.string().trim().max(30) });

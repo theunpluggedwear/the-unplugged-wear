@@ -2,8 +2,6 @@ import 'server-only';
 import { sql, type SQL } from 'drizzle-orm';
 import { getDb } from '../../platform/db/index.ts';
 
-// Read models for the admin /payments and /refunds screens. Filtered and
-// paged in SQL; money leaves as paise.
 
 const paise = (v: string | number | null) => (v === null ? 0 : Math.round(Number(v) * 100));
 const likeOf = (q?: string) => (q?.trim() ? `%${q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null);

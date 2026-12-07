@@ -4,9 +4,6 @@ import { getDb, type Transaction } from '../../platform/db/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { usersWithPermission } from '../auth/index.ts';
 
-// In-app bell (DOC/backend/15). The first slice serves staff inventory alerts;
-// the rest of the bell lands with TL-BE-14. dedupe_key is unique across the
-// table, so each recipient's key carries their id.
 
 export type NotificationKind = 'order' | 'cart' | 'inventory' | 'payment' | 'system' | 'marketing' | 'refund';
 
@@ -15,7 +12,6 @@ export interface StaffNotice {
   title: string;
   body?: string;
   link?: string;
-  /** Same key on the same day never rings twice. */
   dedupeKey: string;
 }
 
@@ -30,7 +26,6 @@ export interface NotificationDto {
   createdAt: string;
 }
 
-/** Rings every active staff member holding `permission`, inside the caller's transaction. */
 export async function notifyStaff(tx: Transaction, permission: string, notices: StaffNotice[]): Promise<number> {
   if (!notices.length) return 0;
   const recipients = await usersWithPermission(permission, tx);

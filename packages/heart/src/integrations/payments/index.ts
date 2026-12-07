@@ -5,7 +5,6 @@ import { paymentAdapters, type PaymentGateway } from './adapters.ts';
 
 export * from './adapters.ts';
 
-/** The gateway checkout should use now (registry row → adapter). */
 export async function getPaymentGateway(): Promise<PaymentGateway> {
   const slug = (process.env.PAYMENT_PROVIDER || '').trim() || await activeProviderSlug('payment');
   const gateway = paymentAdapters.find((a) => a.slug === slug);

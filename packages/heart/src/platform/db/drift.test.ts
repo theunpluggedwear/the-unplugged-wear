@@ -1,6 +1,3 @@
-// Drift guard: the generated Drizzle types must match the live database built
-// from db/migrate. Fails after a migration until `pnpm db:types` is re-run.
-// Read-only; skipped when no DATABASE_URL is configured.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTableConfig, type PgTable } from 'drizzle-orm/pg-core';

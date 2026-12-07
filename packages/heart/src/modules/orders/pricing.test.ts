@@ -30,7 +30,6 @@ test('express is a flat fee; cash on delivery adds its fee', () => {
 
 test('tax-exclusive prices: each line pays its own rate on its share after the discount', () => {
   const t = priceOrder(base({ taxIncluded: false, lines: [{ unitPaise: 100_000, qty: 1, taxRate: 5 }, { unitPaise: 100_000, qty: 1, taxRate: 12 }], discount: { type: 'fixed', paise: 20_000 } }));
-  // 180,000 after discount split evenly: 90,000 × 5% + 90,000 × 12%.
   assert.deepEqual([t.taxPaise, t.grandTotalPaise], [4_500 + 10_800, 180_000 + 15_000 + 15_300]);
 });
 

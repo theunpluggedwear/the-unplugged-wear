@@ -1,15 +1,9 @@
-// Integration-test harness (TL-BE-01.11): a throwaway schema on whatever
-// database DATABASE_URL_UNPOOLED points at (Neon dev branch or a local
-// Postgres), built from db/migrate + db/seed, dropped afterwards. Production
-// is never touched: the schema name is unique per run and always dropped.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { closeDb } from '../db/index.ts';
 
-// fileURLToPath, not URL#pathname: on Windows the latter keeps a leading
-// slash (\E:\repo) and every integration test dies on ENOENT.
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const MIGRATE = join(ROOT, 'db/migrate');
 const SEED = join(ROOT, 'db/seed');
@@ -29,7 +23,6 @@ function baseUrl(): string {
   return url.replace('sslmode=require', 'sslmode=verify-full');
 }
 
-/** Create + migrate + seed a fresh schema and point the shared db client at it. */
 export async function createTestDatabase(): Promise<TestDatabase> {
   const schema = `tuw_test_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
   const admin = new pg.Client({ connectionString: baseUrl() });
@@ -53,7 +46,7 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   url.searchParams.set('options', `-c search_path=${schema}`);
   const previous = { DATABASE_URL: process.env.DATABASE_URL, DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED };
   process.env.DATABASE_URL = url.toString();
-  await closeDb(); // next getDb()/getPool() binds to the test schema
+  await closeDb();
 
   const pool = new pg.Pool({ connectionString: url.toString(), max: 2 });
   return {

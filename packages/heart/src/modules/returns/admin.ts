@@ -16,12 +16,7 @@ import type { Disposition, ReturnStatus } from './schemas.ts';
 import { RETURN_TRANSITIONS } from '../../platform/status/index.ts';
 import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
-// Staff side of returns (DOC/backend/06, 13). Approving an exchange creates
-// the follow-up order and charges (or refunds) the price difference; approving
-// a replacement creates a free reprint order. Stock only moves when the
-// warehouse marks a line restocked.
 
-/** Who may move a request where. Refunds do not move the pipeline. */
 export const NEXT_RETURN_STATUS: Record<ReturnStatus, ReturnStatus[]> = RETURN_TRANSITIONS as Record<ReturnStatus, ReturnStatus[]>;
 
 const paise = (v: string | number | null) => (v === null ? 0 : Math.round(Number(v) * 100));
@@ -40,7 +35,6 @@ export interface AdminReturnRow {
   itemCount: number;
   createdAt: string;
   replacementOrderNumber: string | null;
-  /** Still to be paid on an approved exchange. */
   duePaise: number;
 }
 

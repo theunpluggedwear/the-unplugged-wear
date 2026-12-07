@@ -1,6 +1,3 @@
-// Rigorous QA for the Razorpay checkout path: provider API failures, webhook
-// failures/replays, reconciliation, compensation and DB invariants. Throwaway
-// schema, mock/test keys only. Never talks to a live provider.
 import { test, before, after, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';

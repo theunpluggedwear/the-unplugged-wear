@@ -18,7 +18,6 @@ function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
-/** Verify a Checkout payment signature (order_id|payment_id). */
 export function verifyRazorpayPaymentSignature(orderId: string, paymentId: string, signature: string): boolean {
   const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!secret || !signature) return false;

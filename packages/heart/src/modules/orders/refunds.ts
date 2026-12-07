@@ -6,10 +6,6 @@ import { recordAudit } from '../../platform/audit/index.ts';
 import { getPaymentGateway } from '../../integrations/payments/index.ts';
 import { completeRefund, createRefund, paymentState, recordCodCollected, rejectRefund, settleIfFullyRefunded, type RefundMethod } from '../payments/index.ts';
 
-// Staff refunds (DOC/backend/06 "Refund" transaction): the refund row, the
-// payment and the order's payment status change together under the order's
-// lock. Prepaid money goes back to its source; cash on delivery is paid out
-// by staff and proven with a UTR. Nothing here can refund more than was paid.
 
 export interface RefundableOrder {
   orderNumber: string;

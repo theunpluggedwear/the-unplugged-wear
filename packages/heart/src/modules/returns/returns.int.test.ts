@@ -1,4 +1,3 @@
-// Break-it tests: exchange/replacement rules, the window, abuse limits, approval, restock, refunds.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -27,7 +26,6 @@ const count = async (q: ReturnType<typeof sql>) => (await one<{ n: number }>(q))
 const address = { fullName: 'Asha Rao', line1: '12 100 Feet Road', city: 'Bengaluru', state: 'Karnataka', postalCode: '560038', country: 'India' as const, phone: '9876543210' };
 
 let seq = 0;
-/** A print-to-order tee with an M and an L. */
 async function tee(over: Record<string, unknown> = {}) {
   seq += 1;
   return c.adminCreateProduct(S.productFields.parse({
@@ -41,7 +39,6 @@ async function variantId(productId: string, size: string) {
   return (await one<{ id: string }>(sql`SELECT id FROM product_variants WHERE product_id = ${productId} AND variant_key = ${`color=black|opt=${size.toLowerCase()}`}`)).id;
 }
 
-/** Buys a size for the shopper and marks the parcel delivered. */
 async function buyAndDeliver(product: { id: string }, size: 'M' | 'L' = 'M', qty = 1) {
   await cart.addLine({ userId: shopper }, { productRef: product.id, color: 'Black', size, qty });
   const placed = await orders.placeOrder({ userId: shopper, email: 'returns.shopper@example.com' },

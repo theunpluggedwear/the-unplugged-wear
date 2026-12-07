@@ -7,12 +7,6 @@ import { demoTemplateFor, designFieldsFromOrderItem, hasPersonalizationDesignFie
 import { qikinkIsSimulated } from '../../integrations/fulfillment/index.ts';
 import type { FulfillmentOrderInput, FulfillmentOrderLine } from '../../integrations/fulfillment/index.ts';
 
-// Who prints an order line (DOC/backend/16 §1, §6). A product names its
-// partner (products.partner_provider → integration_providers.slug); each
-// variant maps to that partner's SKU in provider_product_mappings. While the
-// Qikink adapter is the simulator a missing mapping falls back to our own SKU
-// and the row records that it did — with real keys the fallback is refused,
-// because Qikink would print the wrong item.
 
 type Db = Transaction | ReturnType<typeof getDb>;
 

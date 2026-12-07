@@ -6,18 +6,10 @@ import { uuidv7 } from '../../platform/ids/index.ts';
 import { notifyStaff, type StaffNotice } from '../notifications/index.ts';
 import { getSetting } from '../settings/index.ts';
 
-// The only code that moves stock (DOC/backend/04, 21). Inventory owns the
-// ledger and the balance columns products.stock and product_variants.stock.
-// Every write locks products, then variants, in id order, so parallel orders
-// cannot deadlock and each one reads the balance the last one left. The lock
-// is FOR NO KEY UPDATE: an order line referencing the product holds a key-share
-// lock, and a full FOR UPDATE would deadlock against a second checkout.
 
-/** Print-on-demand partners make each item to order, so counts do not apply. */
 export const MADE_TO_ORDER_PARTNERS = ['qikink', 'printrove'] as const;
 export const isMadeToOrder = (partner: string | null | undefined): boolean => (MADE_TO_ORDER_PARTNERS as readonly (string | null | undefined)[]).includes(partner);
 
-/** Made-to-order lines are capped per order, not by a stock count. */
 export const MADE_TO_ORDER_LINE_CAP = 100;
 
 export interface ReserveLine { orderItemId: string; variantId: string; qty: number }

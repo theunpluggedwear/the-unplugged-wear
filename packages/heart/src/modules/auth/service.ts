@@ -17,8 +17,6 @@ import {
   type AuthApp,
 } from './tokens.ts';
 
-// Auth service (DOC/backend/03). Owns users, roles, tokens, login_attempts,
-// staff_invitations. Every write that spans tables runs in one transaction.
 
 export const LOCKOUT_MAX_FAILURES = 5;
 export const LOCKOUT_WINDOW_MINUTES = 15;
@@ -37,7 +35,6 @@ export interface SessionTokens {
 export interface RequestMeta {
   ip?: string | null;
   userAgent?: string | null;
-  /** Absolute origin used to build email links, e.g. https://theunpluggedwear.com */
   origin: string;
 }
 
@@ -60,9 +57,7 @@ async function one<T extends Row>(tx: Transaction | ReturnType<typeof getDb>, qu
   return (rows[0] as T | undefined) ?? null;
 }
 
-// ------------------------------------------------------------------ claims
 
-/** Name, email, role slugs and permission slugs that go into the access token. */
 export async function loadClaims(userId: string, app: AuthApp, tx?: Transaction): Promise<Omit<AccessClaims, 'iat' | 'exp'>> {
   const db = tx ?? getDb();
   const row = await one<{ email: string; first_name: string | null; last_name: string | null; roles: string[] | null; perms: string[] | null }>(

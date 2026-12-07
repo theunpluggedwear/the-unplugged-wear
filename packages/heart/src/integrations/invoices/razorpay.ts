@@ -66,7 +66,6 @@ const address = (input: CreateInvoiceInput, kind: 'billingAddress' | 'shippingAd
   };
 };
 
-/** Razorpay Invoice API (non-GST invoices: no tax/HSN/SAC fields). */
 export const razorpayInvoiceProvider: InvoiceProvider = {
   slug: 'razorpay_invoice',
   paymentProviderSlug: 'razorpay',
@@ -123,7 +122,6 @@ export const razorpayInvoiceProvider: InvoiceProvider = {
   },
 };
 
-/** Invoice webhooks share the payment webhook signature header/secret. */
 export function parseRazorpayInvoiceWebhook(raw: string, headers: Headers): NormalizedInvoiceEvent | null {
   let parsed: Record<string, unknown>;
   try { parsed = JSON.parse(raw) as Record<string, unknown>; } catch { return null; }

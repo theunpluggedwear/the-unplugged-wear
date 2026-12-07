@@ -10,11 +10,6 @@ export interface PreparedCheckout extends PendingOrder {
   keyId: string;
 }
 
-/**
- * Create the internal order first, then ask the provider for a checkout order.
- * The provider call is always outside a DB transaction. If it fails, the
- * pending order is cancelled immediately and everything it reserved is released.
- */
 export async function prepareCheckout(buyer: Buyer, input: PlaceOrderInput): Promise<PreparedCheckout> {
   const pending = await createPendingOrder(buyer, input);
 

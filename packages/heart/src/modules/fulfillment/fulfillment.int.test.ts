@@ -1,11 +1,8 @@
-// Break-it tests for fulfilment: submission idempotency, the auto-submit gate,
-// cancel credits, COD remittances, claims and manual dispatch (DOC/backend/16).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
 
 process.env.AUTH_SECRET ||= 'test-secret-that-is-definitely-longer-than-32-chars';
-// Tests must never touch the real provider: the env file may carry live keys.
 delete process.env.QIKINK_CLIENT_ID;
 delete process.env.QIKINK_CLIENT_SECRET;
 
@@ -31,7 +28,6 @@ const one = async <T extends Record<string, unknown>>(q: ReturnType<typeof sql>)
 const many = async <T extends Record<string, unknown>>(q: ReturnType<typeof sql>) => (await db().execute<T>(q)).rows;
 const address = { fullName: 'Asha Rao', line1: '12 100 Feet Road', city: 'Bengaluru', state: 'Karnataka', postalCode: '560038', country: 'India' as const, phone: '9876543210' };
 let seq = 0;
-/** A print-to-order tee at a partner, with a mapped SKU and a known cost. */
 async function tee(partner: 'Qikink Direct API' | 'Custom Atelier' = 'Qikink Direct API') {
   seq += 1;
   const product = await c.adminCreateProduct(S.productFields.parse({
@@ -46,7 +42,6 @@ async function tee(partner: 'Qikink Direct API' | 'Custom Atelier' = 'Qikink Dir
   return product;
 }
 
-/** Buys one tee and closes the free-cancel window so the submit job may send it. */
 async function buyReady(product: { id: string }, method: 'card' | 'cod' = 'card') {
   await cart.addLine({ userId: shopper }, { productRef: product.id, color: 'Black', size: 'M', qty: 1 });
   const placed = await orders.placeOrder({ userId: shopper, email: 'fulfil.shopper@example.com' },

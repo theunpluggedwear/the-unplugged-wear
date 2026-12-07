@@ -1,11 +1,5 @@
 import 'server-only';
 
-// Fulfilment module — public API (backend-modules skill). Owns
-// integration_providers (fulfilment rows), provider_product_mappings reads,
-// fulfillment_orders/items, provider_wallet_ledger, provider_cod_remittances
-// and fulfillment_claims (DOC/backend/16). Orders are sent by the
-// `fulfillment.submitDue` job after their free-cancel window; provider state
-// comes back through `fulfillment.syncOpen` (Qikink has no webhooks).
 export * from './provider.ts';
 export * from './submit.ts';
 export * from './sync.ts';

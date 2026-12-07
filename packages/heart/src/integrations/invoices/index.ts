@@ -9,7 +9,6 @@ export { parseRazorpayInvoiceWebhook } from './razorpay.ts';
 export { parseMockInvoiceWebhook } from './mock.ts';
 export { qaDemoInvoiceProvider, parseQaDemoInvoiceWebhook } from './qa-demo.ts';
 
-/** Invoice provider is independent of the payment gateway. */
 export async function getInvoiceProvider(): Promise<(typeof invoiceAdapters)[number]> {
   const slug = (process.env.INVOICE_PROVIDER ?? '').trim() || await activeProviderSlug('invoice');
   const adapter = slug ? findInvoiceProvider(slug) : undefined;

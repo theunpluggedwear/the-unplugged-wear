@@ -35,8 +35,6 @@ export interface NormalizedWebhookEvent {
 
 export interface WebhookProvider {
   slug: string;
-  /** Verify the raw body against provider headers. Never parse before this. */
   verify(rawBody: string, headers: Headers): boolean;
-  /** Convert provider payload into our internal shape. Return null for unusable payloads. */
   normalize(rawBody: string, headers: Headers): NormalizedWebhookEvent | null;
 }

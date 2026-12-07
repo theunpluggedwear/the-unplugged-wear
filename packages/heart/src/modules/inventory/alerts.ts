@@ -7,17 +7,13 @@ import { processClaimed, type JobResult } from '../../platform/jobs/index.ts';
 import { getEmailSender } from '../../integrations/email/index.ts';
 import { MADE_TO_ORDER_PARTNERS } from './stock.ts';
 
-// "Notify me when back in stock" (DOC/backend/22). Requests are rows and the
-// job reads them, so a crash between a restock and an email loses nothing.
 
-/** Stops one address being signed up for the whole catalogue. */
 export const MAX_WAITING_PER_EMAIL = 25;
 
 const JOB_BATCH = 50;
 const NO_VARIANT = '00000000-0000-0000-0000-000000000000';
 const PARTNERS = MADE_TO_ORDER_PARTNERS.map((p) => `'${p}'`).join(', ');
 
-/** Is this product (or one variant of it) buyable right now? `s` aliases the row holding variant_id. */
 const availableSql = (variantRef: string) => `
   CASE WHEN p.partner_provider IN (${PARTNERS})
     THEN p.partner_availability = 'ready_to_print' AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active AND (${variantRef} IS NULL OR v.id = ${variantRef}))
@@ -43,7 +39,6 @@ export async function requestBackInStock(input: BackInStockRequest): Promise<voi
     ON CONFLICT (lower(email), product_id, COALESCE(variant_id, ${sql.raw(`'${NO_VARIANT}'::uuid`)})) WHERE status = 'waiting' DO NOTHING`);
 }
 
-/** Job `inventory.notifyRestocked`: safe to run twice, and from two runners at once. */
 export function notifyRestocked(): Promise<JobResult> {
   return processClaimed<{ id: string; email: string; name: string; slug: string }>(
     `SELECT s.id, s.email, p.name, p.slug

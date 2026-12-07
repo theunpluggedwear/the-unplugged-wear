@@ -1,11 +1,7 @@
-// Order totals in integer paise (DOC/backend/06, AGENTS §6). Pure: no
-// database, so the same numbers come out of checkout, the order record and
-// the tests. The discount applies first, then delivery, then tax.
 
 export interface PricingLine {
   unitPaise: number;
   qty: number;
-  /** GST percent for the product; null when unknown (counts as 0). */
   taxRate: number | null;
 }
 
@@ -24,7 +20,6 @@ export interface PricingInput {
   rates: ShippingRates;
   speed: 'standard' | 'express';
   cashOnDelivery: boolean;
-  /** Prices already include GST (store setting tax.included). */
   taxIncluded: boolean;
 }
 

@@ -1,11 +1,6 @@
 @import "tailwindcss";
 
-/* ============================================================
-   TUW Website — THE ONLY CSS FILE (single app.css)
-   Imported once in src/app/layout.tsx.
-   Sections: Tokens / Base / Utilities. Do not create a 2nd CSS file
-   until this file exceeds ~500 lines.
-   ============================================================ */
+
 
 @theme {
   --font-sans: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
@@ -13,7 +8,7 @@
   --font-heading: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-urbanist: var(--font-outfit), "Outfit", ui-sans-serif, system-ui, sans-serif;
 
-  /* Figma Node 82:5702 Color Style Foundation */
+
   --color-primary-dark: #002B3A;
   --color-primary-teal: #005B6C;
 
@@ -26,7 +21,7 @@
   --color-tertiary-offwhite: #FCFAF6;
   --color-tertiary-white: #FFFFFF;
 
-  /* Brand & Semantic Storefront Tokens */
+
   --color-store-canvas: #FCFAF6;
   --color-store-surface: #FFFFFF;
   --color-store-text-primary: #0F0F0F;
@@ -40,15 +35,15 @@
   --color-store-input-focus: #002B3A;
   --color-header-topbar: #171535;
   --color-store-cream: #F4F1EA;
-  --color-store-card-panel: #F3F2F0; /* Figma product card panel */
+  --color-store-card-panel: #F3F2F0;
   --color-store-card-border: #E2DDCF;
-  --color-store-success: #15803D; /* 5.0:1 on white, WCAG AA for small text */
+  --color-store-success: #15803D;
   --color-store-gold: #C8A96A;
   --color-store-terracotta: #AD512F;
   --color-store-charcoal: #1A1A1A;
-  --color-store-cta: #111111; /* dark purchase buttons (AGENTS §3) */
+  --color-store-cta: #111111;
   --color-store-cta-hover: #000000;
-  --color-store-muted: #6B6B6B; /* 5.3:1 on white, WCAG AA for small text */
+  --color-store-muted: #6B6B6B;
   --color-store-deep-teal: #002B3A;
   --color-store-dark-card: #001F2B;
   --color-store-checkout-teal: #175565;
@@ -58,7 +53,7 @@
 
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
-  --text-2xs: 0.75rem; /* 12px floor: no storefront text below 12px (WCAG legibility) */
+  --text-2xs: 0.75rem;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
 }
@@ -94,13 +89,13 @@ h6,
   font-family: var(--font-heading);
 }
 
-/* Tabular numerals for prices, counts and numeric data */
+
 .tuw-tabular-nums {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-/* ---------- Utilities (keep at bottom) ---------- */
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -117,10 +112,7 @@ h6,
   height: 4.5625rem;
 }
 
-/* Hero fills exactly the first screen below the header, so no sliver of the
-   next section shows. Header = 2.25rem announcement bar (shown at every width)
-   + main bar (4.5625rem + 1px border). svh keeps it steady while mobile URL
-   bars move; the 30rem floor keeps the copy clear of the top on very short screens. */
+
 .hero-viewport-height {
   --hero-header-offset: calc(2.25rem + 4.5625rem + 1px);
   min-height: max(30rem, calc(100vh - var(--hero-header-offset)));
@@ -148,9 +140,7 @@ h6,
   letter-spacing: 0.16em;
 }
 
-/* ============================================================
-   Jitter.video Signature Scooped-Bottom Footer Reveal Animation
-   ============================================================ */
+
 .jitter-footer-shell {
   background-color: var(--color-primary-dark);
   position: relative;
@@ -218,7 +208,7 @@ h6,
 }
 
 .jitter-brand-signature {
-  /* 6.5vw cap keeps the Outfit Black wordmark inside a 360px phone; desktop stays 5.4vw */
+
   font-size: min(clamp(1.85rem, 5.4vw, 5.25rem), 6.5vw);
   line-height: 1.05;
   letter-spacing: 0.08em;
@@ -255,11 +245,7 @@ h6,
   }
 }
 
-/* Brand introduction: CSS-choreographed curtain, enabled only when the
-   pre-paint bootstrap sets data-tuw-intro on <html>. Hidden by default so
-   a blocked/absent script (or no JavaScript) yields the plain storefront.
-   Timings arrive as custom properties from intro-machine.ts — the single
-   source of truth shared with the bootstrap script. */
+
 .intro-shutter-wrap {
   position: fixed;
   inset: 0;
@@ -401,10 +387,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Virtual Fitting Room (homepage Section 4)
-   Source frames are 9:16 portraits — containers match so nothing is cropped.
-   -------------------------------------------------------------------------- */
+
 .vfr-room {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
@@ -412,7 +395,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
   align-items: start;
 }
 
-/* Looks scroll past on the left; the model stays put on the right. */
+
 .vfr-track {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -586,9 +569,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
   }
 }
 
-/* --------------------------------------------------------------------------
-   Community Praise Marquee (Single Horizontal Line, Infinite Seamless Glide)
-   -------------------------------------------------------------------------- */
+
 @keyframes tuw-marquee-slide {
   from {
     transform: translate3d(0, 0, 0);
@@ -609,9 +590,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
   animation-play-state: paused;
 }
 
-/* --------------------------------------------------------------------------
-   Editorial Philosophy Section (Slow-Living Luxury Specimen)
-   -------------------------------------------------------------------------- */
+
 .philosophy-headline {
   font-family: var(--font-heading);
   letter-spacing: -0.04em;
@@ -655,9 +634,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
 }
 
 
-/* --------------------------------------------------------------------------
-   Rolls-Royce Inspired Luxury Reveal Animation (Staggered Drawer Typography)
-   -------------------------------------------------------------------------- */
+
 @keyframes tuw-stagger-reveal {
   0% {
     opacity: 0;
@@ -689,18 +666,14 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
 .tuw-delay-12 { animation-delay: 490ms; }
 
 
-/* --------------------------------------------------------------------------
-   Site-wide scroll reveal (driven by ScrollReveal.tsx). Only blocks still
-   below the fold get `pending`; `done` carries no styles so each element's
-   own opacity, translate and transitions return after the reveal.
-   -------------------------------------------------------------------------- */
+
 [data-reveal="pending"] {
   opacity: 0;
   translate: 0 28px;
   transition: none;
 }
 
-/* Images and picture-led cards settle from a slight zoom instead of rising. */
+
 [data-reveal="pending"][data-reveal-kind="media"] {
   translate: none;
   scale: 1.035;
@@ -716,8 +689,7 @@ html[data-tuw-intro='on'] .intro-tagline-motion {
   transition-duration: 1.2s, 1.2s, 1.4s;
 }
 
-/* Soft page entrance on load and client navigation. Opacity only, so fixed
-   and sticky descendants keep their positioning while it runs. */
+
 @keyframes tuw-page-enter {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -749,10 +721,7 @@ main {
 }
 
 
-/* --------------------------------------------------------------------------
-   Bag: free delivery unlock (CartDrawer). A small check pop and one soft
-   sheen across the bar, only at the moment the threshold is crossed.
-   -------------------------------------------------------------------------- */
+
 @keyframes tuw-unlock-pop {
   0% { transform: scale(0.4); opacity: 0; }
   60% { transform: scale(1.15); opacity: 1; }
@@ -783,7 +752,7 @@ main {
 }
 
 
-/* Bag rows: arrive with a short rise, fold away when removed (CartDrawer). */
+
 @keyframes tuw-bag-row-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
@@ -814,9 +783,7 @@ main {
 }
 
 
-/* --------------------------------------------------------------------------
-   Luxury Toast Notification Animations (Rolls-Royce Slow-Living Deceleration)
-   -------------------------------------------------------------------------- */
+
 @keyframes tuw-toast-enter {
   0% {
     opacity: 0;
@@ -847,9 +814,7 @@ main {
   will-change: width;
 }
 
-/* --------------------------------------------------------------------------
-   Accessibility: Reduced Motion Preference (WCAG 2.2 AA)
-   -------------------------------------------------------------------------- */
+
 @media (prefers-reduced-motion: reduce) {
   *:not([class*="intro-"]):not([class*="intro-"] *) {
     animation-duration: 0.01ms !important;
@@ -864,9 +829,7 @@ main {
   }
 }
 
-/* --------------------------------------------------------------------------
-   ProductCard: Silky Slow-Living Luxury Hover Reveal & Expansion Motion
-   -------------------------------------------------------------------------- */
+
 .tuw-card-expand {
   display: grid;
   grid-template-rows: 0fr;
@@ -939,11 +902,7 @@ main {
   will-change: transform, opacity;
 }
 
-/* --------------------------------------------------------------------------
-   ProductCard: Staggered Water-Drop Hover Entrance Motion
-   Surface-tension spring curve cubic-bezier(0.34, 1.45, 0.64, 1) creates
-   an organic droplet drop-in ripple for quick sizes and color swatches.
-   -------------------------------------------------------------------------- */
+
 .tuw-droplet-size {
   opacity: 0;
   transform: translate3d(0, 10px, 0) scale(0.75);
@@ -1041,7 +1000,7 @@ main {
   transition-delay: 190ms;
 }
 
-/* Announcement bar: each message fades up as it arrives. */
+
 @keyframes tuw-announce-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1053,11 +1012,7 @@ main {
   .tuw-announce-in { animation: none; }
 }
 
-/* ── Storefront type scale ──────────────────────────────────────────
-   One definition per role so pages can't drift. Page titles 28→40px,
-   section headings 24→40px, sub-headings 18px, all weight 500; small
-   labels never below 12px. Image heroes (home, About) are the only
-   documented exceptions. */
+
 @utility tuw-h1 {
   font-family: var(--font-heading);
   font-size: clamp(1.75rem, 1rem + 2vw, 2.5rem);

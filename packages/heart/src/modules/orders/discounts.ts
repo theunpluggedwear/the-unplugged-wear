@@ -7,8 +7,6 @@ import { toPaise, toRupees } from '../../platform/money/index.ts';
 import { AppError } from '../../platform/errors/index.ts';
 import type { DiscountRule } from './pricing.ts';
 
-// Discount codes (DOC/backend/06). Checked against the database at checkout;
-// a use is counted with one atomic UPDATE, so the last use cannot be spent twice.
 
 type Db = Pick<Transaction, 'execute'>;
 
@@ -16,7 +14,6 @@ export interface DiscountCode { id: string; code: string; rule: DiscountRule; mi
 
 const refuse = (message: string) => new AppError('RULE_VIOLATION', message, [{ field: 'discountCode', message }]);
 
-/** A usable code, or a clear reason it is not. Codes are case-insensitive. */
 export async function findDiscount(db: Db, rawCode: string, subtotalPaise: number): Promise<DiscountCode> {
   const code = rawCode.trim().toUpperCase();
   const { rows } = await db.execute<{ id: string; code: string; discount_type: 'percent' | 'fixed'; value: string; min_order_amount: string | null; max_uses: number | null; uses_count: number; starts_at: string | null; ends_at: string | null; is_active: boolean }>(

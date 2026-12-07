@@ -8,10 +8,6 @@ import { getFulfillmentPartner } from '../../integrations/fulfillment/index.ts';
 import { externalRef } from './provider.ts';
 import { postWalletEntry } from './wallet.ts';
 
-// Claims with the print partner (DOC/backend/16 §4) and re-ships for parcels
-// that came back. A claim is evidence first: Qikink refuses "wrong item" and
-// "missing item" without an unboxing video, and nothing is claimable after the
-// provider's window (7 days by default) closes.
 
 export type ClaimTypeValue = 'damaged' | 'misprint' | 'wrong_item' | 'missing_item' | 'size_discrepancy' | 'lost_in_transit';
 export type ClaimStatusValue = 'draft' | 'submitted' | 'approved' | 'rejected' | 'resolved';

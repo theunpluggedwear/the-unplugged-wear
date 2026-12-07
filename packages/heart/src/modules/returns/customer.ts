@@ -15,14 +15,9 @@ import { getSetting } from '../settings/index.ts';
 import type { CreateReturnInput } from './schemas.ts';
 import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
-// A customer's side of returns (DOC/backend/06, 13): one transaction writes
-// the request, its lines and the first history row, or nothing at all.
-// Exchanges are size/variant swaps inside the window; defects become a free
-// replacement. Nobody gets money back except a negative exchange difference.
 
 const RMA_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/** RMA-2026-K7Q4M: the year plus five unambiguous characters. */
 async function newRmaNumber(tx: Transaction): Promise<string> {
   const year = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 4);
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -126,8 +121,6 @@ export async function createReturn(userId: string, input: CreateReturnInput): Pr
       let priceDifferencePaise = 0;
       const rowsToWrite = input.items.map((item) => {
         const line = lines.find((l) => l.id === item.orderItemId)!;
-        // Reason codes are type-specific (also a DB CHECK): an exchange fixes
-        // fit or variant, a replacement fixes a defect.
         const reasons = input.type === 'exchange' ? ['size_fit', 'wrong_variant'] : ['damaged', 'misprint', 'wrong_item', 'quality'];
         if (!reasons.includes(item.reasonCode)) {
           throw new AppError('VALIDATION_FAILED', input.type === 'exchange'
@@ -283,7 +276,6 @@ async function hydrateSummary(rows: {
   }));
 }
 
-/** A customer's own requests, newest first. */
 export async function listMyReturns(userId: string): Promise<ReturnDetail[]> {
   const { rows } = await getDb().execute<Parameters<typeof hydrateSummary>[0][number]>(sql`
     ${SUMMARY_SELECT} WHERE r.requested_by_user_id = ${userId} ORDER BY r.created_at DESC LIMIT 50`);

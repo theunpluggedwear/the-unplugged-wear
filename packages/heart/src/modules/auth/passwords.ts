@@ -1,7 +1,5 @@
 import bcrypt from 'bcryptjs';
 
-// bcrypt, cost 12 (DOC/backend/03 §7). bcrypt only reads the first 72
-// bytes, so longer passwords are rejected instead of silently truncated.
 export const BCRYPT_COST = 12;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX_BYTES = 72;

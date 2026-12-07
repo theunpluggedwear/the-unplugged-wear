@@ -4,9 +4,6 @@ import { getDb, withTransaction, type Transaction } from '../../platform/db/inde
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { toRupees, toPaise } from '../../platform/money/index.ts';
 
-// Provider prepaid balance (DOC/backend/16 §5). Qikink charges each order
-// against a wallet we top up; withdrawals go back to the bank. The ledger is
-// append-only — a correction is a new 'adjustment' row, never an edit.
 
 export type WalletKind = 'recharge' | 'order_debit' | 'cancel_credit' | 'claim_credit' | 'cod_remittance' | 'withdrawal' | 'adjustment';
 export type WalletDirection = 'debit' | 'credit';

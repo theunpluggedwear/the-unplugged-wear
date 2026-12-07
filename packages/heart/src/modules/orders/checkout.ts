@@ -23,17 +23,12 @@ import * as giftCards from '../gift-cards/index.ts';
 import { priceOrder, type Totals } from './pricing.ts';
 import type { PlaceOrderInput } from './schemas.ts';
 
-// Checkout (DOC/backend/06 "Transaction scopes"): one transaction writes the
-// order, its lines, the stock, the discount use, the payment and the
-// converted bag, or writes nothing. The same checkout key always resolves to
-// the same order, even a week later.
 
 export type Buyer = { userId: string; email: string } | { sessionId: string };
 
 export interface PlacedOrder {
   orderId: string;
   orderNumber: string;
-  /** Lets a guest open their own receipt (and is harmless for an account). */
   receipt: string;
   totals: Totals;
   cancellableUntil: string;
@@ -42,10 +37,6 @@ export interface PlacedOrder {
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
-/**
- * TUW-261112-K7Q4M: the store's date plus five unambiguous characters.
- * Exported because a returns approval creates its own follow-up order.
- */
 export async function nextOrderNumber(tx: Transaction): Promise<string> {
   const day = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(2).replace(/-/g, '');
   for (let attempt = 0; attempt < 8; attempt++) {

@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// Input schemas shared by both apps' actions (the guards validate with these).
 const email = z.string().trim().min(3, 'Enter your email').max(255).email('Enter a valid email');
 const password = z.string().min(1, 'Enter your password').max(1024);
 const name = z.string().trim().min(1, 'Required').max(100);

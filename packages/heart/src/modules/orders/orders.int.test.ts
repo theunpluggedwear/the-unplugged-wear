@@ -1,4 +1,3 @@
-// Break-it tests: checkout, double submit, declines, discount races, cancel window, who sees what. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

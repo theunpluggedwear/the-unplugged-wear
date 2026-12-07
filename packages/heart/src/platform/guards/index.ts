@@ -4,12 +4,6 @@ import type { z } from 'zod';
 import { AppError, isAppError, newRequestId, toEnvelope, type ErrorEnvelope } from '../errors/index.ts';
 import { claim, complete, fail, hashRequest } from '../idempotency/index.ts';
 
-// Declarative guards for server actions and route handlers (backend skills:
-// server-actions, route-handlers, auth-guards). Each app builds its guards
-// once with createGuards({ resolveContext }) — the resolver is the only part
-// that knows about Next.js cookies/headers, so this package stays
-// framework-free.
-
 export type StorefrontAccess = 'public' | 'guestOrCustomer' | 'customer';
 
 export interface RequestContext {
@@ -22,14 +16,10 @@ export type ResolveContext = () => Promise<Omit<RequestContext, 'requestId'>>;
 
 export interface GuardOptions<S extends z.ZodTypeAny> {
   input: S;
-  /** Storefront access level. */
   access?: StorefrontAccess;
-  /** Admin: any staff role (anything except 'customer') plus this permission. */
   permission?: string;
-  /** Admin: a role slug such as 'admin'. */
   role?: string;
   staff?: boolean;
-  /** Idempotency scope (DOC/backend/21). Requires an idempotency key. */
   idempotent?: { scope: string; ttlHours?: number };
 }
 
@@ -37,7 +27,6 @@ export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: ErrorEnvelope['error']; requestId: string };
 
-/** Next.js control-flow throws (redirect, notFound) must pass straight through. */
 export function isFrameworkSignal(error: unknown): boolean {
   const digest = (error as { digest?: unknown } | null)?.digest;
   return typeof digest === 'string' && digest.startsWith('NEXT_');
@@ -66,8 +55,6 @@ export function parseInput<S extends z.ZodTypeAny>(schema: S, raw: unknown): z.i
   const parsed = schema.safeParse(raw);
   if (parsed.success) return parsed.data;
   const details = parsed.error.issues.map((i) => ({ field: i.path.join('.') || undefined, message: i.message }));
-  // The message names the first problem so a form that shows only the
-  // message (no per-field highlight) is still truthful; details carry all.
   const first = details[0]?.message ?? 'Please check your details.';
   const more = details.length > 1 ? ` (and ${details.length - 1} more)` : '';
   throw new AppError('VALIDATION_FAILED', `${first.replace(/\.$/, '')}${more}.`, details);
@@ -76,7 +63,6 @@ export function parseInput<S extends z.ZodTypeAny>(schema: S, raw: unknown): z.i
 export const actorRef = (ctx: RequestContext): string =>
   ctx.user ? `user:${ctx.user.id}` : ctx.guestSessionId ? `guest:${ctx.guestSessionId}` : 'anonymous';
 
-/** FormData → plain object (repeated keys become arrays). */
 export function formDataToObject(form: FormData): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [key, value] of form.entries()) {
@@ -87,7 +73,6 @@ export function formDataToObject(form: FormData): Record<string, unknown> {
   return out;
 }
 
-/** Constant-time compare (hash first so lengths match); a missing or short env secret never matches. */
 export function secretMatches(given: string | null, expected: string | undefined): boolean {
   if (!expected || expected.length < 16 || !given) return false;
   const a = createHash('sha256').update(given).digest();
@@ -136,7 +121,6 @@ export function createGuards({ resolveContext }: { resolveContext: ResolveContex
     }
   }
 
-  /** Server Action: returns ActionResult instead of throwing to the form. */
   function action<S extends z.ZodTypeAny, T>(opts: GuardOptions<S>, handler: Handler<S, T>) {
     return async (rawInput: FormData | Record<string, unknown>): Promise<ActionResult<T>> => {
       const raw = rawInput instanceof FormData ? formDataToObject(rawInput) : rawInput;
@@ -157,7 +141,6 @@ export function createGuards({ resolveContext }: { resolveContext: ResolveContex
     };
   }
 
-  /** Route Handler: JSON body in, JSON envelope out. */
   function route<S extends z.ZodTypeAny, T>(opts: GuardOptions<S> & { secret?: { header: string; env: string } }, handler: Handler<S, T>) {
     return async (request: Request): Promise<Response> => {
       const requestId = newRequestId();

@@ -67,7 +67,6 @@ export interface InvoiceCapabilities {
 
 export interface InvoiceProvider {
   slug: string;
-  /** Underlying payment adapter used to fetch/refund the captured payment. */
   paymentProviderSlug?: string;
   liveReady(): boolean;
   capabilities: InvoiceCapabilities;

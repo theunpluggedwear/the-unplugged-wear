@@ -13,12 +13,10 @@ export interface IngestResult {
   body: { received?: boolean; error?: string; ignored?: boolean };
 }
 
-/** Verify, dedupe and dispatch a provider webhook. Safe to call for any provider. */
 export async function ingestWebhook(provider: string, rawBody: string, headers: Headers): Promise<IngestResult> {
   const adapter = getWebhookProvider(provider);
   if (!adapter) return { status: 400, body: { error: 'Unknown webhook provider' } };
 
-  // 1. Verify signature before any DB write.
   if (!adapter.verify(rawBody, headers)) return { status: 401, body: { error: 'Invalid webhook signature' } };
 
   const event = adapter.normalize(rawBody, headers);

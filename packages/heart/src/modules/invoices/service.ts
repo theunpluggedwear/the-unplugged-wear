@@ -21,7 +21,6 @@ export interface PreparedInvoiceCheckout {
   provider: string;
   providerDocumentId: string;
   replayed: boolean;
-  /** True when a prior attempt failed and the shopper must start a fresh one. */
   retryable: boolean;
   reason?: string;
 }

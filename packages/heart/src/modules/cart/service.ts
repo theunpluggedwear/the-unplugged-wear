@@ -9,14 +9,9 @@ import { availableQty } from '../inventory/index.ts';
 import { getFeaturePlugin } from '../../platform/plugins/index.ts';
 import type { PersonalizationPort } from '../../platform/plugins/personalization.ts';
 
-// The bag (DOC/backend/05). Lines freeze what the shopper saw when they added
-// it; price, name and picture refresh only on an explicit re-add. Every write
-// runs under a per-owner lock, so double clicks and parallel tabs never make
-// a second cart or a second copy of a line.
 
 export type CartOwner = { userId: string } | { sessionId: string };
 
-/** A cart this size is already unusual; the cap keeps reads fast. */
 export const MAX_CART_LINES = 100;
 
 export interface Personalization {
@@ -29,7 +24,7 @@ export interface Personalization {
 
 export interface CartLine {
   id: string;
-  productId: string; // public id, as the storefront knows it
+  productId: string;
   productUuid: string;
   variantId: string | null;
   slug: string | null;
@@ -44,7 +39,6 @@ export interface CartLine {
   productKind: 'physical' | 'gift_card';
   previewImageUrl: string | null;
   previewApproved: boolean;
-  /** How many this line may hold now; 0 when it can no longer be bought. */
   maxQty: number;
 }
 

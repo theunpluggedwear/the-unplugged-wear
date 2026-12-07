@@ -5,13 +5,9 @@ import { AppError } from '../../platform/errors/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { resolveProductRef } from '../catalog/index.ts';
 
-// Wishlist (DOC/backend/05): customers only, one list each. Saving twice keeps
-// one entry. Unlisted products drop out of the list.
 
-/** A list this long is a bot, not a shopper. */
 export const MAX_WISHLIST_ITEMS = 500;
 
-/** Public product ids, newest first. */
 export async function listWishlist(userId: string): Promise<string[]> {
   const { rows } = await getDb().execute<{ public_id: string }>(sql`
     SELECT coalesce(p.external_id, p.id::text) AS public_id FROM wishlists w

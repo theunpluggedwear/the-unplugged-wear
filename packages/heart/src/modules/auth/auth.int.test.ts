@@ -1,4 +1,3 @@
-// Break-it tests for the auth module (stress-testing skill). Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -62,7 +61,7 @@ test('register: hostile and boundary passwords', { skip }, async () => {
   assert.equal(await code(auth.register(person('short@example.com', 'abc'), meta)), 'VALIDATION_FAILED');
   assert.equal(await code(auth.register(person('spaces@example.com', '          '), meta)), 'VALIDATION_FAILED');
   assert.equal(await code(auth.register(person('long@example.com', 'a'.repeat(73)), meta)), 'VALIDATION_FAILED');
-  assert.equal(await code(auth.register(person('emoji@example.com', '🔒'.repeat(19)), meta)), 'VALIDATION_FAILED'); // 76 bytes
+  assert.equal(await code(auth.register(person('emoji@example.com', '🔒'.repeat(19)), meta)), 'VALIDATION_FAILED');
   assert.equal(await code(auth.register(person('ok72@example.com', 'a'.repeat(72)), meta)), 'ok');
   assert.equal(await code(auth.register(person("o'reilly+tag@example.com", "pa'ss;--DROP"), meta)), 'ok');
 });

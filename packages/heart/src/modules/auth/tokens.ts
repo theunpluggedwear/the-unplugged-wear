@@ -1,19 +1,16 @@
-// Access tokens + opaque secrets. No database and no server-only import, so
-// each app's proxy.ts can verify an access token cheaply (auth-guards skill:
-// the proxy only does optimistic checks — the guards re-verify).
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
 export type AuthApp = 'storefront' | 'admin';
 
 export interface AccessClaims {
-  sub: string; // user id
+  sub: string;
   app: AuthApp;
   name: string;
   email: string;
   roles: string[];
   perms: string[];
-  iat: number; // seconds
-  exp: number; // seconds
+  iat: number;
+  exp: number;
 }
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
@@ -31,7 +28,6 @@ const b64url = (buf: Buffer | string) => Buffer.from(buf).toString('base64url');
 function secretFor(app: AuthApp, env: NodeJS.ProcessEnv = process.env): Buffer {
   const secret = env.AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error('AUTH_SECRET must be set (at least 32 characters).');
-  // Domain-separate the two apps even if they share a secret.
   return createHmac('sha256', secret).update(`tuw:${app}`).digest();
 }
 

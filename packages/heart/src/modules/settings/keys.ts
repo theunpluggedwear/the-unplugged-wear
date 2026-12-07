@@ -1,13 +1,6 @@
 import { z } from 'zod';
 import { toPaise, toRupees } from '../../platform/money/index.ts';
 
-// The store_settings key registry (DOC/backend/23 §7). One entry per key:
-// how it is validated, what it falls back to when the row is missing, which
-// admin tab edits it, and whether the storefront may read it.
-//
-// Money keys hold rupees as a decimal string ("150.00") in jsonb — never a
-// float — and are exposed to code as integer paise. The seed's older numeric
-// values (150) still parse.
 
 const rupees = z
   .union([z.string(), z.number()])

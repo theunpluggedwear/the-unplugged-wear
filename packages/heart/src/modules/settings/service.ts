@@ -5,10 +5,6 @@ import { AppError, type ErrorDetail } from '../../platform/errors/index.ts';
 import { recordAudit } from '../../platform/audit/index.ts';
 import { SETTING_KEYS, isSettingKey, keysInGroup, type SettingGroup, type SettingKey, type SettingsValues } from './keys.ts';
 
-// Settings module (DOC/backend/23 §7). Owns store_settings. Reads never
-// throw on a bad or missing row — they fall back and log — so a typo in the
-// table cannot take the storefront down. Writes validate every key, store
-// only what changed, and audit the diff in the same transaction.
 
 type Db = Transaction | ReturnType<typeof getDb>;
 const ALL_KEYS = Object.keys(SETTING_KEYS) as SettingKey[];

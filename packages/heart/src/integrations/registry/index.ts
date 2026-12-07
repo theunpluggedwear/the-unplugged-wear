@@ -8,11 +8,6 @@ import { fulfillmentAdapters } from '../fulfillment/index.ts';
 import { emailAdapters } from '../email/index.ts';
 import { invoiceAdapters } from '../invoices/adapters.ts';
 
-// Integration provider registry (DOC/backend/16 §1). Owns integration_providers:
-// which provider is active per category and whether it runs sandbox or live.
-// Secrets never live here (env only). A provider can be switched on only if
-// an adapter exists, and live only if that adapter reports live keys.
-
 export type ProviderCategory = 'payment' | 'invoice' | 'fulfillment' | 'shipping' | 'email' | 'sms' | 'other';
 type Db = Transaction | ReturnType<typeof getDb>;
 
@@ -20,7 +15,6 @@ const ADAPTERS = new Map<string, { liveReady(): boolean }>(
   [...paymentAdapters, ...invoiceAdapters, ...fulfillmentAdapters, ...emailAdapters].map((a) => [a.slug, a]),
 );
 
-/** Categories where exactly one provider must be active (one checkout gateway, one sender). */
 const SINGLE_ACTIVE: ReadonlySet<ProviderCategory> = new Set(['payment', 'email']);
 
 export interface Provider {
@@ -31,9 +25,7 @@ export interface Provider {
   isActive: boolean;
   capabilities: Record<string, unknown>;
   settings: Record<string, unknown>;
-  /** An adapter is built (mock/simulator or real). */
   hasAdapter: boolean;
-  /** The adapter can run live (real adapter + keys in env). */
   liveReady: boolean;
   updatedAt: string;
 }
@@ -57,7 +49,6 @@ export async function listProviders(category?: ProviderCategory, db: Db = getDb(
   return rows.map(toProvider);
 }
 
-/** The active provider's slug for a category, or null when none is switched on. */
 export async function activeProviderSlug(category: ProviderCategory, db: Db = getDb()): Promise<string | null> {
   const { rows } = await db.execute<{ slug: string }>(sql`SELECT slug FROM integration_providers WHERE category = ${category} AND is_active ORDER BY updated_at DESC LIMIT 1`);
   return rows[0]?.slug ?? null;
@@ -72,7 +63,6 @@ export async function updateProvider(slug: string, patch: ProviderPatch, actorId
   return withTransaction(async (tx) => {
     const { rows: [target] } = await tx.execute<Row>(sql`SELECT * FROM integration_providers WHERE slug = ${slug}`);
     if (!target) throw new AppError('NOT_FOUND', 'That provider does not exist.');
-    // Serialise toggles within a category (two admins switching gateways at once).
     const { rows: peers } = await tx.execute<Row>(sql`SELECT * FROM integration_providers WHERE category = ${target.category} ORDER BY slug FOR UPDATE`);
     const adapter = ADAPTERS.get(slug);
     const nextActive = patch.isActive ?? target.is_active;
@@ -81,7 +71,6 @@ export async function updateProvider(slug: string, patch: ProviderPatch, actorId
     if (nextActive && !target.is_active && !adapter) {
       throw new AppError('RULE_VIOLATION', `${target.name} can be switched on once its adapter is built (integrations phase).`);
     }
-    // Live needs a real adapter with keys — whether the change is "go live" or "switch on while live".
     const goingLive = nextEnv === 'live' && (target.environment !== 'live' || (nextActive && !target.is_active));
     if (goingLive && !adapter?.liveReady()) {
       throw new AppError('RULE_VIOLATION', `${target.name} cannot go live yet: its live adapter and keys arrive in the integrations phase.`);

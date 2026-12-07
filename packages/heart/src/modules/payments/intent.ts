@@ -2,7 +2,6 @@ import 'server-only';
 import { sql } from 'drizzle-orm';
 import { getDb } from '../../platform/db/index.ts';
 
-/** Attach a provider order to an already-created pending order. No DB transaction around provider calls. */
 export async function attachProviderOrder(input: { intentId: string; provider: string; providerOrderId: string }): Promise<void> {
   await getDb().execute(sql`
     UPDATE payment_intents SET provider_order_id=${input.providerOrderId}, provider=${input.provider}, updated_at=now()

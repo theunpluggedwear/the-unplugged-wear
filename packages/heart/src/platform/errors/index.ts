@@ -1,7 +1,3 @@
-// Shared error vocabulary + the API envelope (DOC/backend/13 §Error codes).
-// Services throw AppError; guards turn it into the envelope. Anything else
-// becomes INTERNAL_ERROR with no stack or message leaked to the caller.
-
 export const ERROR_STATUS = {
   VALIDATION_FAILED: 400,
   UNAUTHENTICATED: 401,

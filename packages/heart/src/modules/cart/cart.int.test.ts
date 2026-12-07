@@ -1,4 +1,3 @@
-// Break-it tests: bag, merge on sign-in, personalised lines, wishlist. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

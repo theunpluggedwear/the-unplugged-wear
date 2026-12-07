@@ -2,10 +2,6 @@ import 'server-only';
 import { mkdir, readFile, writeFile, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// Object storage interface (R2 in the integrations phase, TL-INT-R2). The
-// mock keeps bytes in this process only — enough for tests and local
-// demos; uploads are labelled "Demo upload — not stored" in the UI.
-
 export interface ObjectStore {
   slug: string;
   put(key: string, bytes: Uint8Array, contentType: string): Promise<{ key: string; size: number }>;

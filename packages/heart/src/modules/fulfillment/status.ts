@@ -5,13 +5,9 @@ import { uuidv7 } from '../../platform/ids/index.ts';
 import type { FulfillmentStatus } from '../../integrations/fulfillment/index.ts';
 import { canTransitionOrder } from '../../platform/status/index.ts';
 
-// The order axis only ever moves forward, and it never hides a failure: a
-// cancelled/failed provider order drags the order with it, but "delivered" is
-// final (DOC/backend/06 §status axes).
 
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'failed' | 'refunded';
 
-/** Which order status a provider state implies (null = leave the order alone). */
 export function orderStatusFor(status: FulfillmentStatus): OrderStatus | null {
   switch (status) {
     case 'pending': return null;
@@ -28,10 +24,6 @@ export function orderStatusFor(status: FulfillmentStatus): OrderStatus | null {
   }
 }
 
-/**
- * Move orders.status forward inside the caller's transaction and write the
- * history row. Returns true when the status actually changed.
- */
 export async function advanceOrderStatus(tx: Transaction, orderId: string, to: OrderStatus, note: string, actor = 'system'): Promise<boolean> {
   const { rows: [order] } = await tx.execute<{ status: OrderStatus }>(sql`SELECT status FROM orders WHERE id = ${orderId} FOR UPDATE`);
   if (!order || order.status === to) return false;

@@ -89,10 +89,10 @@ test('dashboard KPI session counts and conversion deltas respect the selected wi
   try {
     const db = getDb();
     const starts = [
-      '2026-11-18T09:00:00Z', // current window
-      '2026-11-10T09:00:00Z', // previous window
-      '2026-11-11T09:00:00Z', // previous window
-      '2026-06-01T09:00:00Z', // out of range
+      '2026-11-18T09:00:00Z',
+      '2026-11-10T09:00:00Z',
+      '2026-11-11T09:00:00Z',
+      '2026-06-01T09:00:00Z',
     ];
     for (const [index, at] of starts.entries()) {
       await db.execute(sql`

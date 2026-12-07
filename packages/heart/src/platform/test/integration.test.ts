@@ -1,4 +1,3 @@
-// Integration tests against a throwaway schema (skipped without a database).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTestDatabase, hasTestDatabase, type TestDatabase } from './index.ts';

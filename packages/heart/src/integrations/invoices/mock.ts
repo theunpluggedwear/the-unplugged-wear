@@ -14,7 +14,6 @@ const CAPS: InvoiceCapabilities = {
   webhooks: false, hostedUrl: true, pdf: false, taxLines: false,
 };
 
-/** Deterministic provider for tests and local simulation. No money moves. */
 export const mockInvoiceProvider: InvoiceProvider = {
   slug: 'mock_invoice',
   paymentProviderSlug: 'mock',

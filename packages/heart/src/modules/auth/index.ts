@@ -1,7 +1,5 @@
 import 'server-only';
 
-// Auth module — public API (backend-modules skill). Other modules and the
-// apps import only from here (or ./tokens for the proxy).
 export {
   register,
   login,

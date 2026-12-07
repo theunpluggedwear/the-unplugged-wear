@@ -6,7 +6,6 @@ import { getWebhookProvider, type NormalizedWebhookEvent } from '../../integrati
 
 type FailedRow = { id: string; provider: string; payload: NormalizedWebhookEvent & { event?: string }; attempts: number };
 
-/** Retry failed webhook deliveries that are due. Safe to run repeatedly. */
 export async function retryFailedWebhooks(limit = 20): Promise<{ processed: number; failed: number }> {
   const db = getDb();
   const rows = await withTransaction(async (tx) => {

@@ -3,14 +3,10 @@ import { sql } from 'drizzle-orm';
 import { getDb, type Transaction } from '../db/index.ts';
 import { uuidv7 } from '../ids/index.ts';
 
-// Append-only staff audit trail (audit_logs, 001-auth.sql). Cross-cutting
-// platform table: any module records "who changed what" here, inside the
-// same transaction as the change, so a rolled-back change leaves no entry.
-
 export interface AuditEntry {
   actorId: string | null;
-  action: string;   // 'settings.update', 'integration.update', …
-  entity: string;   // table or aggregate name
+  action: string;
+  entity: string;
   entityId?: string | null;
   diff: Record<string, { from: unknown; to: unknown }>;
 }

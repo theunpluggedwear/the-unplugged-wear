@@ -13,7 +13,6 @@ type Row = {
 
 const CLAIM_KEY = 'tuw_reconcile_until';
 
-/** Poll provider-hosted invoices. Webhooks are preferred; this is the safety net. */
 export async function reconcileInvoiceDocuments(limit = 20): Promise<{ paid: number; expired: number; failed: number }> {
   const db = getDb();
   const rows = await withTransaction(async (tx) => {

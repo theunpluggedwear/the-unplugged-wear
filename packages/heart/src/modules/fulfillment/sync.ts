@@ -8,10 +8,6 @@ import { getFulfillmentPartner, type FulfillmentStatus, type ProviderOrderState 
 import { advanceOrderStatus, orderStatusFor } from './status.ts';
 import { notifyStaff } from '../notifications/index.ts';
 
-// Pulling provider state back (DOC/backend/16 §7). Qikink pushes nothing, so a
-// job asks every open order for its status; each answer updates the provider
-// row, the parcel and its timeline in one transaction. Repeating an answer is
-// harmless — the shipment event insert is guarded.
 
 export type ShipmentStatusValue = 'pending' | 'shipped' | 'in_transit' | 'out_for_delivery' | 'delivered' | 'exception' | 'returned';
 
@@ -19,7 +15,6 @@ const RANK: Record<ShipmentStatusValue, number> = {
   pending: 0, shipped: 1, in_transit: 2, out_for_delivery: 3, delivered: 4, exception: 5, returned: 5,
 };
 
-/** Provider state → parcel state. Unknown/hold states keep the parcel as is. */
 const SHIPMENT_FOR: Partial<Record<FulfillmentStatus, ShipmentStatusValue>> = {
   submitted: 'pending',
   in_production: 'pending',
@@ -35,10 +30,6 @@ type OpenRow = {
   id: string; order_id: string; order_number: string; provider_slug: string; provider_order_id: string; status: FulfillmentStatus;
 };
 
-/**
- * Write one provider answer for one fulfilment row. Exported because the
- * manual "mark shipped" path writes the same parcel fields.
- */
 export async function recordProviderState(tx: Transaction, row: { id: string; orderId: string; orderNumber?: string }, state: ProviderOrderState, options: { note?: string } = {}): Promise<void> {
   await tx.execute(sql`
     UPDATE fulfillment_orders SET

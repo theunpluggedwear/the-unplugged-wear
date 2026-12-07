@@ -6,9 +6,6 @@ import { uuidv7 } from '../../platform/ids/index.ts';
 import { toRupees } from '../../platform/money/index.ts';
 import type { PaymentGateway } from '../../integrations/payments/index.ts';
 
-// Payments and refunds (DOC/backend/06). Every call runs inside the caller's
-// order transaction, so a declined payment leaves no order, no stock taken
-// and no discount used. Only the demo gateway exists until TL-INT-RAZORPAY.
 
 export type PayMethod = 'card' | 'upi' | 'cod';
 
@@ -16,19 +13,10 @@ export interface TakePaymentInput {
   orderId: string;
   method: PayMethod;
   amountPaise: number;
-  /** Unique per order: the gateway reference that makes a retry harmless. */
   reference: string;
   simulate?: 'decline';
 }
 
-/**
- * Card and UPI are captured now; cash on delivery is recorded as pending.
- * This is the legacy checkout path and is COD / demo (mock) only. A live
- * provider must never be contacted while the order transaction is open:
- * prepareCheckout() calls the adapter outside the transaction instead. The
- * mock adapter is deterministic and does no external I/O, so the capture
- * below stays local even inside the transaction.
- */
 export async function takePayment(tx: Transaction, gateway: PaymentGateway, input: TakePaymentInput): Promise<{ paymentId: string; captured: boolean }> {
   const id = uuidv7();
   if (input.method === 'cod' || input.amountPaise === 0) {

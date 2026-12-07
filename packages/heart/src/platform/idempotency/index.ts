@@ -4,21 +4,17 @@ import { sql } from 'drizzle-orm';
 import { withTransaction } from '../db/index.ts';
 import { AppError } from '../errors/index.ts';
 
-// Layer-1 retry guard (DOC/backend/21 §2). claim() decides whether a request
-// runs or replays; complete()/fail() record the outcome. Keys are unique per
-// (scope, actor_ref, key), so one caller can never replay another's response.
-
 export type Claim =
   | { kind: 'execute'; id: string; ownerToken: string }
   | { kind: 'replay'; status: number; body: unknown };
 
 export interface ClaimInput {
   scope: string;
-  actorRef: string; // 'user:<uuid>' | 'guest:<session id>'
+  actorRef: string;
   key: string;
   requestHash: string;
   userId?: string | null;
-  ttlHours?: number; // 24 for checkout, 168 (7 days) otherwise
+  ttlHours?: number;
   leaseSeconds?: number;
 }
 
@@ -28,7 +24,6 @@ export function hashRequest(scope: string, payload: unknown): string {
   return createHash('sha256').update(scope).update('\n').update(canonicalJson(payload)).digest('hex');
 }
 
-/** JSON with sorted object keys, so equal payloads hash equally. */
 export function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value ?? null);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
@@ -89,7 +84,6 @@ export async function complete(id: string, status: number, body: unknown, resour
   });
 }
 
-/** 5xx / unexpected failures stay retryable; terminal 4xx are stored and replayed. */
 export async function fail(id: string, status: number, body: unknown, ownerToken?: string): Promise<void> {
   if (status >= 500) {
     await withTransaction(async (tx) => {
@@ -103,7 +97,6 @@ export async function fail(id: string, status: number, body: unknown, ownerToken
   }
 }
 
-/** Housekeeping job: drop expired keys. */
 export async function sweepExpired(): Promise<number> {
   return withTransaction(async (tx) => {
     const { rowCount } = await tx.execute(sql`

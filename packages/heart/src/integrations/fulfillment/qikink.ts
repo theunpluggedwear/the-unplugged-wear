@@ -9,20 +9,6 @@ import {
   type ProviderOrderState,
 } from './adapters.ts';
 
-// Real Qikink client (DOC/backend/16 §7). It is the SAME adapter the services
-// already use: with QIKINK_CLIENT_ID + QIKINK_CLIENT_SECRET in env it makes
-// HTTP calls; without them every method delegates to the simulator, so dev,
-// tests and previews keep working with no key at all. Dropping the two keys in
-// the admin env is the only step needed to start talking to Qikink.
-//
-// The client always talks to the live API (https://api.qikink.com, override with
-// QIKINK_BASE_URL). liveReady() is true the moment both keys exist, so the
-// registry lets the provider row go live with no second switch.
-//
-// Endpoints other than POST /api/token and POST /api/order/create are the
-// documented-but-unverified ones from DOC/backend/16 §8; the sync job records
-// any failure on the fulfillment_orders row instead of guessing a status.
-
 const TOKEN_TTL_MS = 45 * 60_000;
 const TIMEOUT_MS = 20_000;
 
@@ -56,7 +42,6 @@ export class QikinkError extends Error {
 
 const trimmed = (value: string | undefined): string => (value ?? '').trim();
 
-/** Null when the two secrets are missing — the simulator then handles everything. */
 export function qikinkConfig(): QikinkConfig | null {
   const clientId = trimmed(process.env.QIKINK_CLIENT_ID);
   const clientSecret = trimmed(process.env.QIKINK_CLIENT_SECRET);
@@ -66,7 +51,6 @@ export function qikinkConfig(): QikinkConfig | null {
   return { clientId, clientSecret, baseUrl };
 }
 
-/** What the admin screens show: keys present (live API) or simulator? */
 export function qikinkHealth(): { configured: boolean; baseUrl: string; simulated: boolean } {
   const config = qikinkConfig();
   return {
@@ -84,7 +68,6 @@ const text = (value: unknown): string | null => {
   return null;
 };
 
-/** First non-empty value among `keys`, looking in the object and one level down. */
 function pick(source: unknown, keys: string[]): unknown {
   if (!source || typeof source !== 'object') return undefined;
   const record = source as Record<string, unknown>;
@@ -104,9 +87,6 @@ function pick(source: unknown, keys: string[]): unknown {
 const rupees = (paise: number | undefined | null): string => (Math.max(0, Math.round(paise ?? 0)) / 100).toFixed(2);
 
 async function call(config: QikinkConfig, path: string, init: { method?: string; body?: unknown; token?: string; form?: Record<string, string> } = {}): Promise<unknown> {
-  // Verified against the sandbox on 2026-11-16: the token endpoint only reads
-  // form-urlencoded fields, and every authenticated call needs BOTH
-  // `Accesstoken` and `ClientId` headers (DOC/backend/16 §8.1).
   const headers: Record<string, string> = { Accept: 'application/json', ClientId: config.clientId };
   let payload: string | undefined;
   if (init.form) {
@@ -181,14 +161,6 @@ function splitName(fullName: string): { first_name: string; last_name: string } 
 const COUNTRY_CODE: Record<string, string> = { india: 'IN', in: 'IN' };
 const countryCode = (value: string | undefined): string => COUNTRY_CODE[(value ?? 'India').trim().toLowerCase()] ?? 'IN';
 
-/**
- * The verified create body (sandbox probe, 2026-11-16 — DOC/backend/16 §8.2):
- *   * shipping_address takes `country_code` ("IN") and requires `email`;
- *     a `country` field is rejected as unexpected;
- *   * a store SKU line (search_from_my_products: 1) must NOT carry
- *     print_type_id or designs — Qikink reads both from the SKU;
- *   * Strategy B (our artwork) needs print_type_id + designs instead.
- */
 export function createBody(input: FulfillmentOrderInput): Record<string, unknown> {
   const { first_name, last_name } = splitName(input.shipTo.name);
   const total = input.gateway === 'cod' ? input.codAmountPaise ?? input.totalPaise : input.totalPaise;
@@ -235,7 +207,6 @@ const stateFrom = (body: unknown, fallbackRef: string): ProviderOrderState => {
   };
 };
 
-/** The real client; every method throws QikinkError (mapped by the caller). */
 export function createQikinkClient(config: QikinkConfig): FulfillmentPartner {
   return {
     slug: 'qikink',
@@ -245,13 +216,9 @@ export function createQikinkClient(config: QikinkConfig): FulfillmentPartner {
       const body = await withFreshTokenOn401(config, (token) =>
         call(config, '/api/order/create', { method: 'POST', token, body: createBody(input) }));
       const state = stateFrom(body, input.reference);
-      // A create answer rarely carries the provider status; "Live" is Qikink's
-      // accepted state, which the first poll then confirms.
       return { ...state, providerStatus: state.providerStatus === 'Live' ? 'Live' : state.providerStatus, status: mapQikinkStatus(state.providerStatus) };
     },
     async getOrder(providerOrderRef) {
-      // Qikink's own id is numeric; anything else is our reference, which is
-      // found in the order list (verified: GET /api/order answers an array).
       if (/^\d+$/.test(providerOrderRef)) {
         const body = await withFreshTokenOn401(config, (token) => call(config, `/api/order?order_id=${encodeURIComponent(providerOrderRef)}`, { token }));
         return stateFrom(body, providerOrderRef);
@@ -272,7 +239,6 @@ export function createQikinkClient(config: QikinkConfig): FulfillmentPartner {
         const status = text(pick(body, ['order_status', 'status'])) ?? 'Cancelled';
         return { cancelled: mapQikinkStatus(status) === 'cancelled' || status.toLowerCase().includes('cancel'), providerStatus: status };
       } catch (error) {
-        // Qikink cancels only while the order is Live (DOC/backend/16 §4).
         if (error instanceof QikinkError) throw error;
         throw new AppError('RULE_VIOLATION', `Qikink could not cancel ${providerOrderRef}.`);
       }
@@ -280,10 +246,6 @@ export function createQikinkClient(config: QikinkConfig): FulfillmentPartner {
   };
 }
 
-/**
- * The adapter the registry and the fulfilment module load. One object, two
- * behaviours: API when keys exist, simulator when they do not.
- */
 export function createQikinkPartner(): FulfillmentPartner {
   const config = qikinkConfig();
   if (!config) {
@@ -293,7 +255,6 @@ export function createQikinkPartner(): FulfillmentPartner {
   return {
     ...client,
     liveReady: () => true,
-    // Once keys exist, a simulated order would be a lie: always use the API.
     createOrder: (input) => client.createOrder(input),
     getOrder: (ref) => client.getOrder(ref),
     cancelOrder: (ref) => client.cancelOrder(ref),

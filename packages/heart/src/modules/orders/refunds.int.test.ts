@@ -1,4 +1,3 @@
-// Break-it tests: staff refunds, cash-on-delivery payouts, retry safety, lists. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -24,7 +23,6 @@ const one = async <T extends Record<string, unknown>>(q: ReturnType<typeof sql>)
 const address = { fullName: 'Asha Rao', line1: '12 100 Feet Road', city: 'Bengaluru', state: 'Karnataka', postalCode: '560038', country: 'India' as const, phone: '9876543210' };
 let product: { id: string };
 
-/** A ₹2,000 order (₹1,000 × 2, free delivery). */
 async function buy(method: 'card' | 'cod' = 'card') {
   const g = { sessionId: uuidv7().replace(/-/g, '') };
   await cart.addLine(g, { productRef: product.id, color: 'Black', size: 'M', qty: 2 });

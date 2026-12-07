@@ -12,13 +12,6 @@ import { externalRef, planOrder, type PlannedGroup, type PlannedOrder } from './
 import { advanceOrderStatus, orderStatusFor } from './status.ts';
 import { postWalletEntry } from './wallet.ts';
 
-// Handing an order to its print partner (DOC/backend/16 §6). The provider call
-// is a network round trip, so it never happens inside a transaction: each
-// order is prepared in one short transaction (row + lease), sent outside, then
-// recorded in another. A retried job can therefore never print twice — the
-// unique index on (order_id, provider_id) WHERE reason = 'initial' is the
-// durable guard, and the lease (`submit_attempts`) stops two runners sending
-// the same row at the same time.
 
 const MAX_AUTO_ATTEMPTS = 3;
 
@@ -38,12 +31,10 @@ export interface SubmitOutcome {
 
 interface Leased { id: string; ref: string; attempts: number; fallbackSkus: string[] }
 
-/** Reserve the provider row for this worker; null means "already sent / done". */
 async function lease(planned: { orderId: string; orderNumber: string; gateway: 'prepaid' | 'cod'; codAmountPaise: number | null }, group: PlannedGroup): Promise<Leased | null> {
   const { orderId, orderNumber, gateway, codAmountPaise } = planned;
   const fallbackSkus = group.lines.filter((l) => l.usedFallbackSku).map((l) => l.sku);
   return withTransaction(async (tx) => {
-    // Two clicks on "Submit now" queue here, not at the provider.
     await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${orderId}))`);
     const { rows: [existing] } = await tx.execute<{ id: string; status: string; external_ref: string }>(sql`
       SELECT id, status, external_ref FROM fulfillment_orders

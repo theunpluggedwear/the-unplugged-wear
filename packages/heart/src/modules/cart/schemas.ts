@@ -2,7 +2,6 @@ import { z } from 'zod';
 
 const lineId = z.string().uuid();
 const productRef = z.string().trim().min(1).max(100);
-/** Local path or https only — a preview is shown to staff and printed from. */
 const previewUrl = z.string().trim().max(2048).refine((u) => /^\/(?!\/)/.test(u) || /^https:\/\//i.test(u), 'Previews must be a /path or an https URL');
 
 export const addLine = z.object({

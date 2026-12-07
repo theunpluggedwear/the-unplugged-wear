@@ -26,10 +26,6 @@ const result = (id: string, status: InvoiceResult['status'], amountPaise = QA_DE
   raw: { mode: 'qa_demo', noRealPayment: true, status },
 });
 
-/**
- * Local invoice provider for the isolated QA demo product.
- * It creates no provider request and collects no money.
- */
 export const qaDemoInvoiceProvider: InvoiceProvider = {
   slug: QA_DEMO_INVOICE_PROVIDER,
   paymentProviderSlug: 'mock',

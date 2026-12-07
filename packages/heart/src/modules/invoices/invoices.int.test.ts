@@ -1,5 +1,3 @@
-// Rigorous QA for provider-neutral invoices: creation, idempotency, webhooks,
-// reconciliation, compensation and DB invariants. Throwaway schema.
 import { test, before, after, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

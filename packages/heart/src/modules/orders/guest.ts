@@ -8,16 +8,9 @@ import { getMyHousehold, profileIdForUser } from '../customers/index.ts';
 import { getOrderForViewer, type OrderView } from './read.ts';
 import { signReceipt } from '../auth/tokens.ts';
 
-// Guests: track an order with its number and email, and move their guest
-// orders into an account once they prove they own that email.
 
 const NOT_FOUND = 'We could not find an order with that number and email.';
 
-/**
- * Order number + email. A wrong pair and an unknown number give the same
- * answer, so the form cannot be used to learn who ordered what. The caller
- * rate-limits it.
- */
 export async function trackOrder(orderNumber: string, email: string): Promise<OrderView> {
   const { rows: [o] } = await getDb().execute<{ id: string; order_number: string }>(sql`
     SELECT o.id, o.order_number FROM orders o LEFT JOIN users u ON u.id = o.placed_by_user_id

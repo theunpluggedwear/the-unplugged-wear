@@ -1,4 +1,3 @@
-// Break-it tests for the settings module (stress-testing skill). Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

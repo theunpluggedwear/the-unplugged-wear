@@ -1,13 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE_NAMES, verifyAccessToken, type AuthApp } from '../modules/auth/tokens.ts';
 
-// Optimistic gate for proxy.ts (auth-guards skill): verifies the signed
-// access cookie only — no database, never the real permission check.
-// Expired + refresh cookie → /api/auth/refresh?next=…; nothing → login.
-
 export interface AuthProxyOptions {
   app: AuthApp;
-  /** true when the path needs a signed-in user */
   isProtected: (pathname: string) => boolean;
   loginPath?: string;
 }

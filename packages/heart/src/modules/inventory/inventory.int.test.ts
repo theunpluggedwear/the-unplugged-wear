@@ -1,4 +1,3 @@
-// Break-it tests: stock moves, staff alerts, back-in-stock. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -26,7 +25,6 @@ const count = async (q: ReturnType<typeof sql>) => (await one<{ n: number }>(q))
 
 const meta = { origin: 'https://shop.example.com' };
 let seq = 0;
-/** A published in-house product with one variant per size. */
 async function product(stocks: Record<string, number>, over: Record<string, unknown> = {}) {
   seq += 1;
   const sizes = Object.keys(stocks);

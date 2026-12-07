@@ -2,10 +2,6 @@ import 'server-only';
 import { getPool } from '../db/index.ts';
 import type pg from 'pg';
 
-// Background jobs (background-jobs skill). A job is a plain function; any
-// trigger — Vercel Cron today (/api/cron/[job] in tuw-admin), a Node worker
-// on our own server later — just calls runJob(name).
-
 export interface JobResult {
   processed: number;
   failed?: number;
@@ -13,7 +9,7 @@ export interface JobResult {
 }
 
 export interface JobDefinition {
-  name: string; // '<module>.<verb>', e.g. 'fulfillment.submitDue'
+  name: string;
   description: string;
   run: () => Promise<JobResult>;
 }
@@ -47,11 +43,6 @@ export async function runJob(name: string): Promise<JobRun> {
   }
 }
 
-/**
- * Claim up to `limit` rows with FOR UPDATE SKIP LOCKED inside one transaction
- * and hand them to `handle` one by one. Two runners never get the same row.
- * `handle` returns false (or throws) to count a row as failed; the batch goes on.
- */
 export async function processClaimed<Row extends pg.QueryResultRow>(
   claimSql: string,
   params: unknown[],
@@ -85,7 +76,6 @@ export async function processClaimed<Row extends pg.QueryResultRow>(
   return { processed, failed };
 }
 
-/** Tests only. */
 export function clearJobs(): void {
   registry.clear();
 }

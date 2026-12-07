@@ -11,9 +11,6 @@ import { sendQueuedEmails } from '../../integrations/email/index.ts';
 import { pruneNotifications } from '../../modules/notifications/index.ts';
 import { sweepRateLimits } from '../ratelimit/index.ts';
 
-// Every job the system runs, registered in one place so any trigger (Cron
-// route, CLI, worker) sees the same list. Modules add theirs here as they
-// land (TL-BE-06 inventory.notifyRestocked, TL-BE-11 fulfillment.*, …).
 let loaded = false;
 
 export function loadJobs(): void {

@@ -5,11 +5,6 @@ import { AppError } from '../../platform/errors/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import { toPaise } from '../../platform/money/index.ts';
 
-// Customers module (DOC/backend/17, 03 §6). Owns profiles, households,
-// household_members, household_invitations, addresses, size preferences,
-// customer_notes. Every read/write is scoped to the acting profile:
-// addresses are private per person; managers may edit members of their
-// own household, members only themselves.
 
 type Db = Transaction | ReturnType<typeof getDb>;
 type Row = Record<string, unknown>;
@@ -21,7 +16,6 @@ async function many<T extends Row>(db: Db, query: ReturnType<typeof sql>): Promi
   return (await db.execute<T>(query)).rows as T[];
 }
 
-// ----------------------------------------------------------------- profile
 
 export interface MyProfile {
   profileId: string;

@@ -1,4 +1,3 @@
-// Break-it tests: staff order list and status changes, discount codes, guest tracking and claiming, rate limits. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

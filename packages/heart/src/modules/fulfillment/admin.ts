@@ -12,14 +12,10 @@ import { advanceOrderStatus, orderStatusFor } from './status.ts';
 import { postWalletEntry } from './wallet.ts';
 import { listClaimsFor } from './claims.ts';
 
-// Read models + staff decisions for the fulfilment board and the shipments
-// screen. Everything here needs `shipment.manage` (checked by the action
-// layer); the customer never reaches these functions (DOC/backend/13 §admin).
 
 export type BoardTab = 'all' | 'waiting' | 'queue' | 'hold' | 'in_production' | 'shipped' | 'issues';
 
 export interface AdminFulfillmentRow {
-  /** Fulfilment id, or the order id for a row that has not been sent yet. */
   id: string;
   fulfillmentId: string | null;
   orderNumber: string;
@@ -40,7 +36,6 @@ export interface AdminFulfillmentRow {
   submittedAt: string | null;
   syncedAt: string | null;
   createdAt: string;
-  /** When the free-cancel window ends (waiting rows only). */
   cancellableUntil: string | null;
 }
 

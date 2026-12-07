@@ -6,10 +6,6 @@ import { profileIdForUser } from '../customers/index.ts';
 import { getSetting } from '../settings/index.ts';
 import { DELIVERED_AT_SQL } from './delivered-at.ts';
 
-// What a shopper may ask for on one delivered order (DOC/backend/06):
-// only after delivery, only inside the exchange window, exchanges only for
-// another variant of the same product and only on lines the catalogue marked
-// 'exchangeable'. Every line can still ask for a defect replacement.
 
 export interface ExchangeVariant {
   id: string;
@@ -29,7 +25,6 @@ export interface ReturnableLine {
   exchangePolicy: 'defects_only' | 'exchangeable' | 'none';
   canExchange: boolean;
   canReplace: boolean;
-  /** Why an exchange is not offered, in the customer's words. */
   exchangeReason: string | null;
   exchangeVariants: ExchangeVariant[];
 }
@@ -47,10 +42,8 @@ export interface ReturnEligibility {
   orderStatus: string;
   deliveredAt: string | null;
   windowDays: number;
-  /** Last moment a request is accepted; null until the parcel is delivered. */
   deadline: string | null;
   canRequest: boolean;
-  /** Why nothing can be requested right now, in the customer's words. */
   blockedReason: string | null;
   lines: ReturnableLine[];
   existing: ExistingReturn[];
@@ -61,7 +54,6 @@ const ADD_DAYS = 86_400_000;
 
 type OptionValues = Map<string, Map<string, string>>;
 
-/** "Black / Oversized Fit / M": colour first, then the remaining option axes. */
 function variantLabel(values: Map<string, string> | undefined, fallback: string): string {
   if (!values || values.size === 0) return fallback || 'Standard';
   const color = values.get('color');

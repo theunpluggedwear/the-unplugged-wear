@@ -6,15 +6,15 @@ import { liveKpiSeries } from './service.ts';
 export interface ReportPeriod { from: string; to: string }
 
 export interface ReportOverviewTotals {
-  grossRevenue: number;   // rupees captured from paid orders
-  refunds: number;        // rupees refunded in the period
-  netRevenue: number;     // gross − refunds
-  orders: number;         // paid orders
-  averageOrder: number;   // gross ÷ paid orders
+  grossRevenue: number;
+  refunds: number;
+  netRevenue: number;
+  orders: number;
+  averageOrder: number;
   sessions: number;
   conversion: number | null;
-  newCustomers: number;   // accounts whose first paid order falls in the period
-  refundRate: number;     // refunds ÷ gross, %
+  newCustomers: number;
+  refundRate: number;
 }
 
 export interface ReportOverview {

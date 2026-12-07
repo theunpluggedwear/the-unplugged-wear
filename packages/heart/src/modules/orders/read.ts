@@ -12,8 +12,6 @@ import * as giftCards from '../gift-cards/index.ts';
 import type { ShippingAddress } from './schemas.ts';
 import type { DiscountRule } from './pricing.ts';
 
-// What a shopper may see of their orders. Nothing here is cached: every read
-// is for one person, and a receipt token only opens its own order.
 
 export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'failed' | 'refunded';
 
@@ -26,7 +24,6 @@ export interface OrderView {
   status: OrderStatus;
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
   paymentMethod: 'card' | 'upi' | 'cod' | 'netbanking' | 'wallet' | null;
-  /** Provider-hosted payment invoice URL, when one was issued. */
   invoiceUrl: string | null;
   isGuest: boolean;
   lines: OrderLineView[];
@@ -37,10 +34,8 @@ export interface OrderView {
   grandTotalPaise: number;
   shippingAddress: ShippingAddress;
   cancellableUntil: string | null;
-  /** True while the free-cancel window is open for the account that placed it. */
   canCancel: boolean;
   history: { status: OrderStatus; at: string; note: string | null }[];
-  /** Parcels, with the courier timeline the customer is allowed to see. */
   shipments: OrderShipmentView[];
 }
 
