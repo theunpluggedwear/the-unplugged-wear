@@ -35,7 +35,8 @@
     "sensors:update": "node scripts/check-sensors.mjs --update",
     "shifts:login": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs login .opencode/skills/fix-layout-shift/shifts-admin.config.cjs",
     "shifts:run": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs run .opencode/skills/fix-layout-shift/shifts-admin.config.cjs before",
-    "shifts:compare": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs compare before after"
+    "shifts:compare": "node .opencode/skills/fix-layout-shift/scripts/shifts.cjs compare before after",
+    "margin:qikink": "node --env-file-if-exists=.env.local scripts/qikink-margin-report.mjs"
   },
   "devDependencies": {
     "autocannon": "^9.0.0",

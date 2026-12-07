@@ -19,3 +19,4 @@ Source code must not carry decision comments. Decision comments are moved here b
 - [0011 — Admin rendering boundaries](./0011-admin-rendering-boundaries.md)
 - [0012 — Admin provider boundaries](./0012-admin-provider-boundaries.md)
 - [0013 — Admin component and token discipline](./0013-admin-component-and-token-discipline.md)
+- [0014 — 40% target margin floor for Qikink pricing](./0014-target-margin-floor.md)
