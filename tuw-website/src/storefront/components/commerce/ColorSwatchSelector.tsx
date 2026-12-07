@@ -19,7 +19,6 @@ export default function ColorSwatchSelector({
   label = 'Dye / Shade:',
   className = '',
 }: ColorSwatchSelectorProps) {
-  // Data-driven conditional guard: omit entirely if no colors provided
   if (!colors || colors.length === 0) {
     return null;
   }

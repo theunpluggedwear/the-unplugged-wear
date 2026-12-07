@@ -16,7 +16,6 @@ export interface ProductGalleryProps {
   title: string;
   videoUrl?: string;
   selectedColorValue?: string;
-  /** Colour names by value, so the gallery can say which colour a photo shows. */
   colors?: { value: string; name: string }[];
 }
 
@@ -30,11 +29,6 @@ const navButton =
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Desktop: every photo stacked full height down the left while the details
-// panel stays in view on the right; click a photo to enlarge it. Phone: a swipeable strip
-// with tappable dots. Choosing a colour shows that colour's photos first; if
-// it has none of its own, every photo stays and a note says which colour they
-// show. The lightbox steps with the arrow keys.
 export default function ProductGallery({
   images,
   title,
@@ -49,25 +43,22 @@ export default function ProductGallery({
     const ordered = tagged.length ? [...tagged, ...images.filter((img) => !img.color)] : images;
     const list: Slide[] = ordered.map((img) => ({ kind: 'image', ...img }));
     if (videoUrl) list.push({ kind: 'video', url: videoUrl, alt: `${title} video` });
-    // Every photo is of another colour: say which one, rather than imply it's this one.
     const otherColour =
       colourKey && !tagged.length ? images.find((img) => img.color && img.color.toLowerCase() !== colourKey)?.color : undefined;
     const name = otherColour ? colors.find((c) => c.value.toLowerCase() === otherColour.toLowerCase())?.name ?? otherColour : undefined;
     return { slides: list, shownColour: name };
   }, [images, videoUrl, title, colourKey, colors]);
 
-  // The position resets to the first photo whenever the colour changes.
   const [position, setPosition] = useState({ key: colourKey, index: 0 });
   const activeIndex = position.key === colourKey ? Math.min(position.index, Math.max(0, slides.length - 1)) : 0;
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const total = slides.length;
   const active = slides[activeIndex];
 
-  // Phone strip: scrolled by swiping; the dots and arrows scroll it too.
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollTrackTo = useCallback((index: number, smooth = true) => {
     const track = trackRef.current;
-    if (!track || track.offsetWidth === 0) return; // hidden on desktop
+    if (!track || track.offsetWidth === 0) return;
     track.scrollTo({ left: index * track.offsetWidth, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
   }, []);
 
@@ -81,13 +72,11 @@ export default function ProductGallery({
     [total, colourKey, scrollTrackTo]
   );
 
-  // Desktop stack: a new colour puts its photos first, so bring the top of
-  // the stack back into view if the shopper has scrolled past it.
   const stackRef = useRef<HTMLUListElement>(null);
   const firstColour = useRef(colourKey);
   useEffect(() => {
     scrollTrackTo(0, false);
-    if (firstColour.current === colourKey) return; // not on first render
+    if (firstColour.current === colourKey) return;
     firstColour.current = colourKey;
     const stack = stackRef.current;
     if (stack && stack.offsetHeight > 0 && stack.getBoundingClientRect().top < 0) {
@@ -102,7 +91,6 @@ export default function ProductGallery({
     if (index !== activeIndex && index >= 0 && index < total) setPosition({ key: colourKey, index });
   };
 
-  // Lightbox: left/right arrow keys step through.
   useEffect(() => {
     if (!isZoomOpen || total < 2) return;
     const onKey = (event: KeyboardEvent) => {
@@ -113,7 +101,6 @@ export default function ProductGallery({
     return () => window.removeEventListener('keydown', onKey);
   }, [isZoomOpen, total, activeIndex, goTo]);
 
-  // No photography yet: say so plainly instead of showing a borrowed picture.
   if (total === 0 || !active) {
     return (
       <div className="w-full aspect-4/5 bg-store-cream border border-store-card-border flex flex-col items-center justify-center gap-3 text-center p-8">
@@ -130,8 +117,8 @@ export default function ProductGallery({
 
   const overlays = (slide: Slide) => (
     <>
-      {/* No angle label on the photo ("01 · FRONT"): sample drawings already carry
-          one, and real photos don't need it. It stays in the accessible name. */}
+      {
+}
       {slide.kind === 'image' && (isPlaceholderImage(slide.alt) || shownColour) && (
         <span className="absolute bottom-0 inset-x-0 bg-store-charcoal/80 text-white text-xs px-4 py-2 pointer-events-none">
           {[
@@ -168,13 +155,12 @@ export default function ProductGallery({
 
   return (
     <div className="w-full" aria-roledescription="gallery" aria-label={`${title} photos`}>
-      {/* Spoken when the photo changes, by any route (thumbnail, swipe, arrows). */}
       <p className="sr-only" aria-live="polite">
         {total > 1 ? `${positionText}: ${active.alt}` : ''}
       </p>
 
-      {/* 1. DESKTOP: every photo stacked full height, scrolled past while the
-          details panel stays in view (editorial layout). Click to enlarge. */}
+      {
+}
       <ul ref={stackRef} className="hidden lg:flex flex-col gap-1 scroll-mt-24" aria-label={`${title} photos`}>
         {slides.map((slide, idx) => (
           <li
@@ -211,7 +197,6 @@ export default function ProductGallery({
         ))}
       </ul>
 
-      {/* 2. PHONE & TABLET: swipeable strip */}
       <div className="lg:hidden relative w-full aspect-3/4 bg-store-cream border border-store-card-border overflow-hidden">
         <div
           ref={trackRef}
@@ -249,7 +234,6 @@ export default function ProductGallery({
               <ChevronRight size={18} aria-hidden="true" />
             </button>
 
-            {/* Dots: real buttons with a 24px tap area around the visible dot. */}
             <div
               className={`absolute left-1/2 -translate-x-1/2 flex items-center ${
                 active.kind === 'image' && (isPlaceholderImage(active.alt) || shownColour) ? 'bottom-10' : 'bottom-2'
@@ -276,7 +260,6 @@ export default function ProductGallery({
         )}
       </div>
 
-      {/* 3. LIGHTBOX */}
       <Modal
         isOpen={isZoomOpen}
         onClose={() => setIsZoomOpen(false)}

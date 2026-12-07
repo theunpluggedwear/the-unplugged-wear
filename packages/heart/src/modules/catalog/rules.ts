@@ -1,32 +1,12 @@
-// Pure catalog rules shared by the admin UI and the backend — no React, no
-// database, no 'server-only', so Client Components may import them
-// (@tuw/heart/modules/catalog/rules). Moved from tuw-admin/src/lib (TL-BE-05.12).
 
 export const UNCATEGORIZED_CATEGORY = 'Uncategorized';
 
-// ---- compare-at price ----------------------------------------------------
-/**
- * Product pricing helpers shared by the admin editor.
- *
- * The admin catalog model stores rupee floats (the storefront owns the
- * integer minor-unit / paise representation). Amounts are rounded to paise
- * precision here so repeated edits never accumulate float dust.
- */
 
 export interface ParsedComparePrice {
-  /** Rounded amount when the input is valid and present; omitted to clear. */
   value?: number;
-  /** Validation message shown inline when the input is unusable. */
   error?: string;
 }
 
-/**
- * Parse the optional compare-at (was) price.
- *
- * Empty input clears the field. A provided amount must be a positive number
- * strictly above the selling price — a compare price at or below the selling
- * price would render a strikethrough that is not a real saving.
- */
 export function parseCompareAtPrice(raw: string, sellingPrice: number): ParsedComparePrice {
   const trimmed = raw.trim();
   if (trimmed === '') return {};
@@ -45,11 +25,8 @@ export function parseCompareAtPrice(raw: string, sellingPrice: number): ParsedCo
   return { value: Math.round(amount * 100) / 100 };
 }
 
-// ---- attribute presentation -----------------------------------------------
 export type AttributeDisplayType = 'pill' | 'swatch' | 'radio';
 
-/** Canonical showcase options for the attribute library. The library owns
- * this choice globally; products inherit it through their linked definition. */
 export const ATTRIBUTE_DISPLAY_OPTIONS: ReadonlyArray<{
   value: AttributeDisplayType;
   label: string;
@@ -59,8 +36,6 @@ export const ATTRIBUTE_DISPLAY_OPTIONS: ReadonlyArray<{
   { value: 'radio', label: 'Radio select' },
 ];
 
-/** Persisted records may predate the global showcase setting or carry a
- * stale value; anything unrecognized falls back to the safe default. */
 export function normalizeAttributeDisplayType(value: unknown): AttributeDisplayType {
   return value === 'swatch' || value === 'radio' ? value : 'pill';
 }
@@ -71,23 +46,14 @@ export function attributeDisplayLabel(value: AttributeDisplayType): string {
   return 'Pill';
 }
 
-// ---- collections -----------------------------------------------------------
-// Collections hold an ordered productIds array; counts and product lists are
-// always derived from it.
 
 
-/** Legacy persisted rows stored a fabricated `productCount` instead of ids. */
 export type LegacyCollection<C> = C & { productIds: string[]; productCount?: number };
 
-/** Derived item count — the only count source; nothing stores it twice. */
 export function collectionCount(collection: { productIds: string[] }): number {
   return Array.isArray(collection.productIds) ? collection.productIds.length : 0;
 }
 
-/**
- * Resolve stored ids to products, preserving the author-chosen order.
- * Unknown ids (deleted products, stale demo state) are dropped silently.
- */
 export function resolveCollectionProducts<P extends { id: string }>(
   collection: { productIds: string[] },
   products: P[],
@@ -102,7 +68,6 @@ export function resolveCollectionProducts<P extends { id: string }>(
   return resolved;
 }
 
-/** URL slug from a display name: lowercase, diacritics stripped, dashes. */
 export function slugify(input: string): string {
   return input
     .toLowerCase()
@@ -127,12 +92,6 @@ export function isSlugTaken(
   return collections.some((c) => c.id !== excludeId && c.slug.toLowerCase() === normalized);
 }
 
-/**
- * Hydration migration for persisted collections.
- * - keeps `productIds` only when it is an array (deduped, order kept)
- * - optional `validProductIds` prunes links to products that no longer exist
- * - always drops the legacy `productCount` key; never fabricates links
- */
 export function normalizeCollection<C extends { productIds: string[] }>(
   raw: LegacyCollection<C>,
   validProductIds?: ReadonlySet<string>,
@@ -150,7 +109,6 @@ export function normalizeCollection<C extends { productIds: string[] }>(
   return { ...rest, productIds } as unknown as C;
 }
 
-/** Next free `COL-xx` id — replaces the old random id (collision-safe). */
 export function nextCollectionId(collections: { id: string }[]): string {
   const max = collections.reduce((current, c) => {
     const n = Number.parseInt(c.id.replace(/\D+/g, ''), 10);
@@ -159,7 +117,6 @@ export function nextCollectionId(collections: { id: string }[]): string {
   return `COL-${String(max + 1).padStart(2, '0')}`;
 }
 
-/** First free slug from a display name — appends -2, -3, … when taken. */
 export function uniqueSlug(
   base: string,
   collections: { id: string; slug: string }[],

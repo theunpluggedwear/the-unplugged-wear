@@ -8,10 +8,6 @@ import {
 } from '@/server/cart-actions';
 import type { CartItem } from './types';
 
-// The bag and wishlist from the database (TL-BE-07). Changes show at once
-// and are sent one at a time, in order; the server's answer then replaces
-// the optimistic version, and a refusal reloads the truth.
-
 type Result<T> = { ok: true; data: T } | { ok: false; error: { message: string } };
 type BagResult = { cartId: string | null; lines: CartLine[] };
 
@@ -37,7 +33,6 @@ const toItem = (l: CartLine): CartItem => ({
   previewApproved: l.previewApproved,
 });
 
-/** The storefront's neutral labels mean "no such axis" to the server. */
 const axis = (value: string | undefined, neutral: RegExp) => (value && !neutral.test(value) ? value : undefined);
 
 const sameLine = (a: CartItem, b: Omit<CartItem, 'id'>) =>
@@ -55,14 +50,10 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
   const error = load.kind === 'error' ? load.message : null;
   const signedIn = load.kind === 'success' ? load.data.signedIn : false;
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  /** Optimistic changes sent but not yet answered, oldest first. */
   const pending = useRef<((prev: CartItem[]) => CartItem[])[]>([]);
   const onError = useRef(opts.onError);
   onError.current = opts.onError;
 
-  // A ref mirrors the wishlist so a toggle computes its target from the latest
-  // value, not from a render's stale closure. Every write goes through this
-  // helper so state and ref can never drift apart.
   const wishlistRef = useRef<string[]>([]);
   const applyWishlist = useCallback((next: string[]) => {
     wishlistRef.current = next;
@@ -89,10 +80,8 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     }
   }, [applyWishlist]);
 
-  // On load, and again whenever sign-in or sign-out refreshes the session.
   useEffect(() => { void refreshBag(); }, [opts.session, refreshBag]);
 
-  /** Optimistic change now, server call in turn; the server's lines win. */
   const runQueue = useCallback((optimistic: (prev: CartItem[]) => CartItem[], call: () => Promise<Result<BagResult>>, failTitle: string) => {
     setCart(optimistic);
     pending.current.push(optimistic);
@@ -100,8 +89,6 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
     const next = queue.current.then(async () => {
       const result = await call().finally(settle);
       if (result.ok) {
-        // The server's lines win, with changes still waiting in the queue
-        // replayed on top, so an older reply never undoes a newer click.
         const server = result.data.lines.map(toItem);
         setCartId(result.data.cartId ?? null);
         setCart(pending.current.reduce((lines, op) => op(lines), server));
@@ -168,11 +155,6 @@ export function useBag(opts: { session: unknown; onError: (title: string, messag
 
   const clearCart = useCallback(() => send(() => [], () => clearBagAction({}), 'Could not empty the bag'), [send]);
 
-  /**
-   * Queue a wishlist change. When `saved` is omitted the target is toggled from
-   * the ref (the latest committed value), so two clicks in one tick cannot both
-   * resolve to "save". The server calls still run one at a time, in order.
-   */
   const setSaved = useCallback((productId: string, saved?: boolean) => {
     const current = wishlistRef.current;
     const isSaved = current.includes(productId);

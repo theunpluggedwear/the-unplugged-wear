@@ -7,11 +7,7 @@ import { safeNext } from '@tuw/heart/next/session';
 import { z } from 'zod';
 import { guards, session } from './session';
 
-// Storefront auth actions. Each is declared with a guard (server-actions
-// skill); the result is an ActionResult the form renders — typed values are
-// kept by the client form on failure.
 
-/** The guest's bag joins the account's. A failed merge never fails the sign-in. */
 async function adoptGuestBag(guestSessionId: string | null, userId: string): Promise<void> {
   if (!guestSessionId) return;
   try {
@@ -52,7 +48,6 @@ export const verifyEmailAction = guards.action({ access: 'public', input: authSc
   return { done: true };
 });
 
-/** Signed-in customer asks for a fresh confirmation link (legacy guest orders). */
 export const resendVerificationEmailAction = guards.action({ access: 'customer', input: z.object({}) }, async ({ ctx }) => {
   const { alreadyVerified, devLink, delivered } = await auth.resendVerificationEmail(ctx.user!.id, await session.requestMeta());
   return { alreadyVerified, devLink: devLink ?? null, delivered };

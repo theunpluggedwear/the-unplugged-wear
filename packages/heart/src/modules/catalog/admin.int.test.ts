@@ -1,4 +1,3 @@
-// Break-it tests for the staff side of the catalog. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -19,7 +18,6 @@ const count = async (q: ReturnType<typeof sql>) => (await db().execute<{ n: numb
 const S = c.catalogSchemas;
 
 const base = (over: Record<string, unknown> = {}) => S.productFields.parse({ name: 'Test Tee', slug: '', category: 'Tees', price: 999, stock: 10, colors: ['Black', 'White'], sizes: ['S', 'M'], partner: 'Custom Atelier', publicationStatus: 'draft', description: 'd', ...over });
-/** What the editor sends back when nothing was changed. */
 const asInput = (d: Awaited<ReturnType<typeof c.adminGetProduct>>, over: Record<string, unknown> = {}) => S.productFields.parse({
   name: d.name, slug: d.slug, category: d.category, price: d.price, basePrice: d.basePrice, priceAdjustments: d.priceAdjustments, compareAtPrice: d.compareAtPrice, stock: d.stock,
   colors: d.colors, sizes: d.sizes, partner: d.partner, publicationStatus: d.publicationStatus, description: d.description, styleCode: d.styleCode, weight: d.weight, shippingWeight: d.shippingWeight,

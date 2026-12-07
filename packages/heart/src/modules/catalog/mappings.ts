@@ -9,15 +9,10 @@ import { toPaise, toRupees } from '../../platform/money/index.ts';
 import { records } from './import.ts';
 import type { mappingSave } from './schemas.ts';
 
-// Partner SKU mappings (DOC/backend/16 §6): which partner SKU prints each
-// variant and what it costs us. Strategy A = provider_sku holds the Qikink
-// Store SKU; provider_payload keeps the design fields for strategy B, so a
-// switch is data. Staff-only: nothing here reaches the storefront.
 
 export interface VariantMapping {
   variantId: string; label: string; sku: string; retail: number;
   providerSku: string; unitCost: number | null;
-  /** Partner cost from the imported sheet, as a hint when none is saved. */
   sheetCost: number | null;
   payload: Record<string, unknown>;
 }
@@ -45,7 +40,6 @@ export async function listMappings(productId: string): Promise<{ provider: strin
   };
 }
 
-/** A blank partner SKU removes that variant's mapping. */
 export async function saveMappings(input: z.infer<typeof mappingSave>, actorId: string) {
   await withTransaction(async (tx) => {
     const { rows: head } = await tx.execute<{ provider_id: string | null }>(sql`

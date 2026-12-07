@@ -22,10 +22,7 @@ import { getSiteOrigin, productJsonLd, serializeJsonLd } from '@storefront/lib/s
 import ProductShowcase from './_components/ProductShowcase';
 import { productForPage } from './_lib/resolve';
 
-// Server-rendered from the cached catalogue (see lib/live-stock for the one
-// dynamic part). The only interactive island on the page is ProductShowcase.
 
-// Spec table for products that don't carry a hand-written one.
 function specTableFor(product: Product, type: ProductType): ProductSpecTable {
   const rows: Record<string, string>[] = [
     { spec: 'Product', value: categoryLabel(product.category) },
@@ -38,7 +35,6 @@ function specTableFor(product: Product, type: ProductType): ProductSpecTable {
   if (product.weightGrams) rows.push({ spec: 'Approximate weight', value: `${product.weightGrams} g` });
   if (product.printAreas?.length) rows.push({ spec: 'Print areas', value: product.printAreas.join(', ') });
   rows.push({ spec: 'Made', value: 'Printed after you order by our print partner in India' });
-  // Same wording as the Fabric / Material section above, so the two never disagree.
   rows.push({ spec: isWearable(type) ? 'Fabric composition' : 'Material', value: product.composition?.trim() || 'To be confirmed (draft)' });
   if (product.taxRatePercent) rows.push({ spec: 'GST', value: `${product.taxRatePercent}% (included in price)` });
   if (product.hsnCode) rows.push({ spec: 'HSN code', value: product.hsnCode });
@@ -63,7 +59,6 @@ export default async function ProductDetailPage({
   const { products } = await getCatalog();
   const settings = await getStorefrontSettings();
   const scopedFaqs = product.productId ? await cmsProductFaqs(product.productId, product.categoryId) : [];
-  // The CMS can return the product's own questions too: show each one once.
   const seen = new Set<string>();
   const faqs = [
     ...(product.faqs ?? []),
@@ -89,7 +84,6 @@ export default async function ProductDetailPage({
           .filter((row) => row.label && row.value && !REPEATED.test(row.label))
       : [];
   const related = relatedProductsFor(product, products);
-  // Approved reviews (cached, tag 'reviews'): the rating under the title and in search data.
   const reviewSummary = product.productId ? await cachedReviews(product.productId).catch(() => null) : null;
   const rating = reviewSummary && reviewSummary.count > 0 ? { average: reviewSummary.average, count: reviewSummary.count } : null;
   const jsonLd = serializeJsonLd(productJsonLd(product, categoryName, rating, getSiteOrigin()));
@@ -114,20 +108,16 @@ export default async function ProductDetailPage({
 
         <ProductShowcase product={product} rating={rating} personalizationEnabled={settings.personalizationEnabled} specs={panelSpecs} />
 
-        {/* Stock, read fresh per request and handed to the buy box above. */}
         <Suspense fallback={null}>
           <LiveStock slug={product.slug} productId={product.productId} />
         </Suspense>
 
-        {/* Only a wide table (e.g. measurements) still needs the full-width section. */}
         {!panelSpecs.length && (
           <section className="my-16 pt-8 border-t border-store-card-border">
-            {/* Headings are sentence case site-wide; data titles like "Product Specifications" are normalised. */}
             <DynamicDataTable table={{ ...specTable, title: specTable.title.charAt(0).toUpperCase() + specTable.title.slice(1).toLowerCase() }} />
           </section>
         )}
 
-        {/* Real reviews only: delivered orders, approved by staff. */}
         {product.productId && <ProductReviews productId={product.productId} productTitle={product.title} />}
 
         {related.length > 0 && (

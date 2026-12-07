@@ -12,7 +12,6 @@ export interface NotifyMeProps {
   size: string;
 }
 
-/** "Notify me" for a sold-out option. Keeps what was typed if the request fails. */
 export default function NotifyMe({ productId, color, size }: NotifyMeProps) {
   const [email, setEmail] = useState('');
   const [request, dispatchRequest] = useReducer(asyncReducer<null>, initialAsync);

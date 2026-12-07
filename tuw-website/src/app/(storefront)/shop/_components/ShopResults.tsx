@@ -13,8 +13,6 @@ import {
 } from '@storefront/lib/shop-query';
 import ShopToolbar from './ShopToolbar';
 
-// The dynamic hole: filters live in the URL, the catalogue is the cached read,
-// and the filtering itself is a pure pass over it. Nothing here is per-user.
 export default async function ShopResults({ searchParams }: { searchParams: Promise<ShopSearchParams> }) {
   const [params, { products }] = await Promise.all([searchParams, getCatalog()]);
   const query = parseShopQuery(params);

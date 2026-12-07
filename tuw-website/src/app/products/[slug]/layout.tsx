@@ -3,12 +3,7 @@ import type { Metadata } from 'next';
 import { getCatalog } from '@/server/catalog';
 import { productForPage, resolveProductSlug } from './_lib/resolve';
 
-// Resolve the slug on the server before the page streams: unknown products
-// return a real 404, old slugs and gift cards redirect (see _lib/resolve),
-// and each piece gets its own title.
 
-// Cache Components: prerender every published product (database, cached
-// with the 'products' tag); new products render on demand.
 export async function generateStaticParams() {
   const { products } = await getCatalog();
   return products.length ? products.map((p) => ({ slug: p.slug })) : [{ slug: 'everyday-pullover-hoodie' }];

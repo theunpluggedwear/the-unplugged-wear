@@ -21,7 +21,6 @@ const FIELD_LABEL = 'text-xs font-semibold tracking-wider uppercase text-[#5A5A5
 const FIELD_INPUT =
   'h-11 px-3.5 text-sm rounded-lg border border-[#E2DDCF] bg-white text-store-charcoal placeholder:text-[#A0AEC0] hover:border-[#B5AEA1] focus:border-store-charcoal focus:ring-2 focus:ring-store-charcoal/10 outline-none transition-colors';
 
-/** /account/addresses — the saved address book with add, edit, default and remove. */
 export default function AddressesSection() {
   const { account } = useAccountPage();
   const { addresses, saveAddress, deleteAddress, setDefaultAddress } = account;
@@ -31,7 +30,6 @@ export default function AddressesSection() {
   const [addressError, setAddressError] = useState<string | null>(null);
   const [addressSaving, setAddressSaving] = useState(false);
 
-  // Address add/edit state. Form values stay in place if the dialog is reopened after a cancel.
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [addressForm, setAddressForm] = useState<AddressForm>(EMPTY_ADDRESS_FORM);
   const [addressPendingDelete, setAddressPendingDelete] = useState<Address | null>(null);
@@ -78,7 +76,6 @@ export default function AddressesSection() {
       addressLine2: addressLine2?.trim() || undefined,
       country: 'India',
     }).then((outcome) => {
-      // On failure the dialog stays open with every typed value.
       if (!outcome.ok) return setAddressError(outcome.message);
       setIsAddressModalOpen(false);
       addToast({ type: 'success', title: 'Address saved' });
@@ -208,7 +205,6 @@ export default function AddressesSection() {
           <Input label="Address line 1" value={addressForm.addressLine1} onChange={(e) => updateAddressForm({ addressLine1: e.target.value })} required />
           <Input label="Address line 2 (optional)" value={addressForm.addressLine2 ?? ''} onChange={(e) => updateAddressForm({ addressLine2: e.target.value })} />
           <div className="grid grid-cols-2 gap-3">
-            {/* Same searchable dropdowns as checkout: state first, the city list follows it. */}
             <Combobox
               id="address-state"
               label="State"

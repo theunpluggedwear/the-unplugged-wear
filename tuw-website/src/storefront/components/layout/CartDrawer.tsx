@@ -15,16 +15,10 @@ import type { CartItem } from '@storefront/lib/types';
 
 const LEAVE_MS = 320;
 
-/** Lines that are "the same piece" even if the server swaps a temporary id for a real one. */
 const signature = (line: CartItem) => `${line.productId}|${line.color}|${line.size}|${line.giftRecipientEmail ?? ''}`;
 
 type DisplayedLine = { item: CartItem; key: string; leaving: boolean };
 
-/**
- * The bag's lines plus, for a moment, the ones just removed, so a removal can
- * fold away instead of vanishing. Render keys stay stable when an optimistic
- * line's temporary id is replaced by the server's, so nothing re-animates.
- */
 function useDisplayedLines(cart: CartItem[]): DisplayedLine[] {
   const keys = useRef(new Map<string, string>());
   const previous = useRef<CartItem[]>(cart);
@@ -60,7 +54,7 @@ function useDisplayedLines(cart: CartItem[]): DisplayedLine[] {
   const shown: DisplayedLine[] = cart.map((item) => ({ item, key: keys.current.get(item.id) ?? item.id, leaving: false }));
   const liveKeys = new Set(shown.map((line) => line.key));
   for (const entry of leaving) {
-    if (liveKeys.has(entry.key)) continue; // restored (e.g. Undo) before it finished leaving
+    if (liveKeys.has(entry.key)) continue;
     shown.splice(Math.min(entry.index, shown.length), 0, { item: entry.item, key: entry.key, leaving: true });
   }
   return shown;
@@ -91,9 +85,7 @@ export default function CartDrawer() {
   const lines = useDisplayedLines(cart);
   const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
   const showSummary = !bagError && bagReady && cart.length > 0;
-  // Lines the server says can't be bought as they stand; checkout would refuse them.
   const blockedLines = cart.filter((line) => line.maxQty !== undefined && line.quantity > line.maxQty).length;
-  // Celebrate free delivery only at the moment it unlocks, not on every open.
   const unlocked = freeShippingRemaining <= 0;
   const wasUnlocked = useRef(unlocked);
   const [justUnlocked, setJustUnlocked] = useState(false);

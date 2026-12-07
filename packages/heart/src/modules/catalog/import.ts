@@ -9,18 +9,11 @@ import {
   PARTNER_COLOUR_HEX, type ImportIssue, type ImportProductGroup, type OptionAxis,
 } from './planner.ts';
 
-// Import job (DOC/backend/07). Creates DRAFT products — a person publishes.
-// Re-running the same sheet is safe: a group maps to one product through
-// (source, source_group_key); existing products keep every staff edit
-// (name, slug, price, status), only missing variants and source rows are
-// added. Each group runs in its own transaction so one bad group never
-// aborts the batch; the job row records the honest outcome.
 
 type Db = Transaction | ReturnType<typeof getDb>;
 
 export interface ImportOptions {
   actorId: string | null;
-  /** integration_providers slug that prints these products. */
   providerSlug?: string;
   source?: 'csv' | 'json';
 }
@@ -44,12 +37,10 @@ export interface ImportReport {
   products: ImportedProduct[];
 }
 
-/** products.source for any spreadsheet import (csv or its json export) — the job keeps the file format. */
 const PRODUCT_SOURCE = 'csv';
 
 const AXIS_LABEL: Record<OptionAxis, string> = { size: 'Size', model: 'Model', dimensions: 'Dimensions', capacity: 'Capacity', shape: 'Shape', style: 'Style' };
 
-/** Postgres text[] from a JS array without driver array expansion. */
 export const textArray = (values: string[]): SQL => sql`ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(values)}::jsonb))::text[]`;
 
 const shortHash = (s: string) => createHash('sha1').update(s).digest('hex').slice(0, 8).toUpperCase();
@@ -60,16 +51,10 @@ async function definitionIds(db: Db): Promise<Record<string, string>> {
   return Object.fromEntries(rows.map((r) => [r.slug, r.id]));
 }
 
-/** Rows as a set-returning SQL source — one round trip for many rows. */
 export const records = (rows: object[]): SQL => sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)`;
 
 const valueKey = (definitionId: string, value: string) => `${definitionId}|${value.toLowerCase()}`;
 
-/**
- * Library value ids for many (definition, value) pairs, matched
- * case-insensitively; missing ones are created. ≤ 3 round trips; a race
- * with a parallel import resolves to the winner's row.
- */
 export async function ensureAttributeValues(db: Db, items: { definitionId: string; value: string; swatchHex?: string | null }[]): Promise<Map<string, string>> {
   const unique = [...new Map(items.map((i) => [valueKey(i.definitionId, i.value), i])).values()];
   const ids = new Map<string, string>();
@@ -100,15 +85,11 @@ export async function ensureAttributeValues(db: Db, items: { definitionId: strin
   return ids;
 }
 
-/** Single-value convenience (seed scripts). */
 export async function ensureAttributeValue(db: Db, definitionId: string, value: string, swatchHex?: string | null): Promise<string> {
   return (await ensureAttributeValues(db, [{ definitionId, value, swatchHex }])).get(valueKey(definitionId, value))!;
 }
 
-/** First free "base", "base-2", … among slugs and aliases (one query). */
 async function uniqueSlug(db: Db, base: string): Promise<string> {
-  // Two groups with the same name (one style sold for several genders)
-  // allocate in turn, not in a race: the lock lasts until commit.
   await db.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`slug:${base}`}, 0))`);
   const { rows } = await db.execute<{ s: string }>(sql`
     SELECT slug AS s FROM products WHERE slug = ${base} OR slug LIKE ${`${base}-%`}
@@ -127,7 +108,6 @@ async function uniqueSku(db: Db, base: string): Promise<string> {
   }
 }
 
-/** Category by name (explicit Category column only — never guessed). */
 async function ensureCategory(db: Db, name: string): Promise<string> {
   const found = await db.execute<{ id: string }>(sql`SELECT id FROM categories WHERE lower(name) = lower(${name}) AND deleted_at IS NULL LIMIT 1`);
   if (found.rows[0]) return found.rows[0].id;
@@ -143,8 +123,6 @@ async function ensureCategory(db: Db, name: string): Promise<string> {
 }
 
 async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Record<string, string>, opts: Required<Pick<ImportOptions, 'source'>> & ImportOptions): Promise<ImportedProduct> {
-  // Serialise imports of the same group: FOR UPDATE cannot lock a row that
-  // does not exist yet, so two parallel runs would both try to create it.
   await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${`import:${PRODUCT_SOURCE}:${group.key}`}, 0))`);
   const existing = await tx.execute<{ id: string; sku: string }>(sql`
     SELECT id, sku FROM products WHERE source = ${PRODUCT_SOURCE} AND source_group_key = ${group.key} FOR UPDATE`);
@@ -152,8 +130,6 @@ async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Rec
   let productSku = existing.rows[0]?.sku;
   const created = !productId;
   const retail = group.variants.map((v) => draftRetailPaise(v.costPaise));
-  // base_price is the retail anchor the admin derives prices from; partner
-  // cost stays in the source rows and never touches the pricing columns.
   const minRetail = Math.min(...retail);
 
   if (!productId) {
@@ -171,8 +147,6 @@ async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Rec
               ${group.hsnCode}, ${AXIS_LABEL[group.optionAxis]}, true, ${group.category ? await ensureCategory(tx, group.category) : null})`);
   }
 
-  // Attribute library (one batch), then the product's links: colour axis
-  // first, then the option axis, then placements (not an axis).
   const optionDef = defs[group.optionAxis]!;
   const items = [
     ...group.colors.map((c) => ({ definitionId: defs.color!, value: titleCase(c), swatchHex: PARTNER_COLOUR_HEX[c.toLowerCase()] ?? null })),
@@ -201,7 +175,6 @@ async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Rec
     SELECT ${productId}, x.definition_id, x.value_id, x.position FROM ${records(linkValues)} AS x(definition_id uuid, value_id uuid, position smallint)
     ON CONFLICT (product_id, definition_id, value_id) DO NOTHING`);
 
-  // Source rows (audit trail of what the sheet said).
   const { rows: sourceRows } = await tx.execute<{ id: string; source_row_no: number }>(sql`
     INSERT INTO product_source_rows (id, product_id, source_serial_no, source_row_no, raw_data)
     SELECT x.id, ${productId}, x.serial, x.row_no, x.raw FROM ${records(group.rows.map((r) => ({ id: uuidv7(), serial: r.serialNo ?? r.rowNo, row_no: r.rowNo, raw: r.raw })))}
@@ -210,9 +183,6 @@ async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Rec
     RETURNING id, source_row_no`);
   const rowIds = new Map(sourceRows.map((r) => [r.source_row_no, r.id]));
 
-  // Variants: only missing combinations are added; existing ones keep staff edits.
-  // SKU parts are cut to 20 characters, so two long model names can meet
-  // ("Redmi Note 12 Pro 5G…"); a repeat gets a hash of its full key instead.
   const usedSkus = new Set<string>();
   const drafts = group.variants.map((v, i) => {
     const key = variantKey(v.color, v.option);
@@ -244,7 +214,6 @@ async function importGroup(tx: Transaction, group: ImportProductGroup, defs: Rec
   return { key: group.key, productId, created, variantsAdded: addedIds.size };
 }
 
-/** A unique-slug/sku race between two parallel groups is retried, not failed. */
 async function withRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
   for (let i = 1; ; i += 1) {
     try {
@@ -268,7 +237,6 @@ export async function importGroups(groups: ImportProductGroup[], preIssues: Impo
   const issues: ImportIssue[] = [...preIssues];
   const products: ImportedProduct[] = [];
   let successRows = 0;
-  // A few groups at a time (pool max 5): each group is its own transaction.
   const queue = [...groups.entries()];
   const results: (ImportedProduct | undefined)[] = [];
   const worker = async () => {
@@ -278,7 +246,6 @@ export async function importGroups(groups: ImportProductGroup[], preIssues: Impo
         results[index] = await withRetry(() => withTransaction((tx) => importGroup(tx, group, defs, opts)));
         successRows += group.rows.length;
       } catch (error) {
-      // The driver's own message (constraint name) is the useful part, not the SQL text.
       const cause = (error as { cause?: { message?: string } }).cause?.message ?? (error as Error).message;
       issues.push({ row: group.rows[0]?.rowNo ?? 0, message: `"${group.name}" was not imported: ${cause.split('\n')[0]}` });
       }
@@ -298,7 +265,6 @@ export async function importGroups(groups: ImportProductGroup[], preIssues: Impo
   };
 }
 
-/** Qikink "Final Listing" JSON → draft products (the admin import and the demo seed call this). */
 export async function importQikinkListing(rows: unknown[], options: ImportOptions): Promise<ImportReport> {
   const parsed = parseQikinkListing(rows);
   const grouped = groupImportRows(parsed.rows);

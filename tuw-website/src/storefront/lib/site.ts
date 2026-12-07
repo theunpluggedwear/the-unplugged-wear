@@ -1,5 +1,3 @@
-// Site + nav config — replaces old src/config/ folder.
-// No secrets here.
 export const site = {
   name: "The Unplugged Wear",
   nav: [
@@ -14,8 +12,6 @@ export const site = {
     { href: "/faq", label: "FAQ" },
     { href: "/contact", label: "Contact" },
   ],
-  // Brand social profiles shown in the top bar. Handles are placeholders
-  // until the owner confirms the real accounts.
   social: {
     instagram: "https://www.instagram.com/theunpluggedwear",
     facebook: "https://www.facebook.com/theunpluggedwear",

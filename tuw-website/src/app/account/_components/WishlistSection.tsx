@@ -6,7 +6,6 @@ import ProductGrid from '@storefront/components/commerce/ProductGrid';
 import Button from '@storefront/components/ui/Button';
 import { useStore } from '@storefront/mocks/store';
 
-/** /account/wishlist — pieces the shopper saved with the heart. */
 export default function WishlistSection() {
   const { wishlist, products } = useStore();
   const saved = products.filter((p) => wishlist.includes(p.id));
@@ -38,7 +37,6 @@ export default function WishlistSection() {
           </div>
         </div>
       ) : (
-        // Three across at most: the account column is narrower than the shop.
         <ProductGrid products={saved} className="xl:grid-cols-3!" />
       )}
     </section>

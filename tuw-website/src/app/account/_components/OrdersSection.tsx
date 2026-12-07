@@ -28,7 +28,6 @@ import {
   type OrderFilter,
 } from './account-helpers';
 
-/** /account/orders — order history with filters, details, buy again and returns. */
 export default function OrdersSection() {
   const { myOrders } = useAccountPage();
   const { orders, claimable, reload, claim } = myOrders;
@@ -68,7 +67,6 @@ export default function OrdersSection() {
         return;
       }
       if (result.data.alreadyVerified) {
-        // Verified in another tab — refresh so the claim button takes over.
         await reload();
         setResendNote({ ok: true, text: 'Your email is verified. You can now add your guest orders.' });
         return;

@@ -26,7 +26,6 @@ const TOPICS = [
 ] as const;
 type Topic = (typeof TOPICS)[number]['value'];
 
-// Self-serve answers shown before the form, so most questions never need a message.
 const QUICK_HELP = [
   { href: '/track-order', label: 'Track an order', body: 'See where your order is' },
   { href: '/policies/returns', label: 'Returns', body: '7 days on unworn clothing' },
@@ -58,7 +57,6 @@ export default function ContactPage() {
   const submitError = request.kind === 'error' ? request.message : null;
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Signed-in shoppers don't retype their details (only fills empty fields).
   useEffect(() => {
     if (!session) return;
     setName((n) => n || session.name);

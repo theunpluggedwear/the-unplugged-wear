@@ -7,14 +7,6 @@ import { SETTINGS_TAG } from '@tuw/heart/modules/settings';
 import { NAV_TAG } from '@/server/nav';
 import { guards } from '@/server/session';
 
-// Admin → storefront cache refresh (route-handlers skill). Secret-protected;
-// only known tags. This allow-list is built from the very same constants the
-// storefront readers pass to `cacheTag(...)`, and `Object.values(CMS_TAGS)`
-// means a new CMS section is accepted here as soon as it is emitted — the
-// endpoint and its emitters can no longer drift apart. Settings and products
-// change prices shown to shoppers, so they expire at once ({ expire: 0 }: the
-// next request re-reads instead of being served one stale page); content tags
-// use 'max'.
 const TAGS = [
   SETTINGS_TAG,
   PRODUCTS_TAG,

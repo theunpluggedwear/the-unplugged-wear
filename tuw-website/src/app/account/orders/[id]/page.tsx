@@ -59,7 +59,6 @@ export default function OrderDetailPage({ params }: PageProps) {
   const [cancelling, setCancelling] = useState(false);
   const [cancelNote, setCancelNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [returnInfo, setReturnInfo] = useState<ReturnEligibility | null>(null);
-  // Exchanges only open after delivery; the server decides and says why not.
   const delivered = order?.fulfillmentStatus === 'delivered' && order.sqlStatus !== 'cancelled';
   useEffect(() => {
     if (!order || !delivered) { setReturnInfo(null); return; }
@@ -74,7 +73,6 @@ export default function OrderDetailPage({ params }: PageProps) {
     return () => { live = false; };
   }, [orderNumber]);
 
-  // Free cancel inside the window; the server decides, the button only asks.
   const cancel = async () => {
     setCancelling(true);
     const result = await cancelOrderAction({ orderNumber });
@@ -301,7 +299,6 @@ export default function OrderDetailPage({ params }: PageProps) {
               </ul>
             </section>
 
-            {/* Returns — exchanges and defect replacements (TL-WEB-BE-27) */}
             {returnInfo && (
               <section aria-labelledby="returns-heading" className={CARD}>
                 <div className="flex items-center gap-2">

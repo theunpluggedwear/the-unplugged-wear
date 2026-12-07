@@ -11,9 +11,6 @@ import ScrollReveal from '@storefront/components/layout/ScrollReveal';
 import { getSiteOrigin } from '@storefront/lib/seo';
 import type { Product } from '@storefront/lib/types';
 
-// Self-hosted Outfit for headings and body (vendored from @fontsource, OFL licensed).
-// next/font/local keeps Turbopack production builds deterministic with zero
-// fonts.googleapis.com fetch at build/runtime (Vercel-safe).
 const outfit = localFont({
   variable: '--font-outfit',
   display: 'swap',
@@ -66,10 +63,6 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // All cached ('settings' / 'products' / 'nav' tags) — part of the static
-  // shell, not dynamic holes. The full catalog stays here on the server (the
-  // shop and PDP read it directly); only the nav-sized projection below is
-  // serialized for the client Header and bag/wishlist summaries.
   const settings = await getStorefrontSettings();
   const catalog = await getCatalog();
   const nav = await getNavigation();
@@ -79,11 +72,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
   return (
     <html lang="en" className={outfit.variable}>
-      {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla) add attributes to <body> before React loads. Affects this tag only, not its children. */}
       <body suppressHydrationWarning className="font-sans antialiased bg-store-canvas text-store-text-primary min-h-screen">
-        {/* Brand intro lives in the static shell (outside Providers and the
-            route loading boundary) so it can paint first; its bootstrap
-            script enables it only for eligible homepage document visits. */}
         <BrandIntro />
         <a
           href="#main-content"
@@ -91,7 +80,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        {/* Un-awaited: read with use() inside Suspense boundaries. */}
         <Providers session={getSessionSummary()} settings={settings} catalog={navCatalog} nav={nav}>
           {children}
         </Providers>

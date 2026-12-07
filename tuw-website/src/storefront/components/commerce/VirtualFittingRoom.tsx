@@ -29,8 +29,6 @@ const AUDIENCE_LABELS: Record<FittingAudience, string> = {
   kids: 'Kids',
 };
 
-// One photo per look so every card shows something different on the model.
-// These are sample lifestyle photos until each garment is photographed.
 const LOOK_PHOTOS: Record<FittingAudience, string[]> = {
   men: [
     '/images/lifestyle/linen-man.jpg',
@@ -50,7 +48,6 @@ const LOOK_PHOTOS: Record<FittingAudience, string[]> = {
   kids: [],
 };
 
-// Clothing for this audience, hand-written catalogue pieces first.
 function buildFittingSet(audience: FittingAudience, products: Product[]): FittingSet {
   const photos = LOOK_PHOTOS[audience];
   const looks: FittingLook[] = products.filter(
@@ -67,7 +64,6 @@ function buildFittingSet(audience: FittingAudience, products: Product[]): Fittin
   return { base: { ...(looks[0] ?? { id: '', title: '', cat: '', priceINR: 0, image: '' }), badge: 'Sample photos' }, cards: looks };
 }
 
-// Built from the live catalogue (database) inside the component.
 const fittingSets = (products: Product[]): Record<FittingAudience, FittingSet> => ({
   men: buildFittingSet('men', products),
   women: buildFittingSet('women', products),
@@ -77,7 +73,6 @@ const fittingSets = (products: Product[]): Record<FittingAudience, FittingSet> =
 export default function VirtualFittingRoom() {
   const { isInWishlist, toggleWishlist, products } = useStore();
   const FITTING_SETS = React.useMemo(() => fittingSets(products), [products]);
-  // Only offer tabs that have at least one photographed piece.
   const AUDIENCE_ORDER = React.useMemo(
     () => (['men', 'women', 'kids'] as FittingAudience[]).filter((key) => FITTING_SETS[key].cards.length > 0),
     [FITTING_SETS]
@@ -131,7 +126,6 @@ export default function VirtualFittingRoom() {
     reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }, []);
 
-  // Decode current + likely-next looks only once near the viewport; play() preloads the rest on demand.
   useEffect(() => {
     if (!nearRoom) return;
     let cancelled = false;
@@ -182,7 +176,6 @@ export default function VirtualFittingRoom() {
       const targetSrc = targetLook ? targetLook.image : activeSet.base.image;
       const currentSrc = currentDisplayedSrcRef.current;
 
-      // If target is already on display and not animating, nothing to change
       if (t === currentRef.current && targetSrc === currentSrc) {
         return;
       }
@@ -191,7 +184,6 @@ export default function VirtualFittingRoom() {
       const runId = ++runRef.current;
       const isStale = () => runId !== runRef.current || audienceRef.current !== startedAudience;
 
-      // Reduced motion fallback: instant swap without scan line
       if (reducedRef.current) {
         currentRef.current = t;
         currentDisplayedSrcRef.current = targetSrc;
@@ -227,22 +219,18 @@ export default function VirtualFittingRoom() {
           return;
         }
 
-        // 1. Stage the currently visible look underneath
         baseImg.src = currentSrc;
 
-        // 2. Prepare the incoming target look on the top layer
         topImg.src = targetSrc;
         try {
           await topImg.decode?.();
         } catch {
-          // ignore decode errors
         }
         if (isStale()) {
           busyRef.current = false;
           return;
         }
 
-        // 3. Reset top layer to clipped at top
         top.style.clipPath = 'inset(0 0 100% 0)';
         void top.offsetWidth;
 
@@ -250,7 +238,6 @@ export default function VirtualFittingRoom() {
         const DURATION = 550;
         const EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-        // 4. Run synchronized scan line and clip-path wipe from top to bottom
         const clipAnim = top.animate(
           [
             { clipPath: 'inset(0 0 100% 0)' },
@@ -289,11 +276,9 @@ export default function VirtualFittingRoom() {
           return;
         }
 
-        // 5. Commit DOM styles to target state
         top.style.clipPath = 'inset(0 0 0% 0)';
         baseImg.src = targetSrc;
 
-        // 6. Synchronize React state with DOM
         currentRef.current = t;
         currentDisplayedSrcRef.current = targetSrc;
         setCurrent(t);
@@ -307,10 +292,8 @@ export default function VirtualFittingRoom() {
           scanAnim.cancel();
           stagePulse.cancel();
         } catch {
-          // noop
         }
       } catch {
-        // Safe fallback on unexpected error
         currentRef.current = t;
         currentDisplayedSrcRef.current = targetSrc;
         setCurrent(t);
@@ -355,7 +338,6 @@ export default function VirtualFittingRoom() {
           setLiveMsg(`${AUDIENCE_LABELS[audienceRef.current]} base look.`);
           return;
         }
-        // If the look is already worn, clicking it again resets back to base look
         enqueue(-1);
         return;
       }

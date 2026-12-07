@@ -6,8 +6,6 @@ import Button from '@storefront/components/ui/Button';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { verifyEmailAction } from '@/server/auth-actions';
 
-// Confirms the email with a button press (POST), never on page load, so link
-// scanners in mail apps cannot use up the one-time link.
 export default function VerifyEmailPage() {
   const [state, setState] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');

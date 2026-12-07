@@ -32,7 +32,6 @@ export default function CartPage() {
 
   const [inputCode, setInputCode] = useState('');
   const [isApplying, setIsApplying] = useState(false);
-  // Ref guards against same-tick double submits before state has committed.
   const applyingRef = useRef(false);
 
   const total = cartSubtotal - discountAmount + shippingFee;
@@ -45,7 +44,6 @@ export default function CartPage() {
     setIsApplying(true);
     try {
       const ok = await applyPromoCode(code);
-      // Keep what the shopper typed when the code was rejected so they can fix it.
       if (ok) setInputCode('');
     } finally {
       applyingRef.current = false;

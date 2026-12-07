@@ -7,9 +7,6 @@ import { recordAudit } from '../../platform/audit/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 import type { reviewSubmit } from './schemas.ts';
 
-// Reviews. Only people who received the product may write one (a delivered
-// order containing it), one per person per product, and nothing shows until
-// staff approve it. No seeded or invented reviews, ever.
 
 export interface PublicReview { id: string; author: string; rating: number; title: string; body: string; date: string }
 export interface ReviewSummary { count: number; average: number; distribution: Record<1 | 2 | 3 | 4 | 5, number>; reviews: PublicReview[] }
@@ -18,7 +15,6 @@ const hasDelivered = (userId: string, productId: string) => sql`
   EXISTS (SELECT 1 FROM orders o JOIN order_items oi ON oi.order_id = o.id
           WHERE o.placed_by_user_id = ${userId} AND oi.product_id = ${productId} AND o.status = 'delivered')`;
 
-/** "Asha R." — never a full name or an email. */
 const displayName = (first: string | null, last: string | null) => `${first?.trim() || 'Customer'}${last?.trim() ? ` ${last.trim().charAt(0).toUpperCase()}.` : ''}`;
 
 export async function approvedReviews(productId: string): Promise<ReviewSummary> {
@@ -45,7 +41,6 @@ export async function myReviewState(userId: string, productId: string): Promise<
   return { canReview: Boolean(eligible.rows[0]?.ok), mine: m ? { rating: m.rating, title: m.title ?? '', body: m.body ?? '', approved: m.is_approved } : null };
 }
 
-/** Editing an approved review sends it back for approval. */
 export async function submitReview(userId: string, input: z.infer<typeof reviewSubmit>): Promise<void> {
   await withTransaction(async (tx) => {
     const { rows } = await tx.execute<{ ok: boolean }>(sql`SELECT ${hasDelivered(userId, input.productId)} AS ok FROM products p WHERE p.id = ${input.productId} AND p.deleted_at IS NULL`);

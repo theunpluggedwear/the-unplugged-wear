@@ -13,13 +13,6 @@ export const INTRO_SHUTTER_DURATION_MS = 950;
 
 export const INTRO_TOTAL_MS = INTRO_DELAYS.shutter + INTRO_SHUTTER_DURATION_MS;
 
-// Eligibility is decided by this pre-paint bootstrap, never on the server:
-// it sets data-tuw-intro on <html> for every homepage document visit (except
-// reduced motion), and the overlay stays hidden without it — so no-JS or
-// blocked-script visits keep the storefront.
-
-/** Runs while parsing, before first paint/hydration: owns eligibility,
- *  skip/inert/focus handling; the reveal itself stays CSS-driven. */
 export function buildIntroBootstrapScript(): string {
   return `(function(){try{
 if(window.__tuwIntroBootstrapped){return;}window.__tuwIntroBootstrapped=true;

@@ -37,7 +37,6 @@ const STATUS_VARIANT: Record<string, 'neutral' | 'info' | 'success' | 'warning' 
   disputed: 'warning',
 };
 
-/** /account/returns — the shopper's real return and exchange requests. */
 export default function ReturnsSection() {
   const [requests, setRequests] = useState<ReturnDetail[] | null>(null);
   const [error, setError] = useState<string | null>(null);

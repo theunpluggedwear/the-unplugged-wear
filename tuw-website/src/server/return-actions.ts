@@ -5,9 +5,6 @@ import { returnSchemas as s } from '@tuw/heart/modules/returns';
 import { z } from 'zod';
 import { guards } from './session';
 
-// A shopper's own exchange / replacement requests (TL-BE-10, TL-WEB-BE-27).
-// The server re-checks delivery, the exchange window, the same-product rule
-// and the one-request-per-line rule on every call; the form only asks.
 
 const orderRef = z.object({ orderNumber: z.string().trim().min(5).max(30) });
 
@@ -17,7 +14,6 @@ export const returnableOrdersAction = guards.action({ access: 'customer', input:
 export const returnEligibilityAction = guards.action({ access: 'customer', input: orderRef }, async ({ input, ctx }) =>
   returns.returnEligibility(ctx.user!.id, input.orderNumber));
 
-/** Demo upload: the file names become media rows (demo:// URLs), no bytes are sent. */
 export const recordReturnEvidenceAction = guards.action({
   access: 'customer',
   input: z.object({

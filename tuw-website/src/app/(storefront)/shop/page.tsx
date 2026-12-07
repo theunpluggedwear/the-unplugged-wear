@@ -11,8 +11,6 @@ export const metadata: Metadata = {
   description: 'Hoodies, tees, joggers and everyday objects from The Unplugged Wear, each printed to order in Tiruppur.',
 };
 
-// Only the chrome is static. The grid, its heading and the filter toolbar all
-// read the URL, so they stream as one hole instead of blocking the shell.
 function ResultsFallback() {
   return (
     <div aria-hidden="true">
@@ -53,7 +51,6 @@ export default function ShopPage({ searchParams }: { searchParams: Promise<ShopS
             <ShopResults searchParams={searchParams} />
           </Suspense>
 
-          {/* Figma trust pillars ribbon */}
           <div className="mt-16 sm:mt-24 pt-12 border-t border-store-card-border/80 grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="flex items-start gap-4">
               <div className="w-10 h-10 rounded-xl bg-store-cream flex items-center justify-center text-store-charcoal shrink-0">

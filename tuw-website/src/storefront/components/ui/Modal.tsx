@@ -28,8 +28,6 @@ export default function Modal({
   className = '',
 }: ModalProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
-  // Read the latest callback without re-running the focus/scroll effect on every
-  // parent render (that would restore focus and relock scroll mid-interaction).
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;

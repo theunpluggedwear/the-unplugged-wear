@@ -2,32 +2,7 @@
 
 import { useEffect } from 'react';
 
-/**
- * Site-wide scroll reveal for the storefront. Mounted once in the root layout,
- * it renders nothing and adapts to whatever page is showing.
- *
- * Finding what to animate ("units"): starting at `<main>`, a block is split
- * into its children while it is taller than most of the viewport or lays out
- * several sizeable items (grids, card rows). Everything else becomes one unit.
- * Leaf content (text, images, links, buttons, forms) always stays whole. This
- * works on any markup, so new pages and sections are covered automatically.
- *
- * When units move:
- * - Below the fold at first paint → hidden, then revealed once on scroll with
- *   a gentle stagger. They cannot be seen while hidden, so nothing flashes.
- * - Inserted later and already on screen (filters, search results, Load more,
- *   client-side boundaries) → animated in right away.
- * - On screen at first paint, sideways in a carousel, sticky or overlaid →
- *   left untouched.
- *
- * Media units (images, video, picture-led cards) settle from a slight zoom;
- * everything else rises softly. `data-reveal="done"` carries no styles, so each
- * element's own opacity, transforms and transitions return after the reveal.
- * Honors prefers-reduced-motion, reveals on keyboard focus, prints visible.
- * Opt out on any element (and its subtree) with `data-reveal-skip`.
- */
 
-// Leaf content: never split.
 const ATOMIC_TAGS = new Set([
   'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'A', 'BUTTON', 'IMG', 'PICTURE', 'VIDEO', 'SVG', 'svg', 'CANVAS',
   'IFRAME', 'FORM', 'TABLE', 'LABEL', 'INPUT', 'SELECT', 'TEXTAREA', 'BLOCKQUOTE', 'FIGURE', 'DL', 'PRE',
@@ -35,11 +10,10 @@ const ATOMIC_TAGS = new Set([
 const IGNORED_TAGS = new Set(['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'BR', 'HR', 'LINK', 'META']);
 const MEDIA_TAGS = new Set(['IMG', 'PICTURE', 'VIDEO', 'FIGURE']);
 
-// Subtrees that animate themselves or sit in overlays.
 const EXCLUDED = '[data-reveal-skip], [role="dialog"], dialog, .vfr-room, .tuw-reveal-item';
 
-const SPLIT_HEIGHT_RATIO = 0.6; // split blocks taller than 60% of the viewport
-const MIN_ITEM_HEIGHT = 40; // children shorter than this are details, not items
+const SPLIT_HEIGHT_RATIO = 0.6;
+const MIN_ITEM_HEIGHT = 40;
 const MIN_UNIT_HEIGHT = 8;
 const MAX_DEPTH = 12;
 const STAGGER_MS = 80;
@@ -47,12 +21,6 @@ const MAX_STAGGER_STEPS = 6;
 const SETTLE_FALLBACK_MS = 1800;
 const FRESH_INSERT_MS = 1500;
 
-/**
- * Streamed <Suspense> boundaries hydrate after this effect runs. Touching their
- * server HTML early would surface as a hydration attribute mismatch, so only
- * nodes React has already claimed (it tags them with a fiber key) are marked;
- * later boundaries are picked up by the re-scans.
- */
 function isHydrated(el: Element) {
   for (const key in el) if (key.startsWith('__reactFiber$')) return true;
   return false;
@@ -73,7 +41,6 @@ export default function ScrollReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!('IntersectionObserver' in window)) return;
 
-    // Nodes React inserted after mount, with when they arrived.
     const insertedAt = new WeakMap<Node, number>();
     let initialScanDone = false;
 
@@ -121,7 +88,7 @@ export default function ScrollReveal() {
 
     const shouldSplit = (el: HTMLElement, rect: DOMRect, style: CSSStyleDeclaration, depth: number) => {
       if (depth >= MAX_DEPTH || ATOMIC_TAGS.has(el.tagName) || el.childElementCount === 0) return false;
-      if (style.position === 'sticky') return true; // never move a sticky column itself
+      if (style.position === 'sticky') return true;
       if (rect.height > window.innerHeight * SPLIT_HEIGHT_RATIO) return true;
       if (!style.display.includes('grid') && !style.display.includes('flex')) return false;
       let items = 0;
@@ -136,7 +103,7 @@ export default function ScrollReveal() {
         if (!(child instanceof HTMLElement) && !(child instanceof SVGElement)) continue;
         const el = child as HTMLElement;
         if (IGNORED_TAGS.has(el.tagName) || el.dataset.reveal || el.matches(EXCLUDED)) continue;
-        if (!isHydrated(el)) continue; // retried on a later scan
+        if (!isHydrated(el)) continue;
         const style = getComputedStyle(el);
         if (style.display === 'none' || style.position === 'fixed' || style.position === 'absolute') continue;
         const rect = el.getBoundingClientRect();
@@ -155,7 +122,7 @@ export default function ScrollReveal() {
       const enterNow: HTMLElement[] = [];
       for (const el of units) {
         const rect = el.getBoundingClientRect();
-        const sideways = rect.left >= window.innerWidth || rect.right <= 0; // off-screen carousel slide
+        const sideways = rect.left >= window.innerWidth || rect.right <= 0;
         const onScreen = rect.top < window.innerHeight && rect.bottom > 0 && !sideways;
         if (sideways) {
           el.dataset.reveal = 'done';
@@ -178,13 +145,10 @@ export default function ScrollReveal() {
       initialScanDone = true;
 
       if (enterNow.length) {
-        // Commit the hidden state for one frame so the transition runs.
         requestAnimationFrame(() => requestAnimationFrame(() => revealInOrder(enterNow)));
       }
     };
 
-    // Re-scan after client navigation, streamed or re-rendered content and
-    // route visibility changes, throttled so busy DOM updates stay cheap.
     let timer: number | undefined;
     const scheduleScan = () => {
       if (timer !== undefined) return;
@@ -199,7 +163,6 @@ export default function ScrollReveal() {
       scheduleScan();
     });
 
-    // Never leave keyboard focus inside an invisible block.
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target as HTMLElement | null;
       const pending = target?.closest<HTMLElement>('[data-reveal="pending"]');

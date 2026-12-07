@@ -8,15 +8,10 @@ import { isMadeToOrder } from '../inventory/index.ts';
 import { getFeaturePlugin } from '../../platform/plugins/index.ts';
 import type { PersonalizationPort } from '../../platform/plugins/personalization.ts';
 
-// Storefront read model: what shoppers may see — active, not deleted
-// products with their active variants — shaped exactly like the
-// storefront's Product type so its pages render unchanged. Partner costs,
-// source rows and staff fields never leave this file.
 
 export type ProductType = 'apparel' | 'kids-apparel' | 'pet' | 'drinkware' | 'wall-art' | 'phone-case' | 'bag' | 'stationery' | 'home';
 
 export interface StorefrontProduct {
-  /** Stable public id (legacy demo id when one exists, else the uuid). */
   id: string;
   productId: string;
   slug: string;
@@ -26,14 +21,12 @@ export interface StorefrontProduct {
   category: string;
   audience?: ('men' | 'women' | 'kids')[];
   partnerStyleCode?: string;
-  /** "From" price: the lowest active variant price. */
   priceINR: number;
   priceMinorINR: number;
   compareAtPriceINR?: number;
   compareAtPriceMinorINR?: number;
   images: { url: string; alt: string; color?: string; label?: string }[];
   colors: { name: string; hex: string; value: string }[];
-  /** priceINR/priceMinorINR only when sizes are priced differently (Qikink ladders). */
   sizes: { size: string; inStock: boolean; stockCount: number; priceINR?: number; priceMinorINR?: number }[];
   specTable?: unknown;
   sizeChartId?: string;
@@ -49,10 +42,8 @@ export interface StorefrontProduct {
   isNew?: boolean;
   isBestseller?: boolean;
   productType?: ProductType;
-  /** Digital gift cards are purchasable but never sent to a print partner. */
   productKind?: 'physical' | 'gift_card';
   variantLabel?: string;
-  /** Slug of the product's category; used for scoped FAQs. */
   categoryId?: string | null;
   priceIsDraft?: boolean;
   printAreas?: string[];
@@ -70,7 +61,6 @@ export interface StorefrontCollection {
   description: string;
   coverImage: string;
   productCount: number;
-  /** Public product ids in merchandising order. */
   productIds: string[];
 }
 
@@ -97,10 +87,6 @@ export interface StorefrontCatalog {
   categories: StorefrontCategory[];
 }
 
-/**
- * Categories for the storefront navigation, without the catalogue. The header
- * only needs visibility flags, so it does not pay for the full read model.
- */
 export async function getStorefrontNavigation(): Promise<StorefrontCategory[]> {
   const db = getDb();
   const { rows } = await db.execute<{ slug: string; name: string; parent_slug: string | null; show_in_navbar: boolean; show_in_megamenu: boolean; sort_order: number }>(sql`
@@ -119,17 +105,10 @@ const AUDIENCE: Record<string, StorefrontProduct['audience']> = {
   Unisex: ['men', 'women'], Male: ['men'], Female: ['women'], Kids: ['kids'], Boy: ['kids'], Girl: ['kids'],
 };
 const WEARABLE = new Set(['apparel', 'kids-apparel', 'pet']);
-/** Made-to-order lines are capped per order, not by a stock count. */
 export const MADE_TO_ORDER_CAP = 100;
 
 const rupees = (paise: number) => paise / 100;
 
-/**
- * One size row per value of the product's variant axis, with the price
- * ladder folded in when sizes cost different amounts. Shared by the full
- * catalogue read and the single-product stock read so the two can never
- * disagree about what "in stock" means.
- */
 function sizesFor<V extends { stock: number; paise: number; values: Map<string, string> }>(
   variants: V[],
   optionSlug: string | undefined,
@@ -156,7 +135,6 @@ function sizesFor<V extends { stock: number; paise: number; values: Map<string, 
   return sizeRows.map(({ paise, ...s }) => (laddered ? { ...s, priceINR: rupees(paise), priceMinorINR: paise } : s));
 }
 
-/** Extra attributes staff chose to show on the product page ("Fabric: Cotton"). */
 function extraDetails(links: { slug: string; def_name: string; visible: boolean; is_variant_axis: boolean; value: string }[]): string[] {
   const by = new Map<string, string[]>();
   for (const l of links) if (!l.is_variant_axis && l.visible) by.set(l.def_name, [...(by.get(l.def_name) ?? []), l.value]);
@@ -241,7 +219,7 @@ export async function getStorefrontCatalog(): Promise<StorefrontCatalog> {
   const out: StorefrontProduct[] = [];
   for (const p of products.rows) {
     const vs = (variantsBy.get(p.id) ?? []).map((v) => ({ ...v, paise: toPaise(v.price), values: valuesOfVariant.get(v.id) ?? new Map() }));
-    if (!vs.length) continue; // nothing purchasable → not on the storefront
+    if (!vs.length) continue;
     const links = linksBy.get(p.id) ?? [];
     const colorLinks = links.filter((l) => l.slug === 'color' && l.is_variant_axis);
     const optionLinks = links.filter((l) => l.is_variant_axis && l.slug !== 'color');
@@ -321,13 +299,6 @@ export async function getStorefrontCatalog(): Promise<StorefrontCatalog> {
   };
 }
 
-/**
- * Live availability for one product's sizes, read fresh on every call and
- * deliberately not cached: the catalogue may be hours old, but a buy button
- * must not be. Same derivation as the catalogue (sizesFor), three small
- * queries instead of eleven table scans. `null` when the product is gone or
- * no longer purchasable.
- */
 export async function getStorefrontProductStock(productId: string): Promise<StorefrontProduct['sizes'] | null> {
   if (!isUuid(productId)) return null;
   const db = getDb();

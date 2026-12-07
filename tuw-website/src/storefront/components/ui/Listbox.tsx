@@ -6,16 +6,13 @@ import { Check, ChevronDown } from 'lucide-react';
 export interface ListboxOption {
   value: string;
   label: string;
-  /** Optional colour swatch shown before the label. */
   swatch?: string;
   disabled?: boolean;
-  /** Small trailing note, e.g. "Sold out". */
   note?: string;
 }
 
 export interface ListboxProps {
   label: string;
-  /** Show the label inside the trigger (e.g. "Size  M"); otherwise it is screen-reader only. */
   showLabel?: boolean;
   value: string;
   options: ListboxOption[];
@@ -23,10 +20,6 @@ export interface ListboxProps {
   className?: string;
 }
 
-/**
- * Storefront dropdown (replaces the browser's native select menu).
- * Keyboard: Enter/Space/↓ opens, ↑↓ move, Home/End jump, Enter selects, Esc closes.
- */
 export default function Listbox({ label, showLabel = false, value, options, onChange, className = '' }: ListboxProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(() => Math.max(0, options.findIndex((o) => o.value === value)));

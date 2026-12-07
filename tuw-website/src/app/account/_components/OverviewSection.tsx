@@ -46,7 +46,6 @@ function Tile({
   );
 }
 
-/** /account — the account at a glance: latest order, then a tile per section. */
 export default function OverviewSection() {
   const { myOrders, account } = useAccountPage();
   const { orders, loaded, claimable } = myOrders;

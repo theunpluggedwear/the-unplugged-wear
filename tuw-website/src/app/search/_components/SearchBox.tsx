@@ -6,7 +6,6 @@ import { Search as SearchIcon, Tag, X } from 'lucide-react';
 
 const SUGGESTED = ['Hoodies', 'Sweatshirt', 'Oversized Tee', 'Acid Wash', 'Joggers', 'Mug'];
 
-// The query lives in the URL, so results are server-rendered and shareable.
 export default function SearchBox() {
   const router = useRouter();
   const pathname = usePathname();
@@ -14,13 +13,10 @@ export default function SearchBox() {
   const urlQuery = params.get('q') ?? '';
   const [query, setQuery] = useState(urlQuery);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Last query we pushed to the URL. An effect run that only echoes our own
-  // navigation must not overwrite keystrokes typed during the debounce window.
   const committedQuery = useRef(urlQuery);
 
   useEffect(() => {
     if (urlQuery === committedQuery.current) return;
-    // A real external URL change (back/forward, another link) wins over a pending debounce.
     if (timer.current) {
       clearTimeout(timer.current);
       timer.current = null;

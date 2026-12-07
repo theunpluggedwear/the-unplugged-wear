@@ -4,11 +4,6 @@ interface TuwEmblemProps {
   className?: string;
 }
 
-/**
- * TuwEmblem — The Unplugged Wear Official Leaping Stag / Deer Logo
- * Traced byte-identically from Figma canonical asset (WhatsApp Image 2026-10-03 at 7.34.00 PM.jpeg).
- * Zero hex codes, zero bracket arbitraries, accessible and crisp SVG.
- */
 export default function TuwEmblem({ className = 'h-9 w-auto text-store-text-primary' }: TuwEmblemProps) {
   return (
     <svg

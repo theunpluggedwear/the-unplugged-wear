@@ -19,7 +19,6 @@ function loadScript(): Promise<void> {
   });
 }
 
-/** Opens Razorpay Checkout and resolves with the signed callback payload. */
 export async function openRazorpayCheckout(params: {
   keyId: string;
   orderId: string;

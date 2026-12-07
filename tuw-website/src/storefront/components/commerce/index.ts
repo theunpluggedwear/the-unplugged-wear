@@ -27,7 +27,6 @@ export type { FittingAudience } from './VirtualFittingRoom';
 
 export { default as OurPhilosophy } from './OurPhilosophy';
 
-// Modular Data-Driven PDP Components
 export { default as ColorSwatchSelector } from './ColorSwatchSelector';
 export type { ColorSwatchSelectorProps } from './ColorSwatchSelector';
 

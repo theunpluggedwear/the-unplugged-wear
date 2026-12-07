@@ -7,11 +7,6 @@ type Resolved =
   | { kind: 'gift_card' }
   | null;
 
-/**
- * Find what a /products/[slug] address points at. A product's own slug wins
- * over another product's old alias. `canonicalPath` is set when the address
- * isn't the product's current one (an old alias, or different letter case).
- */
 export async function resolveProductSlug(slug: string): Promise<Resolved> {
   const key = slug.toLowerCase();
   const { products, giftCards } = await getCatalog();
@@ -22,12 +17,10 @@ export async function resolveProductSlug(slug: string): Promise<Resolved> {
   if (product) {
     return { kind: 'product', product, canonicalPath: product.slug === slug ? null : `/products/${product.slug}` };
   }
-  // Gift cards are bought on /gift-cards; they have no product page of their own.
   if (giftCards.some((g) => bySlug(g) || byAlias(g))) return { kind: 'gift_card' };
   return null;
 }
 
-/** The product for this address, or the right response: 404, or a permanent redirect. */
 export async function productForPage(slug: string): Promise<Product> {
   const resolved = await resolveProductSlug(slug);
   if (!resolved) notFound();

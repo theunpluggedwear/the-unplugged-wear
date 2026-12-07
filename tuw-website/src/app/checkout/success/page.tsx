@@ -25,7 +25,6 @@ const ORDER_POLL_MS = 5000;
 const MAX_POLL_ATTEMPTS = 6;
 const MAX_POLL_DELAY_MS = 60000;
 
-// Money in paise; order shipping/discount are stored in whole rupees.
 const linePaise = (item: Order['items'][number]) =>
   (item.priceMinorINR ?? Math.round(item.priceINR * 100)) * item.quantity;
 
@@ -39,8 +38,6 @@ function OrderSuccessContent() {
   const { session } = useSession();
   const { supportEmail } = useSiteSettings();
 
-  // Hosted invoices do not reliably return to a merchant URL. If the shopper
-  // comes back to /checkout/success, recover the last checkout from sessionStorage.
   useEffect(() => {
     if (orderNumber || typeof window === 'undefined') return;
     const raw = window.sessionStorage.getItem('tuw_last_checkout');
@@ -50,14 +47,12 @@ function OrderSuccessContent() {
       if (saved.orderNumber) {
         router.replace(`/checkout/success?order=${encodeURIComponent(saved.orderNumber)}${saved.receipt ? `&t=${encodeURIComponent(saved.receipt)}` : ''}`);
       }
-    } catch { /* ignore malformed saved checkout */ }
+    } catch { }
   }, [orderNumber, router]);
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [pollNotice, setPollNotice] = useState<string | null>(null);
-  // Gateway mode is read once on the server in checkout/layout.tsx and shared
-  // with the checkout screen (CLN-NXT-006).
   const { testMode, provider } = usePaymentConfig();
 
   useEffect(() => {
@@ -66,7 +61,6 @@ function OrderSuccessContent() {
       return;
     }
     let live = true;
-    // The account that placed it, or whoever holds its receipt link, may see it.
     void getOrderAction({ orderNumber, receipt }).then((result) => {
       if (!live) return;
       const loaded = result.ok ? toStoreOrder(result.data) : null;
@@ -79,8 +73,6 @@ function OrderSuccessContent() {
     return () => { live = false; };
   }, [orderNumber, receipt]);
 
-  // The notice below promises the page updates once payment is captured, so
-  // keep re-checking until it settles (COD never settles before delivery).
   const awaitingCapture = order?.paymentStatus === 'pending' && order.paymentMethod !== 'COD (Demo)';
   useEffect(() => {
     if (!orderNumber || !awaitingCapture) return;
@@ -144,7 +136,6 @@ function OrderSuccessContent() {
   const step = STEP_INDEX[order.fulfillmentStatus ?? 'queued'] ?? 0;
   const estimate = deliveryEstimate(order.shippingAddress.postalCode, new Date(order.date));
   const subtotal = order.items.reduce((sum, item) => sum + linePaise(item), 0);
-  // The total the server charged (includes any tax or cash-on-delivery fee).
   const total = Math.round(order.totalINR * 100);
   const hasShipped = order.fulfillmentStatus === 'shipped' || order.fulfillmentStatus === 'delivered';
   const isQaDemo = Boolean(order.invoiceUrl?.startsWith('/demo-invoice'));
@@ -152,7 +143,6 @@ function OrderSuccessContent() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 w-full">
-      {/* Truthful payment notice: simulated checkouts stay clearly labelled. */}
       <p className="flex items-start gap-2 text-sm text-store-text-secondary border-l-2 border-store-gold pl-3 mb-10">
         <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
         {isQaDemo

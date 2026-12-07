@@ -17,7 +17,6 @@ const SHOP_LINKS = [
   { href: '/shop?category=pants', label: 'Joggers' },
 ];
 
-// Results are the dynamic hole; the page around them is static.
 async function Results({ searchParams }: { searchParams: Params }) {
   const { q } = await searchParams;
   const term = normalizeTerm(typeof q === 'string' ? q : '');
@@ -33,7 +32,6 @@ async function Results({ searchParams }: { searchParams: Params }) {
   }
 
   const { ids, total } = await cachedSearch(term);
-  // Logged after the response, so analytics never slows a search down.
   after(() => logSearch(term, total).catch((error) => console.warn('[search] log failed', (error as Error).message)));
   const byId = new Map(products.map((p) => [p.id, p]));
   const results = ids.flatMap((id) => byId.get(id) ?? []);

@@ -9,7 +9,6 @@ type Method = 'Card' | 'UPI' | 'COD (Demo)';
 export interface LivePaymentPanelProps {
   totalAmount: number;
   placing: boolean;
-  /** Same handler as the demo panel: online methods open the Razorpay window. */
   onPay: (method: Method) => void;
   onCancel: () => void;
 }
@@ -20,7 +19,6 @@ const METHODS: { id: Method; label: string; hint: string; Icon: typeof CreditCar
   { id: 'COD (Demo)', label: 'Pay on Delivery', hint: 'Pay when your order arrives. Nothing is charged now.', Icon: Banknote },
 ];
 
-/** Payment step when a real gateway is active: no simulated card fields. */
 export default function LivePaymentPanel({ totalAmount, placing, onPay, onCancel }: LivePaymentPanelProps) {
   const [method, setMethod] = useState<Method>('Card');
   const online = method !== 'COD (Demo)';

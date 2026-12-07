@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 
-// Overrides the parent About layout's title for this child page.
 export const metadata: Metadata = {
   alternates: { canonical: '/about/sustainability' },
   title: 'Sustainability | The Unplugged Wear',

@@ -14,7 +14,6 @@ import type { Product } from '@storefront/lib/types';
 
 
 
-// 2. Explore the Collection: catalog products shown with the shared ProductCard
 const CATEGORY_LABELS: Record<Product['category'], string> = {
   hoodies: 'Hoodies & Sweats',
   tees: 'T-shirts',
@@ -29,7 +28,6 @@ const CATEGORY_LABELS: Record<Product['category'], string> = {
 
 const CATEGORY_PILLS = ['All Collection', 'Hoodies & Sweats', 'T-shirts', 'Kids', 'Accessories'];
 
-// 3. Virtual fitting room data + interaction live in @storefront/components/commerce/VirtualFittingRoom.tsx
 
 type LegacyHomeProps = {
   products: Product[];
@@ -49,7 +47,6 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
       : HOME_PRODUCTS.filter((p) => CATEGORY_LABELS[p.category]?.toLowerCase() === activeCategory.toLowerCase())
   ).slice(0, featuredCount);
 
-  // Collection carousel: native scroll-snap track with prev/next controls
   const carouselRef = useRef<HTMLDivElement>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -88,15 +85,10 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
           aria-label="Hero Showcase"
           className="relative w-full overflow-hidden bg-primary-dark hero-viewport-height flex flex-col justify-end"
         >
-          {/* Background video with poster layer (decorative, muted, loop) */}
           <HeroMedia />
 
-          {/* Cinematic Scrim Gradients (Guarantee 100% WCAG 2.1 AA Contrast) */}
           <div className="absolute inset-0 hero-scrim-gradient z-10 pointer-events-none" />
 
-          {/* Bottom-centred campaign caption, modelled on luxury house heroes
-              (Louis Vuitton: 32px / 400 title + 16px text links; COS: 35px):
-              the video carries the hero, the copy stays small. */}
           <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8 lg:pb-10">
             <div className="max-w-3xl mx-auto text-center">
               <h1 className="font-heading font-normal text-[clamp(1.75rem,1.5vw+1.25rem,2.5rem)] tracking-tight text-white leading-tight">
@@ -132,7 +124,6 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
         {philosophy}
 
         <section id="best-sellers" className="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-store-border">
-          {/* Header Row: heading + intro on the left, shop link aligned to their baseline on the right */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div className="max-w-xl">
               <h2 className="font-heading text-[clamp(1.75rem,4vw+0.5rem,3rem)] font-medium tracking-tight text-store-text-primary">
@@ -152,7 +143,6 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
             </Link>
           </div>
 
-          {/* Filter Pills matching Figma */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-10" role="tablist">
             {CATEGORY_PILLS.map((pill) => {
               const isActive = activeCategory === pill;
@@ -175,7 +165,6 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
             })}
           </div>
 
-          {/* Collection carousel (same card as /shop) */}
           <div className="relative" role="region" aria-roledescription="carousel" aria-label="Collection products">
             <div
               ref={carouselRef}
@@ -227,10 +216,8 @@ export default function LegacyHome({ products, featuredCount, philosophy, expect
         {journalSection}
 
         <section className="relative overflow-hidden py-28 sm:py-36 bg-primary-dark text-white text-center">
-          {/* Full-width below-fold video: attaches near the viewport, plays when visible */}
           <SectionVideo media={resolveOrderMedia()} />
 
-          {/* Cinematic Scrim Gradient (Guarantee 100% WCAG Contrast) */}
           <div className="absolute inset-0 bg-primary-dark/65 hero-scrim-gradient z-1 pointer-events-none" />
 
           <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

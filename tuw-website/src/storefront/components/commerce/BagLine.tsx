@@ -13,22 +13,14 @@ import { variantLabelOf } from '@storefront/lib/product';
 import type { CartItem } from '@storefront/lib/types';
 import { BagPreview } from '@storefront/plugins/personalization';
 
-/** The storefront's neutral labels for "this product has no such option". */
 const NEUTRAL_COLOR = /^standard$/i;
 const NEUTRAL_SIZE = /^(one size|standard)$/i;
 
 interface BagLineProps {
   item: CartItem;
-  /** Called before following a link out of the bag (e.g. to close the drawer). */
   onNavigate?: () => void;
 }
 
-/**
- * One line in the shopping bag: linked thumbnail and title, editable colour and
- * size, a roomy quantity stepper (the minus turns into remove at 1), and
- * "Save for later" / "Remove" actions whose toasts offer Undo. Lines the
- * server says can no longer be bought are greyed out with a clear note.
- */
 export default function BagLine({ item, onNavigate }: BagLineProps) {
   const { products, updateQuantity, updateCartItemVariant, removeFromCart, saveForLater } = useStore();
   const { emitCartEvent } = useAnalytics();
@@ -113,7 +105,6 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
           </div>
         </div>
 
-        {/* Gift cards and unavailable lines show their details as text */}
         {(isGiftCard || unavailable) && (
           <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-store-muted">
             {isGiftCard ? (
@@ -147,7 +138,6 @@ export default function BagLine({ item, onNavigate }: BagLineProps) {
           <p className="mt-2 text-xs font-medium text-store-terracotta">Only {item.maxQty} available — please lower the quantity.</p>
         )}
 
-        {/* Colour, size and quantity — changed right here, like checkout */}
         <div className="mt-auto pt-3 flex flex-wrap items-center gap-2">
           {editable && showColor && (
             <Listbox

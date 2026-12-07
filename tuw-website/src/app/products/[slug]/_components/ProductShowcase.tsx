@@ -22,15 +22,6 @@ import { useAnalytics } from '@storefront/lib/analytics';
 import { rupeesLabel, useSiteSettings } from '@storefront/lib/site-settings';
 import { useStore } from '@storefront/mocks/store';
 
-// The product page's one interactive island: gallery, summary, variant picker
-// and buy buttons, delivery block and detail accordions. They share the
-// selected colourway (the gallery follows the swatch) and the chosen size (the
-// headline price follows it), so they belong together. It renders from the
-// cached product; live stock arrives separately through lib/live-stock.
-//
-// Buy box order: what it is and what it costs → choose → buy → when it
-// arrives → the details. "Printed after you order" is said once, in the
-// delivery block, not repeated around the page.
 const SECTION_TITLES: Record<'details' | 'material' | 'care', (type: ProductType) => string> = {
   details: () => 'Details',
   material: (type) => (isWearable(type) ? 'Fabric & weight' : 'Material'),
@@ -85,13 +76,11 @@ function AccordionItem({
   );
 }
 
-/** Delivery date check. Remembers the last PIN on this device. */
 function DeliveryCheck() {
   const [pin, setPin] = useState('');
   const [checkedPin, setCheckedPin] = useState<string | null>(null);
   const estimate = checkedPin ? deliveryEstimate(checkedPin) : null;
 
-  // Read after hydration so server and client render the same first frame.
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(PIN_STORAGE_KEY);
@@ -100,7 +89,6 @@ function DeliveryCheck() {
         setCheckedPin(saved);
       }
     } catch {
-      /* storage blocked: the field just starts empty */
     }
   }, []);
 
@@ -112,7 +100,6 @@ function DeliveryCheck() {
       try {
         window.localStorage.setItem(PIN_STORAGE_KEY, value);
       } catch {
-        /* not remembered, still checked */
       }
     }
   };
@@ -163,7 +150,6 @@ function DeliveryCheck() {
   );
 }
 
-/** The single place the page explains printing, delivery and returns. */
 function DeliveryAndReturns({ wearable }: { wearable: boolean }) {
   const { freeThresholdPaise } = useSiteSettings().shipping;
   return (
@@ -201,7 +187,6 @@ function DeliveryAndReturns({ wearable }: { wearable: boolean }) {
   );
 }
 
-/** "★★★★☆ 4.6 · 12 reviews" under the title; jumps to the reviews. Only when real reviews exist. */
 function RatingSummary({ average, count }: { average: number; count: number }) {
   const rounded = Math.round(average);
   const label = `Rated ${average.toFixed(1)} out of 5 from ${count} review${count === 1 ? '' : 's'}. Read the reviews`;
@@ -223,11 +208,6 @@ function RatingSummary({ average, count }: { average: number; count: number }) {
   );
 }
 
-/**
- * Sticky offset for the details panel. A panel shorter than the screen sticks
- * just under the header; a taller one scrolls with the page until its bottom
- * is in view and sticks there, so nothing in it is ever out of reach.
- */
 function useStickyTop(ref: React.RefObject<HTMLElement | null>, headerOffset = 96, bottomGap = 24) {
   const [top, setTop] = useState(headerOffset);
   useEffect(() => {
@@ -246,7 +226,6 @@ function useStickyTop(ref: React.RefObject<HTMLElement | null>, headerOffset = 9
   return top;
 }
 
-/** Heart beside the title: saves the piece to the wishlist (toast confirms, with a link). */
 function WishlistButton({ productId, title }: { productId: string; title: string }) {
   const { isInWishlist, toggleWishlist } = useStore();
   const saved = isInWishlist(productId);
@@ -275,8 +254,8 @@ function detailsWithoutRepeats(details: string[], specs: SpecRow[]): string[] {
   const specLabels = specs.map((s) => s.label.toLowerCase());
   return details.filter((d) => {
     const line = d.toLowerCase();
-    if (/^sizes?\s*[:\-–]/.test(line) || /^colou?rs?\s*[:\-–]/.test(line)) return false; // in the subtitle
-    if (/^printed to order/.test(line)) return false; // badge + delivery block (+ print areas in specs)
+    if (/^sizes?\s*[:\-–]/.test(line) || /^colou?rs?\s*[:\-–]/.test(line)) return false;
+    if (/^printed to order/.test(line)) return false;
     if (/weight/.test(line) && specLabels.some((l) => l.includes('weight'))) return false;
     return true;
   });
@@ -291,7 +270,6 @@ export default function ProductShowcase({
   specs = [],
 }: {
   product: Product;
-  /** Approved reviews only; null hides the summary. */
   rating?: { average: number; count: number } | null;
   personalizationEnabled?: boolean;
   specs?: SpecRow[];
@@ -299,14 +277,11 @@ export default function ProductShowcase({
   const [selectedColor, setSelectedColor] = useState<ProductColor | undefined>(
     product.colors && product.colors.length > 0 ? product.colors[0] : undefined
   );
-  // No size is picked for the shopper (a guessed size becomes a wrong order),
-  // unless there is only one to choose from.
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(
     product.sizes.length === 1 ? product.sizes[0]! : null
   );
   const [openSection, setOpenSection] = useState<string | null>('details');
   const liveSizes = useLiveSizes(product.slug, product.sizes);
-  // Headline price follows the chosen size; "From ₹…" until one is chosen.
   const headlinePrice =
     selectedSize && liveSizes.some((s) => s.size === selectedSize.size)
       ? formatRupees(sizePriceINR({ ...product, sizes: liveSizes }, selectedSize.size))
@@ -329,8 +304,6 @@ export default function ProductShowcase({
   }, [product.id, product.productId, emitProductView]);
 
   return (
-    // Desktop: photos fill the left half out to the page edge; the details sit
-    // in a narrow column centred in the right half and stay in view.
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-0 items-start">
       <div className="lg:-ml-12">
         <ProductGallery
@@ -347,7 +320,6 @@ export default function ProductShowcase({
         style={{ '--panel-top': `${stickyTop}px` } as React.CSSProperties}
         className="w-full lg:max-w-[30rem] lg:mx-auto lg:px-8 xl:px-0 flex flex-col gap-6 lg:sticky lg:top-(--panel-top) lg:pt-10"
       >
-        {/* 1. What it is and what it costs */}
         <div>
           <div className="flex items-center justify-between gap-4 mb-2">
             <p className="text-xs uppercase tracking-wider text-store-text-secondary">
@@ -380,7 +352,6 @@ export default function ProductShowcase({
           </p>
         </div>
 
-        {/* 2. Choose and buy */}
         <div className="pt-5 border-t border-store-card-border">
           <VariantSelector
             product={product}
@@ -393,10 +364,8 @@ export default function ProductShowcase({
           />
         </div>
 
-        {/* 3. When it arrives, and what if it doesn't fit */}
         <DeliveryAndReturns wearable={wearable} />
 
-        {/* 4. The details */}
         <div className="border-t border-store-card-border">
           <AccordionItem id="pdp-details" title={SECTION_TITLES.details(type)} isOpen={openSection === 'details'} onToggle={() => toggle('details')}>
             <p className="text-store-charcoal">{product.description}</p>

@@ -1,17 +1,6 @@
-// Import planning — pure, no database (DOC/backend/07). One product is one
-// style group, not one spreadsheet row:
-//   1. group by style code when present;
-//   2. otherwise by style name + gender (Boy/Girl/Female/Male never merge);
-//   3. split a group whose non-empty HSN values conflict;
-//   4. keep every source row; one variant per colour × option with the
-//      row's own price (Qikink prices some sizes higher → a "From" ladder).
-// The importer never guesses a category: groups stage as uncategorised drafts.
-// Moved from tuw-admin/src/lib/productImport.ts (TL-BE-05.12).
 
 export interface ImportSourceRow {
-  /** Physical row, 1-based (audit reference). */
   rowNo: number;
-  /** Partner/workbook serial — internal reference, not the product identity. */
   serialNo?: number;
   name: string;
   styleCode: string;
@@ -19,14 +8,12 @@ export interface ImportSourceRow {
   colors: string[];
   sizes: string[];
   placements: string[];
-  /** Partner unit cost in paise (the sheet's Base Price). */
   costPaise: number;
   weightG?: number;
   shippingWeightG?: number;
   dimensions?: string;
   taxRate?: number;
   hsnCode: string;
-  /** Explicit Category column; absent stages as uncategorised. */
   category?: string;
   raw: Record<string, unknown>;
 }
@@ -44,7 +31,6 @@ export interface ImportVariantDraft {
 export type OptionAxis = 'size' | 'model' | 'dimensions' | 'capacity' | 'shape' | 'style';
 
 export interface ImportProductGroup {
-  /** Stable grouping key; mirrors products.source_group_key. */
   key: string;
   name: string;
   styleCode: string | null;
@@ -84,7 +70,6 @@ const uniqueBy = (values: string[]) => {
 
 export const isValidHsnCode = (raw: string) => raw.trim() === '' || /^[0-9]{4,8}$/.test(raw.trim());
 
-/** Rupee number from the sheet → integer paise; never trusts floats. */
 function rupeesToPaise(v: unknown): number | null {
   const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(/[₹,\s]/g, ''));
   if (!Number.isFinite(n) || n < 0 || n > 10_000_000) return null;
@@ -96,10 +81,6 @@ const optionalInt = (v: unknown) => {
   return Number.isFinite(n) && n > 0 && n < 1_000_000 ? Math.round(n) : undefined;
 };
 
-/**
- * Qikink "Final Listing" JSON rows → validated source rows. Bad rows are
- * reported and skipped; one bad row never aborts the batch.
- */
 export function parseQikinkListing(rows: unknown[]): { rows: ImportSourceRow[]; issues: ImportIssue[] } {
   const out: ImportSourceRow[] = [];
   const issues: ImportIssue[] = [];
@@ -146,7 +127,6 @@ export function parseQikinkListing(rows: unknown[]): { rows: ImportSourceRow[]; 
 const baseKey = (row: ImportSourceRow) =>
   row.styleCode ? `code:${lower(row.styleCode)}` : `name:${lower(row.name)}|gender:${lower(row.gender)}`;
 
-/** Which library definition the sheet's "sizes" column means for a group. */
 export function suggestOptionAxis(options: string[]): OptionAxis {
   const all = (re: RegExp) => options.every((o) => re.test(o));
   if (all(/^(xs|s|m|l|xl|xxl|[2-5]xl|free size|one size)$/i) || all(/^\d+(-\d+)?\s*(m|months|yrs?|years?|y)?$/i)) return 'size';
@@ -235,9 +215,7 @@ export function groupImportRows(rows: ImportSourceRow[]): { groups: ImportProduc
   return { groups, issues };
 }
 
-/** Draft retail rule until the owner confirms prices: cost × 2.5, up to ₹_99, min ₹299. */
 export function draftRetailPaise(costPaise: number): number {
-  // Integer math only: hundreds of rupees = ceil(cost × 2.5 / ₹100) = ceil(costPaise × 5 / 20000).
   const hundreds = Math.floor((costPaise * 5 + 19_999) / 20_000);
   return Math.max(299, hundreds * 100 - 1) * 100;
 }
@@ -246,13 +224,11 @@ export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/'/g, '').replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 200) || 'item';
 
-/** Deterministic, bounded SKU part: "Navy Blue" → "NAVY-BLUE". */
 export const skuPart = (s: string) => slugify(s).toUpperCase().slice(0, 20);
 
 export const variantKey = (color: string | null, option: string) =>
   `${color ? `color=${slugify(color)}|` : ''}opt=${slugify(option)}`;
 
-/** Partner colour names → swatch hex (library defaults; staff can edit). */
 export const PARTNER_COLOUR_HEX: Record<string, string> = {
   'baby blue': '#A9CBE8', 'baby pink': '#F2C4CE', beige: '#D9C7A7', black: '#141414',
   'black charcoal melange': '#2E2E2E', 'black white': '#141414', 'black melange': '#2B2B2B',
@@ -269,5 +245,4 @@ export const PARTNER_COLOUR_HEX: Record<string, string> = {
   white: '#FFFFFF', 'white black': '#FFFFFF', 'white lavender': '#FFFFFF', yellow: '#F5D547',
 };
 
-/** "NAVY BLUE" / "navy blue" → "Navy Blue" (library spelling). */
 export const titleCase = (s: string) => clean(s).toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());

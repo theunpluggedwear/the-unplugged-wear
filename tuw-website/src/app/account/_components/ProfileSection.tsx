@@ -5,7 +5,6 @@ import PersonalDetailsCard from './profile/PersonalDetailsCard';
 import SecurityCard from './profile/SecurityCard';
 import HouseholdCard from './profile/HouseholdCard';
 
-/** /account/profile — personal details, sign-in & security, household. Read first; Edit opens a form. */
 export default function ProfileSection() {
   const { account } = useAccountPage();
   if (!account.account) {

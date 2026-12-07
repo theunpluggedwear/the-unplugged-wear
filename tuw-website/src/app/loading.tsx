@@ -1,9 +1,5 @@
 import { Skeleton } from '@storefront/components/ui';
 
-// Route-level loading UI for storefront navigations (Cache Components
-// "instant navigation"): a calm editorial shell that holds the same width
-// rhythm as the pages while their server reads stream in. No marketing copy,
-// urgency or fabricated content — just a quiet placeholder.
 export default function Loading() {
   return (
     <div className="min-h-screen flex flex-col bg-store-canvas" aria-busy="true" aria-label="Loading">

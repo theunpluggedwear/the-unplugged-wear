@@ -9,14 +9,10 @@ import '@tuw/heart/modules/personalization';
 import { getSetting } from '@tuw/heart/modules/settings';
 import { AppError } from '@tuw/heart/platform/errors';
 
-// Bag and wishlist (TL-BE-07). The bag is per person, so nothing here is
-// cached. A guest gets a signed session cookie on their first add; signing
-// in merges that bag into the account's (auth-actions).
 
 const ownerOf = (ctx: Omit<RequestContext, 'requestId'>): CartOwner | null =>
   ctx.user ? { userId: ctx.user.id } : ctx.guestSessionId ? { sessionId: ctx.guestSessionId } : null;
 
-/** Everything the store needs on load, in one round trip. */
 export const getBagAction = guards.action({ access: 'public', input: z.object({}) }, async ({ ctx }) => {
   const owner = ownerOf(ctx);
   const [bag, wishlist] = await Promise.all([
@@ -53,7 +49,6 @@ export const clearBagAction = guards.action({ access: 'guestOrCustomer', input: 
   return { cartId: view.id, lines: view.lines };
 });
 
-/** Customers only: a guest's heart asks them to sign in. */
 export const setWishlistAction = guards.action({ access: 'customer', input: s.wishlistToggle }, async ({ input, ctx }) =>
   cart.setWishlisted(ctx.user!.id, input.productId, input.saved));
 

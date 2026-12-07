@@ -26,8 +26,6 @@ import { site } from '@storefront/lib/site';
 import { rupeesLabel, useSiteSettings } from '@storefront/lib/site-settings';
 import { navMenuReducer, initialNavMenu } from '@storefront/lib/nav-menu-machine';
 
-// Desktop mega-menu panel: link columns (with live product counts) on the left,
-// product tiles on the right, and a "Shop all" link along the bottom.
 function MegaPanel({
   id,
   item,
@@ -163,11 +161,8 @@ function SearchPanel({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const query = value.trim().toLowerCase();
-  // Ranked suggestions from the database, a beat after typing stops.
   const [rankedIds, setRankedIds] = useState<string[]>([]);
   useEffect(() => {
-    // Drop the previous query's ranking immediately; showing it while the new
-    // query debounces would present suggestions for a search the shopper left.
     setRankedIds([]);
     if (query.length < 2) return;
     let live = true;
@@ -178,12 +173,10 @@ function SearchPanel({
   }, [query]);
   const results = query ? rankedIds.flatMap((id) => products.filter((p) => p.id === id)).slice(0, 6) : [];
 
-  // Close on Escape or a click outside the panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     const onPointer = (e: PointerEvent) => {
       const target = e.target as HTMLElement;
-      // The header search button toggles the panel itself.
       if (target.closest('[data-search-toggle]')) return;
       if (panelRef.current && !panelRef.current.contains(target)) onClose();
     };
@@ -278,14 +271,12 @@ function SearchPanel({
   );
 }
 
-// Secondary links kept in the phone menu (the top bar now carries announcements).
 const MOBILE_MENU_LINKS = [
   { label: 'Journal', href: '/journal' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Contact', href: '/contact' },
 ];
 
-// Announcement bar: calm, factual service notes (no discounts or urgency).
 const announcements = (freeFrom: string) => [
   { text: `Free delivery across India on orders over ${freeFrom}`, href: '/policies/shipping' },
   { text: 'Every piece is printed for you after you order', href: '/about#how-it-works' },
@@ -293,7 +284,6 @@ const announcements = (freeFrom: string) => [
 ];
 const ANNOUNCEMENT_INTERVAL_MS = 4500;
 
-// Rotates through ANNOUNCEMENTS; pauses on hover/focus and stays still for reduced motion.
 function AnnouncementTicker() {
   const ANNOUNCEMENTS = announcements(rupeesLabel(useSiteSettings().shipping.freeThresholdPaise));
   const [index, setIndex] = useState(0);
@@ -330,8 +320,6 @@ function AnnouncementTicker() {
   );
 }
 
-// Social icons matching Figma node 221:12607. `path` holds the inline
-// 24x24 SVG path data so a single loop renders every brand mark.
 const SOCIAL_LINKS = [
   {
     id: 'pinterest',
@@ -441,7 +429,6 @@ export default function Header() {
 
   return (
     <>
-      {/* 1. Top bar: social icons · rotating announcement · currency */}
       <div className="w-full bg-header-topbar text-white header-topbar-height border-b border-white/10 select-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-xs font-sans">
           <div className="hidden md:flex items-center gap-3 text-white/80">
@@ -465,14 +452,12 @@ export default function Header() {
             <AnnouncementTicker />
           </div>
 
-          {/* All prices are in Indian rupees; there is no currency conversion. */}
           <span className="hidden md:block justify-self-end font-medium text-white/90" aria-label="Prices in Indian rupees">
             ₹ INR
           </span>
         </div>
       </div>
 
-      {/* 2. Main Navigation Bar (73px, store-canvas) — Node 221:12623 */}
       <header
         className={`sticky top-0 z-40 border-b border-store-border transition-all duration-300 ${
           isScrolled
@@ -481,8 +466,8 @@ export default function Header() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          {/* Three-column grid centres the wordmark with no positioned wrapper,
-              so mega-menu panels anchor to the full-width <header>. */}
+          {
+}
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center header-main-height">
             <div className="flex items-center justify-start min-w-0 h-full z-10">
               <button
@@ -553,10 +538,8 @@ export default function Header() {
               </nav>
             </div>
 
-            {/* Center: Rolls-Royce Inspired Morphing Brand Wordmark & Emblem — True Viewport Centering */}
             <div className="flex items-center justify-center z-20">
               <div className="relative flex items-center justify-center h-12 w-48 sm:w-64 lg:w-80">
-                {/* 1. Full Wordmark: "THE UNPLUGGED WEAR" (Visible at top) */}
                 <Link
                   href="/"
                   aria-label="The Unplugged Wear - Homepage"
@@ -571,7 +554,6 @@ export default function Header() {
                   </span>
                 </Link>
 
-                {/* 2. Signature Logo Emblem: TuwEmblem (Visible when scrolled) */}
                 <Link
                   href="/"
                   aria-label="The Unplugged Wear - Homepage"
@@ -586,9 +568,7 @@ export default function Header() {
               </div>
             </div>
 
-            {/* Right: 4 Action Icons matching Figma node 221:12633 */}
             <div className="flex items-center justify-end gap-1 sm:gap-2 z-10">
-              {/* 1. Search */}
               <button
                 type="button"
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
@@ -600,7 +580,6 @@ export default function Header() {
                 <Search size={20} />
               </button>
 
-              {/* 2. Wishlist */}
               <Link
                 href="/account/wishlist"
                 prefetch={false}
@@ -615,12 +594,10 @@ export default function Header() {
                 )}
               </Link>
 
-              {/* 3. Account / User Profile — session streams; fallback is the signed-out icon */}
               <Suspense fallback={<AccountLinkView session={null} />}>
                 <HeaderAccountLink />
               </Suspense>
 
-              {/* 4. Cart */}
               <button
                 type="button"
                 onClick={() => setIsCartDrawerOpen(true, true)}

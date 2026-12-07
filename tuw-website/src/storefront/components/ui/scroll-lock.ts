@@ -1,10 +1,3 @@
-/**
- * Ref-counted body scroll lock shared by overlays (Modal, Drawer, ...).
- *
- * Each `lockBodyScroll()` call returns an idempotent unlock. The original inline
- * `overflow` value is captured once and restored only when the last overlay
- * unlocks, so closing one overlay cannot unlock the page behind another.
- */
 let lockCount = 0;
 let originalOverflow: string | null = null;
 

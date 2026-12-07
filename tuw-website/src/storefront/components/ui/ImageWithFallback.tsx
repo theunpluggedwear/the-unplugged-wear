@@ -6,7 +6,6 @@ import { ImageOff } from 'lucide-react';
 export interface ImageWithFallbackProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string;
   fallbackText?: string;
-  /** Rendered instead of the default "Image not available" box. */
   fallback?: React.ReactNode;
 }
 
@@ -25,9 +24,6 @@ export default function ImageWithFallback({
   const loading = status === 'loading';
   const imgRef = useRef<HTMLImageElement>(null);
 
-  // Server-rendered images often finish (or fail) before hydration attaches
-  // onLoad/onError, so those events never reach React. Read the element's
-  // settled state directly whenever the source changes.
   useEffect(() => {
     setStatus('loading');
     const img = imgRef.current;

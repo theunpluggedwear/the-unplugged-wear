@@ -27,7 +27,6 @@ export default function VariantPillSelector({
   validationError,
   className = '',
 }: VariantPillSelectorProps) {
-  // Data-driven conditional guard: omit entirely if no sizes/capacities declared
   if (!sizes || sizes.length === 0) {
     return null;
   }
@@ -44,7 +43,6 @@ export default function VariantPillSelector({
   } else if (columns === 6) {
     gridClass = 'grid grid-cols-6 gap-2';
   } else {
-    // Auto resolution based on item count and text length
     const hasLongText = sizes.some((s) => s.size.length > 5);
     if (sizes.length <= 2) {
       gridClass = 'grid grid-cols-2 gap-3';
@@ -108,7 +106,6 @@ export default function VariantPillSelector({
         })}
       </div>
 
-      {/* Only the problem case needs a note; "printed to order" is said once, in Delivery & returns. */}
       {selectedSize && !selectedSize.inStock && (
         <p className="mt-2 text-xs font-medium text-store-terracotta flex items-center gap-1.5">
           <AlertCircle size={13} aria-hidden="true" />

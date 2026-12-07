@@ -10,11 +10,6 @@ import {
   updateProfileAction,
 } from '@/server/customer-actions';
 
-// Real account data for the account + checkout screens (replaces the demo
-// address book in mocks/store). The layout passes an un-awaited promise;
-// components read it with use() inside Suspense, then keep a local copy
-// that each server action result replaces.
-
 type ServerAddress = AccountData['addresses'][number];
 
 const COUNTRY_NAMES: Record<string, string> = { IN: 'India' };
@@ -43,7 +38,6 @@ export function AccountDataProvider({ data, children }: { data: Promise<AccountD
 
 export type ActionOutcome = { ok: true } | { ok: false; message: string; field?: string };
 
-/** Suspends until the account is loaded — render inside <Suspense>. */
 export function useAccount() {
   const promise = useContext(AccountContext);
   const initial = promise ? use(promise) : null;

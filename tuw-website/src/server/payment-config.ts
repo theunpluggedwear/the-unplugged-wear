@@ -10,20 +10,12 @@ const UNAVAILABLE: PaymentConfig = {
   keyId: null,
 };
 
-/**
- * The public, per-deployment gateway capabilities. This deliberately omits the
- * action guards (no cookies / request id), so it can be started in a Server
- * Component and streamed to the browser via use() (CLN-NXT-006). It mirrors
- * getPaymentConfigAction, which stays the client-callable form for any future
- * on-demand refresh.
- */
 export async function readPaymentConfig(): Promise<PaymentConfig> {
   const envSlug = (process.env.PAYMENT_PROVIDER || '').trim();
   let gateway: PaymentGateway | null = null;
   try {
     gateway = await getPaymentGateway();
   } catch {
-    // No usable gateway: report unavailable instead of failing the layout.
   }
   if (!gateway?.clientConfig?.()) {
     return { ...UNAVAILABLE, provider: (gateway?.slug ?? envSlug) || 'unavailable' };

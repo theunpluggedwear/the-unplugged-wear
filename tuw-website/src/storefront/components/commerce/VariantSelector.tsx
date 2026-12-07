@@ -24,7 +24,6 @@ import {
   variantLabelOf,
 } from '@storefront/lib/product';
 
-/** The server's per-line ceiling (cart schema: qty max 100). */
 const MAX_LINE_QTY = 100;
 
 export interface VariantSelectorProps {
@@ -34,7 +33,6 @@ export interface VariantSelectorProps {
   selectedSize?: ProductSize | null;
   onSizeChange?: (size: ProductSize | null) => void;
   personalizationEnabled?: boolean;
-  /** Short sizing advice shown under the sizes (e.g. for oversized pieces). */
   fitNote?: string | null;
 }
 
@@ -53,11 +51,8 @@ export default function VariantSelector({
 
   const productType = productTypeOf(product);
   const variantLabel = variantLabelOf(product);
-  // The chart staff linked to this product, if any.
   const sizeChart = sizeCharts.find((c) => c.id === product.sizeChartId) ?? null;
 
-  // Stock arrives from the page's live read (see LiveStock) and replaces the
-  // cached catalogue's sizes once it lands; until then the cached values show.
   const sizes = useLiveSizes(product.slug, product.sizes);
 
   const hasColors = Boolean(product.colors && product.colors.length > 0);
@@ -68,14 +63,10 @@ export default function VariantSelector({
     hasColors ? product.colors![0] : undefined
   );
   const [internalSize, setInternalSize] = useState<ProductSize | null>(
-    // Never guess a size for the shopper; a lone option starts selected
-    // (so a sold-out one shows "notify me" straight away).
     sizes.length === 1 ? sizes[0]! : null
   );
 
   const selectedColor = controlledColor !== undefined ? controlledColor : internalColor;
-  // Re-read the chosen size from the live list so its stock and tier price
-  // refresh with the stream, while the selection itself is preserved.
   const chosenSize = controlledSize !== undefined ? controlledSize : internalSize;
   const selectedSize = chosenSize ? sizes.find((s) => s.size === chosenSize.size) ?? chosenSize : null;
 
@@ -100,9 +91,6 @@ export default function VariantSelector({
   useEffect(() => () => { if (addedTimer.current) clearTimeout(addedTimer.current); }, []);
   const sizeGroupRef = useRef<HTMLDivElement>(null);
 
-  // Quantity can never pass what the chosen size has in stock (or the bag's
-  // per-line limit). Derived, so a size change or a fresh stock read that
-  // lowers the ceiling corrects it without an effect.
   const maxQty = Math.max(1, Math.min(selectedSize ? selectedSize.stockCount : MAX_LINE_QTY, MAX_LINE_QTY));
   const quantity = Math.min(requestedQty, maxQty);
   const atMax = quantity >= maxQty && selectedSize !== null;
@@ -117,7 +105,6 @@ export default function VariantSelector({
     return acc + (option?.priceDeltaINR || 0);
   }, 0);
 
-  // Price tiers: the chosen size's own price (see lib/product sizePriceINR).
   const effectiveUnitPriceINR = sizePriceINR({ ...product, sizes }, selectedSize?.size) + radioDeltaINR;
 
   const handleColorSelect = (color: ProductColor) => {
@@ -144,7 +131,6 @@ export default function VariantSelector({
     }));
   };
 
-  /** Validate the choice; on failure say why and take the shopper to the size picker. */
   const ready = (): boolean => {
     if (!hasSizes) return true;
     const problem = !selectedSize
@@ -208,7 +194,6 @@ export default function VariantSelector({
     addedTimer.current = setTimeout(() => dispatchPurchase({ type: 'RESET' }), 1800);
   };
 
-  /** Take the shopper to the size buttons without an error (phone bar). */
   const goToSizes = () => {
     const group = sizeGroupRef.current ?? document.getElementById('purchase-actions');
     group?.scrollIntoView({
@@ -218,7 +203,6 @@ export default function VariantSelector({
     group?.querySelector<HTMLButtonElement>('[role="radio"]')?.focus({ preventScroll: true });
   };
 
-  // Phone buy bar: appears once the main buttons scroll out of view.
   const purchaseRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [showBar, setShowBar] = useState(false);
@@ -235,20 +219,17 @@ export default function VariantSelector({
   const needsSize = hasSizes && !selectedSize;
   const barPrice = selectedSize || !hasSizes ? formatRupees(effectiveUnitPriceINR) : priceLabel({ ...product, sizes });
 
-  // Buy now goes straight to checkout with exactly this item: no drawer, and
-  // an identical bag line is set to this quantity rather than added to again.
   const handleBuyNow = async () => {
     if (buying || !ready()) return;
     dispatchPurchase({ type: 'BUY' });
     const ok = await buyNow(lineItem()).catch(() => false);
     if (ok) router.push('/checkout');
-    else dispatchPurchase({ type: 'RESET' }); // the bag already showed why
+    else dispatchPurchase({ type: 'RESET' });
   };
 
 
   return (
     <div className="flex flex-col gap-6">
-      {/* 1. Dynamic Color Swatch Selector (Omitted if no colors defined) */}
       {hasColors && (
         <ColorSwatchSelector
           colors={product.colors}
@@ -258,7 +239,6 @@ export default function VariantSelector({
         />
       )}
 
-      {/* 2. Dynamic Variant Pill Selector (Omitted if no sizes defined) */}
       {hasSizes && (
         <div ref={sizeGroupRef} className="scroll-mt-28">
         <VariantPillSelector
@@ -283,7 +263,6 @@ export default function VariantSelector({
         />
       )}
 
-      {/* 3. Dynamic Radio Option Selectors (Omitted if no radioGroups defined) */}
       {hasRadioGroups && (
         <div className="space-y-4 pt-1">
           {product.radioGroups!.map((group) => (
@@ -313,7 +292,6 @@ export default function VariantSelector({
         />
       ) : null}
 
-      {/* 4. Quantity, then the two buy buttons stacked full width */}
       {!soldOut && (
         <div className="flex items-center justify-between gap-4">
           <span id="pdp-qty-label" className="text-xs font-semibold uppercase tracking-wider text-store-text-secondary">
@@ -356,7 +334,6 @@ export default function VariantSelector({
         )}
 
         {soldOut ? (
-          // Sold out: nothing to buy; the notify-me form above is the next step.
           <button
             type="button"
             disabled
@@ -404,9 +381,8 @@ export default function VariantSelector({
         />
       )}
 
-      {/* Phone buy bar. Portalled to <body> so no animated ancestor can pin
-          it to the page instead of the screen. Adds straight to the bag once
-          a size is chosen; otherwise it takes the shopper to the sizes. */}
+      {
+}
       {mounted &&
         createPortal(
           <div

@@ -1,4 +1,3 @@
-// Break-it tests: search, attribute library, size charts, partner SKUs, reviews. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';

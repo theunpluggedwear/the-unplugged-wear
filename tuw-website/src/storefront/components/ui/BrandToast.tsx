@@ -9,17 +9,11 @@ export interface BrandToastProps {
   id: string | number;
   title: string;
   description?: string;
-  /** Small product photo shown on the left. */
   image?: string;
   tone?: 'success' | 'info' | 'warning' | 'error';
   action?: { label: string; href?: string; onClick?: () => void };
 }
 
-/**
- * The storefront's toast card, rendered through Sonner (`toast.custom`) so
- * stacking, timing and swipe-to-dismiss come from the library while the look
- * stays on-brand: charcoal card, optional thumbnail, gold action, close inside.
- */
 export default function BrandToast({ id, title, description, image, tone = 'success', action }: BrandToastProps) {
   const Icon = tone === 'error' || tone === 'warning' ? AlertCircle : tone === 'info' ? Info : Check;
   const close = () => toast.dismiss(id);

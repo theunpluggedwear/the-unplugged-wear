@@ -11,8 +11,6 @@ import {
   type ShopFacetCounts,
 } from '@storefront/lib/shop-query';
 
-// The option lists live in shop-query.ts so the server can count matches for
-// them without shipping the catalogue to this component.
 export { FIGMA_CATEGORIES, FIGMA_FILTER_COLORS, FIGMA_PRICE_RANGES, FIGMA_SORT_OPTIONS };
 
 export interface FilterState {
@@ -30,9 +28,7 @@ export interface FilterBarProps {
   availableCategories: { value: string; label: string; count?: number }[];
   availableSizes?: string[];
   availableColors?: { value: string; name: string; hex: string; count?: number }[];
-  /** Match counts per option, computed on the server from the catalogue. */
   productCounts?: ShopFacetCounts;
-  /** Clears every filter, including ones that came from a menu link. */
   onReset?: () => void;
 }
 
@@ -51,7 +47,6 @@ export default function FilterBar({
   const countByPrice = (value: string) => productCounts.prices[value] ?? 0;
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  // Accordion section states matching Figma screenshot (Sort: open, Category: closed, Colour: open, Price: closed)
   const [sectionsOpen, setSectionsOpen] = useState({
     sort: true,
     category: false,
@@ -63,7 +58,6 @@ export default function FilterBar({
     setSectionsOpen((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
-  // Selected colors handling (supports comma-separated string)
   const selectedColors = useMemo(() => {
     return filters.color ? filters.color.split(',').filter(Boolean) : [];
   }, [filters.color]);
@@ -118,14 +112,10 @@ export default function FilterBar({
   const currentSortLabel =
     FIGMA_SORT_OPTIONS.find((s) => s.value === filters.sort)?.label || 'Novelty';
 
-  // The drawer button always reports the real number of matches.
   const displayResultCount = resultCount;
 
   return (
     <div className="flex flex-col gap-4 pb-2">
-      {/* ======================================================== */}
-      {/* 1. ONE ROW: category pills (left, scroll on phones) +      */}
-      {/* ======================================================== */}
       <div className="flex items-center gap-4 border-b border-store-card-border/80 pb-4">
         <div className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar p-1 -m-1">
           {availableCategories.map((cat) => {
@@ -148,7 +138,6 @@ export default function FilterBar({
           })}
         </div>
 
-        {/* Filter & Sort trigger (the item count sits next to the page title) */}
         <button
           type="button"
           onClick={() => setIsDrawerOpen(true)}
@@ -237,10 +226,6 @@ export default function FilterBar({
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* 3. FIGMA FILTER & SORT BY SLIDE-OVER DRAWER              */}
-      {/* (With Rolls-Royce Luxury Cascading Staggered Animation)  */}
-      {/* ======================================================== */}
       <Drawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
@@ -267,7 +252,6 @@ export default function FilterBar({
         }
       >
         <div className="flex flex-col">
-          {/* SECTION 1: Sort by (Expanded with '-' in Figma) */}
           <div className="border-b border-store-card-border/70">
             <button
               type="button"
@@ -324,7 +308,6 @@ export default function FilterBar({
             )}
           </div>
 
-          {/* SECTION 2: Category (Collapsed with '+' in Figma) */}
           <div className="border-b border-store-card-border/70">
             <button
               type="button"
@@ -381,7 +364,6 @@ export default function FilterBar({
             )}
           </div>
 
-          {/* SECTION 3: Colour (Expanded with '-' in Figma) */}
           <div className="border-b border-store-card-border/70">
             <button
               type="button"
@@ -453,7 +435,6 @@ export default function FilterBar({
             )}
           </div>
 
-          {/* SECTION 4: Price (Collapsed with '+' in Figma) */}
           <div className="border-b border-store-card-border/70">
             <button
               type="button"

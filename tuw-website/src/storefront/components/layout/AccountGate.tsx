@@ -8,18 +8,12 @@ import Header from './Header';
 import Footer from './Footer';
 import { useSession } from '@storefront/lib/session';
 
-// Account pages need a signed-in shopper. proxy.ts already redirects signed-out
-// visitors; this is the in-page fallback (e.g. a session that ended mid-visit).
 export default function AccountGate({ children }: { children: React.ReactNode }) {
   const { session, ready } = useSession();
   const pathname = usePathname() || '/account';
-  // The full address, query included, so an invite token or order survives login.
   const [returnTo, setReturnTo] = useState(pathname);
   useEffect(() => setReturnTo(`${window.location.pathname}${window.location.search}`), [pathname]);
 
-  // A page restored from the browser's back/forward cache skips the server, so
-  // after logging out Back could show it again. Reload instead: the proxy then
-  // sends a signed-out visitor to login.
   useEffect(() => {
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) window.location.reload();

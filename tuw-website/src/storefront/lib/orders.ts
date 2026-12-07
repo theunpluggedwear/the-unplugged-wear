@@ -1,9 +1,6 @@
 import type { OrderView } from '@tuw/heart/modules/orders';
 import type { CartItem, FulfillmentStatus, Order } from './types';
 
-// Database orders in the shape the existing order screens render. The
-// storefront's older words map onto the SQL vocabulary (AGENTS §6).
-
 const LEGACY_STATUS: Record<OrderView['status'], Order['status']> = {
   pending: 'Confirmed', confirmed: 'Confirmed', processing: 'Printing', shipped: 'Shipped', delivered: 'Delivered',
   cancelled: 'Cancelled', failed: 'Failed', refunded: 'Refunded',
@@ -12,12 +9,10 @@ const FULFILMENT: Record<OrderView['status'], FulfillmentStatus> = {
   pending: 'queued', confirmed: 'queued', processing: 'printing', shipped: 'shipped', delivered: 'delivered',
   cancelled: 'cancelled', failed: 'submission_failed', refunded: 'queued',
 };
-/** What a customer reads on their timeline; staff vocabulary stays in the admin. */
 const TIMELINE: Record<OrderView['status'], string> = {
   pending: 'Order placed', confirmed: 'Sent to print', processing: 'Printing', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled', failed: 'Delayed at the print partner', refunded: 'Refunded',
 };
 const METHOD: Record<string, Order['paymentMethod']> = { card: 'Card', upi: 'UPI', cod: 'COD (Demo)', netbanking: 'UPI', wallet: 'UPI' };
-/** Courier scans in the customer's words (fetched by the fulfilment poll). */
 const TRACK_LABEL: Record<string, string> = {
   pending: 'Parcel prepared', shipped: 'Handed to the courier', in_transit: 'In transit',
   out_for_delivery: 'Out for delivery', delivered: 'Delivered', exception: 'Delivery delayed', returned: 'Returned to us',
@@ -64,8 +59,6 @@ export function toStoreOrder(o: OrderView): Order {
     trackingNumber: parcel?.trackingNumber ?? undefined,
     carrier: parcel?.carrier ?? undefined,
     estimatedDelivery: parcel?.estimatedDeliveryAt ?? undefined,
-    // Real courier scans once the parcel exists; before that, the order's own
-    // history still gives the customer a truthful timeline.
     trackingEvents: scans.length
       ? scans
       : o.history.map((h) => {

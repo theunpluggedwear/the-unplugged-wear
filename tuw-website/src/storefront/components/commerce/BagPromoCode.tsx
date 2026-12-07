@@ -5,11 +5,6 @@ import { Check, X } from 'lucide-react';
 import { formatRupees } from '@storefront/lib/format';
 import { useStore } from '@storefront/mocks/store';
 
-/**
- * Promo code for the bag: a quiet "Have a promo code?" link that opens a
- * field. Apply shows progress; a refusal is explained under the field and the
- * typed code is kept; an accepted code becomes a chip with Remove.
- */
 export default function BagPromoCode() {
   const { promoCode, discountAmount, applyPromoCode, removePromoCode } = useStore();
   const [open, setOpen] = useState(false);
@@ -73,7 +68,7 @@ export default function BagPromoCode() {
     const ok = await applyPromoCode(trimmed, { quiet: true, onError: setError });
     setChecking(false);
     if (ok) setCode('');
-    else inputRef.current?.focus(); // keep what they typed so they can correct it
+    else inputRef.current?.focus();
   };
 
   return (
@@ -98,7 +93,6 @@ export default function BagPromoCode() {
         <input
           ref={inputRef}
           id={fieldId}
-          // Mounted only after the shopper asks for the field, so focusing it is expected.
           autoFocus
           type="text"
           value={code}

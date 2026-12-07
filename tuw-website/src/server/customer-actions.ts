@@ -7,8 +7,6 @@ import { authSchemas } from '@tuw/heart/modules/auth';
 import { getEmailSender, showDevLinks } from '@tuw/heart/integrations/email';
 import { guards, session } from './session';
 
-// Account actions (server-actions skill): signed-in customers only; every
-// call resolves the profile from the session, never from the client.
 const me = async (userId: string) => customers.profileIdForUser(userId);
 
 export const updateProfileAction = guards.action({ access: 'customer', input: s.profile }, async ({ input, ctx }) =>
@@ -16,7 +14,6 @@ export const updateProfileAction = guards.action({ access: 'customer', input: s.
 
 export const changePasswordAction = guards.action({ access: 'customer', input: authSchemas.changePassword }, async ({ input, ctx }) => {
   await auth.changePassword(ctx.user!.id, input.currentPassword, input.newPassword);
-  // Every session was revoked; sign this browser in again with fresh tokens.
   const profile = await customers.getMyProfile(ctx.user!.id);
   const tokens = await auth.login({ email: profile.email, password: input.newPassword, app: 'storefront' }, await session.requestMeta());
   await session.setSession(tokens, true);

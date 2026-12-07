@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T07:30:52.835Z",
+  "generatedAt": "2026-12-07T08:02:35.001Z",
   "totals": {
     "complexity": 266,
     "max-depth": 26,
@@ -9,7 +9,7 @@
     "@typescript-eslint/no-unnecessary-condition": 107,
     "@typescript-eslint/no-floating-promises": 242,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 79513
+    "loc": 78426
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -571,7 +571,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 8,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 162
+      "loc": 160
     },
     "packages/heart/src/modules/catalog/admin.ts": {
       "complexity": 8,
@@ -582,7 +582,7 @@
       "@typescript-eslint/no-unnecessary-condition": 2,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 682
+      "loc": 650
     },
     "packages/heart/src/modules/catalog/catalog.int.test.ts": {
       "complexity": 0,
@@ -593,7 +593,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 7,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 132
+      "loc": 130
     },
     "packages/heart/src/modules/catalog/extras.int.test.ts": {
       "complexity": 0,
@@ -604,7 +604,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 7,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 172
+      "loc": 171
     },
     "packages/heart/src/modules/catalog/import.ts": {
       "complexity": 1,
@@ -615,7 +615,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 307
+      "loc": 273
     },
     "packages/heart/src/modules/catalog/index.ts": {
       "complexity": 0,
@@ -626,7 +626,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 23
+      "loc": 18
     },
     "packages/heart/src/modules/catalog/library.ts": {
       "complexity": 1,
@@ -637,7 +637,7 @@
       "@typescript-eslint/no-unnecessary-condition": 3,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 164
+      "loc": 157
     },
     "packages/heart/src/modules/catalog/mappings.ts": {
       "complexity": 0,
@@ -648,7 +648,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 80
+      "loc": 74
     },
     "packages/heart/src/modules/catalog/planner.test.ts": {
       "complexity": 0,
@@ -659,7 +659,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 7,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 80
+      "loc": 79
     },
     "packages/heart/src/modules/catalog/planner.ts": {
       "complexity": 2,
@@ -670,7 +670,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 274
+      "loc": 249
     },
     "packages/heart/src/modules/catalog/read.ts": {
       "complexity": 1,
@@ -681,7 +681,7 @@
       "@typescript-eslint/no-unnecessary-condition": 6,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 368
+      "loc": 339
     },
     "packages/heart/src/modules/catalog/reviews.ts": {
       "complexity": 0,
@@ -692,7 +692,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 86
+      "loc": 81
     },
     "packages/heart/src/modules/catalog/rules.test.mjs": {
       "complexity": 0,
@@ -714,7 +714,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 174
+      "loc": 131
     },
     "packages/heart/src/modules/catalog/schemas.ts": {
       "complexity": 0,
@@ -725,7 +725,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 148
+      "loc": 139
     },
     "packages/heart/src/modules/catalog/search.ts": {
       "complexity": 0,
@@ -736,7 +736,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 52
+      "loc": 45
     },
     "packages/heart/src/modules/catalog/staff-search.int.test.ts": {
       "complexity": 0,
@@ -747,7 +747,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 1,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 45
+      "loc": 44
     },
     "packages/heart/src/modules/catalog/variants.ts": {
       "complexity": 0,
@@ -5301,7 +5301,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 260
+      "loc": 247
     },
     "tuw-website/src/app/_components/SectionVideo.tsx": {
       "complexity": 0,
@@ -5323,7 +5323,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/(storefront)/faq/page.tsx": {
       "complexity": 0,
@@ -5367,7 +5367,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/(storefront)/journal/page.tsx": {
       "complexity": 0,
@@ -5389,7 +5389,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 24
+      "loc": 14
     },
     "tuw-website/src/app/(storefront)/newsletter/confirm/page.tsx": {
       "complexity": 0,
@@ -5422,7 +5422,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 65
+      "loc": 63
     },
     "tuw-website/src/app/(storefront)/shop/_components/ShopToolbar.tsx": {
       "complexity": 0,
@@ -5433,7 +5433,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 56
+      "loc": 54
     },
     "tuw-website/src/app/(storefront)/shop/page.tsx": {
       "complexity": 0,
@@ -5444,7 +5444,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 104
+      "loc": 101
     },
     "tuw-website/src/app/(storefront)/verify-email/layout.tsx": {
       "complexity": 0,
@@ -5466,7 +5466,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 61
+      "loc": 59
     },
     "tuw-website/src/app/[...notfound]/page.tsx": {
       "complexity": 0,
@@ -5477,7 +5477,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 11
+      "loc": 6
     },
     "tuw-website/src/app/about/layout.tsx": {
       "complexity": 0,
@@ -5488,7 +5488,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/about/page.tsx": {
       "complexity": 0,
@@ -5499,7 +5499,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 370
+      "loc": 366
     },
     "tuw-website/src/app/about/sustainability/layout.tsx": {
       "complexity": 0,
@@ -5510,7 +5510,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/about/sustainability/page.tsx": {
       "complexity": 0,
@@ -5532,7 +5532,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 1,
-      "loc": 174
+      "loc": 169
     },
     "tuw-website/src/app/account/_components/AccountShell.tsx": {
       "complexity": 1,
@@ -5543,7 +5543,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 164
+      "loc": 152
     },
     "tuw-website/src/app/account/_components/AddressesSection.tsx": {
       "complexity": 1,
@@ -5554,7 +5554,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 309
+      "loc": 305
     },
     "tuw-website/src/app/account/_components/OrdersSection.tsx": {
       "complexity": 2,
@@ -5565,7 +5565,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 351
+      "loc": 349
     },
     "tuw-website/src/app/account/_components/OverviewSection.tsx": {
       "complexity": 1,
@@ -5576,7 +5576,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 148
+      "loc": 147
     },
     "tuw-website/src/app/account/_components/profile/HouseholdCard.tsx": {
       "complexity": 3,
@@ -5587,7 +5587,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 347
+      "loc": 343
     },
     "tuw-website/src/app/account/_components/profile/parts.tsx": {
       "complexity": 0,
@@ -5598,7 +5598,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 101
+      "loc": 94
     },
     "tuw-website/src/app/account/_components/profile/PersonalDetailsCard.tsx": {
       "complexity": 1,
@@ -5609,7 +5609,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 181
+      "loc": 178
     },
     "tuw-website/src/app/account/_components/profile/SecurityCard.tsx": {
       "complexity": 0,
@@ -5620,7 +5620,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 152
+      "loc": 151
     },
     "tuw-website/src/app/account/_components/ProfileSection.tsx": {
       "complexity": 0,
@@ -5631,7 +5631,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 22
+      "loc": 21
     },
     "tuw-website/src/app/account/_components/ReturnsSection.tsx": {
       "complexity": 0,
@@ -5642,7 +5642,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 135
+      "loc": 134
     },
     "tuw-website/src/app/account/_components/WishlistSection.tsx": {
       "complexity": 0,
@@ -5653,7 +5653,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 47
+      "loc": 45
     },
     "tuw-website/src/app/account/(sections)/addresses/page.tsx": {
       "complexity": 0,
@@ -5664,7 +5664,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 13
+      "loc": 12
     },
     "tuw-website/src/app/account/(sections)/layout.tsx": {
       "complexity": 0,
@@ -5675,7 +5675,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 9
+      "loc": 7
     },
     "tuw-website/src/app/account/(sections)/orders/page.tsx": {
       "complexity": 0,
@@ -5686,7 +5686,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/(sections)/page.tsx": {
       "complexity": 0,
@@ -5697,7 +5697,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/(sections)/profile/page.tsx": {
       "complexity": 0,
@@ -5708,7 +5708,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/(sections)/returns/page.tsx": {
       "complexity": 0,
@@ -5719,7 +5719,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/(sections)/wishlist/page.tsx": {
       "complexity": 0,
@@ -5730,7 +5730,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/household/join/page.tsx": {
       "complexity": 0,
@@ -5741,7 +5741,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 60
+      "loc": 58
     },
     "tuw-website/src/app/account/layout.tsx": {
       "complexity": 0,
@@ -5752,7 +5752,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 24
+      "loc": 22
     },
     "tuw-website/src/app/account/orders/[id]/layout.tsx": {
       "complexity": 0,
@@ -5763,7 +5763,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/orders/[id]/page.tsx": {
       "complexity": 1,
@@ -5774,7 +5774,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 427
+      "loc": 424
     },
     "tuw-website/src/app/account/orders/layout.tsx": {
       "complexity": 0,
@@ -5785,7 +5785,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/account/returns/_components/NewReturnView.tsx": {
       "complexity": 3,
@@ -5796,7 +5796,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 393
+      "loc": 390
     },
     "tuw-website/src/app/account/returns/[id]/page.tsx": {
       "complexity": 1,
@@ -5818,7 +5818,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 8
+      "loc": 7
     },
     "tuw-website/src/app/api/auth/refresh/route.ts": {
       "complexity": 0,
@@ -5829,7 +5829,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 5
+      "loc": 4
     },
     "tuw-website/src/app/api/checklist/route.ts": {
       "complexity": 0,
@@ -5840,7 +5840,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 52
+      "loc": 50
     },
     "tuw-website/src/app/api/contact/route.ts": {
       "complexity": 1,
@@ -5884,7 +5884,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 16
+      "loc": 14
     },
     "tuw-website/src/app/api/personalization/assets/[key]/route.ts": {
       "complexity": 0,
@@ -5917,7 +5917,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 46
+      "loc": 38
     },
     "tuw-website/src/app/api/webhooks/razorpay/route.ts": {
       "complexity": 0,
@@ -5928,7 +5928,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 9
+      "loc": 7
     },
     "tuw-website/src/app/cart/layout.tsx": {
       "complexity": 0,
@@ -5939,7 +5939,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/cart/page.tsx": {
       "complexity": 1,
@@ -5950,7 +5950,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 293
+      "loc": 291
     },
     "tuw-website/src/app/checklist/layout.tsx": {
       "complexity": 0,
@@ -5961,7 +5961,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 18
+      "loc": 16
     },
     "tuw-website/src/app/checklist/page.tsx": {
       "complexity": 4,
@@ -5983,7 +5983,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 31
+      "loc": 26
     },
     "tuw-website/src/app/checkout/page.tsx": {
       "complexity": 5,
@@ -5994,7 +5994,7 @@
       "@typescript-eslint/no-unnecessary-condition": 6,
       "@typescript-eslint/no-floating-promises": 1,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 1369
+      "loc": 1309
     },
     "tuw-website/src/app/checkout/success/layout.tsx": {
       "complexity": 0,
@@ -6005,7 +6005,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 13
     },
     "tuw-website/src/app/checkout/success/page.tsx": {
       "complexity": 1,
@@ -6016,7 +6016,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 381
+      "loc": 371
     },
     "tuw-website/src/app/collections/[slug]/layout.tsx": {
       "complexity": 0,
@@ -6027,7 +6027,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 47
+      "loc": 46
     },
     "tuw-website/src/app/collections/[slug]/page.tsx": {
       "complexity": 0,
@@ -6038,7 +6038,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 63
+      "loc": 61
     },
     "tuw-website/src/app/collections/page.tsx": {
       "complexity": 0,
@@ -6049,7 +6049,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 63
+      "loc": 61
     },
     "tuw-website/src/app/contact/layout.tsx": {
       "complexity": 0,
@@ -6060,7 +6060,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 13
     },
     "tuw-website/src/app/contact/page.tsx": {
       "complexity": 1,
@@ -6071,7 +6071,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 337
+      "loc": 335
     },
     "tuw-website/src/app/demo-invoice/[id]/CompleteButton.tsx": {
       "complexity": 0,
@@ -6115,7 +6115,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/forgot-password/page.tsx": {
       "complexity": 0,
@@ -6148,7 +6148,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 103
+      "loc": 91
     },
     "tuw-website/src/app/loading.tsx": {
       "complexity": 0,
@@ -6159,7 +6159,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 39
+      "loc": 35
     },
     "tuw-website/src/app/login/layout.tsx": {
       "complexity": 0,
@@ -6170,7 +6170,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/login/page.tsx": {
       "complexity": 0,
@@ -6181,7 +6181,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 134
+      "loc": 131
     },
     "tuw-website/src/app/not-found.tsx": {
       "complexity": 0,
@@ -6203,7 +6203,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 190
+      "loc": 183
     },
     "tuw-website/src/app/policies/layout.tsx": {
       "complexity": 0,
@@ -6214,7 +6214,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 13
+      "loc": 12
     },
     "tuw-website/src/app/policies/page.tsx": {
       "complexity": 0,
@@ -6236,7 +6236,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/policies/privacy/page.tsx": {
       "complexity": 0,
@@ -6258,7 +6258,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/policies/returns/page.tsx": {
       "complexity": 0,
@@ -6280,7 +6280,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/policies/shipping/page.tsx": {
       "complexity": 0,
@@ -6302,7 +6302,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 14
     },
     "tuw-website/src/app/policies/terms/page.tsx": {
       "complexity": 0,
@@ -6324,7 +6324,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 20
+      "loc": 14
     },
     "tuw-website/src/app/products/[slug]/_components/ProductShowcase.tsx": {
       "complexity": 1,
@@ -6335,7 +6335,7 @@
       "@typescript-eslint/no-unnecessary-condition": 2,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 439
+      "loc": 408
     },
     "tuw-website/src/app/products/[slug]/_components/StockSink.tsx": {
       "complexity": 0,
@@ -6346,7 +6346,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 22
+      "loc": 17
     },
     "tuw-website/src/app/products/[slug]/_lib/resolve.ts": {
       "complexity": 0,
@@ -6357,7 +6357,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 38
+      "loc": 31
     },
     "tuw-website/src/app/products/[slug]/layout.tsx": {
       "complexity": 0,
@@ -6368,7 +6368,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 61
+      "loc": 56
     },
     "tuw-website/src/app/products/[slug]/page.tsx": {
       "complexity": 2,
@@ -6379,7 +6379,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 156
+      "loc": 146
     },
     "tuw-website/src/app/providers.tsx": {
       "complexity": 0,
@@ -6401,7 +6401,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/register/page.tsx": {
       "complexity": 0,
@@ -6412,7 +6412,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 176
+      "loc": 174
     },
     "tuw-website/src/app/reset-password/layout.tsx": {
       "complexity": 0,
@@ -6423,7 +6423,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/reset-password/page.tsx": {
       "complexity": 0,
@@ -6456,7 +6456,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 79
+      "loc": 75
     },
     "tuw-website/src/app/search/layout.tsx": {
       "complexity": 0,
@@ -6467,7 +6467,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/search/page.tsx": {
       "complexity": 0,
@@ -6478,7 +6478,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 90
+      "loc": 88
     },
     "tuw-website/src/app/sitemap.ts": {
       "complexity": 0,
@@ -6500,7 +6500,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/size-guide/page.tsx": {
       "complexity": 0,
@@ -6511,7 +6511,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 116
+      "loc": 115
     },
     "tuw-website/src/app/track-order/layout.tsx": {
       "complexity": 0,
@@ -6522,7 +6522,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 14
+      "loc": 13
     },
     "tuw-website/src/app/track-order/page.tsx": {
       "complexity": 1,
@@ -6533,7 +6533,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 216
+      "loc": 215
     },
     "tuw-website/src/proxy.ts": {
       "complexity": 0,
@@ -6555,7 +6555,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 22
+      "loc": 20
     },
     "tuw-website/src/server/auth-actions.ts": {
       "complexity": 0,
@@ -6566,7 +6566,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 67
+      "loc": 62
     },
     "tuw-website/src/server/cart-actions.ts": {
       "complexity": 0,
@@ -6577,7 +6577,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 65
+      "loc": 60
     },
     "tuw-website/src/server/catalog-actions.ts": {
       "complexity": 0,
@@ -6588,7 +6588,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 37
+      "loc": 32
     },
     "tuw-website/src/server/catalog.ts": {
       "complexity": 0,
@@ -6599,7 +6599,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 92
+      "loc": 77
     },
     "tuw-website/src/server/cms.ts": {
       "complexity": 0,
@@ -6621,7 +6621,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 53
+      "loc": 38
     },
     "tuw-website/src/server/customer-actions.ts": {
       "complexity": 0,
@@ -6632,7 +6632,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 69
+      "loc": 66
     },
     "tuw-website/src/server/gift-card-actions.ts": {
       "complexity": 0,
@@ -6654,7 +6654,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 12
+      "loc": 11
     },
     "tuw-website/src/server/nav.ts": {
       "complexity": 0,
@@ -6687,7 +6687,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 59
+      "loc": 51
     },
     "tuw-website/src/server/payment-actions.ts": {
       "complexity": 1,
@@ -6698,7 +6698,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 89
+      "loc": 85
     },
     "tuw-website/src/server/payment-config.ts": {
       "complexity": 1,
@@ -6709,7 +6709,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 40
+      "loc": 32
     },
     "tuw-website/src/server/personalization-actions.ts": {
       "complexity": 0,
@@ -6731,7 +6731,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 44
+      "loc": 43
     },
     "tuw-website/src/server/return-actions.ts": {
       "complexity": 0,
@@ -6742,7 +6742,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 43
+      "loc": 39
     },
     "tuw-website/src/server/session.ts": {
       "complexity": 0,
@@ -6753,7 +6753,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 20
+      "loc": 17
     },
     "tuw-website/src/server/settings.ts": {
       "complexity": 0,
@@ -6764,7 +6764,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 25
+      "loc": 20
     },
     "tuw-website/src/server/webhook-handler.ts": {
       "complexity": 0,
@@ -6775,7 +6775,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 10
+      "loc": 9
     },
     "tuw-website/src/storefront/components/commerce/BagLine.tsx": {
       "complexity": 1,
@@ -6786,7 +6786,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 231
+      "loc": 221
     },
     "tuw-website/src/storefront/components/commerce/BagPromoCode.tsx": {
       "complexity": 0,
@@ -6797,7 +6797,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 139
+      "loc": 133
     },
     "tuw-website/src/storefront/components/commerce/CollectionCard.tsx": {
       "complexity": 0,
@@ -6819,7 +6819,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 80
+      "loc": 79
     },
     "tuw-website/src/storefront/components/commerce/DynamicAccordionFaq.tsx": {
       "complexity": 0,
@@ -6841,7 +6841,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 172
+      "loc": 169
     },
     "tuw-website/src/storefront/components/commerce/FilterBar.tsx": {
       "complexity": 1,
@@ -6852,7 +6852,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 512
+      "loc": 493
     },
     "tuw-website/src/storefront/components/commerce/index.ts": {
       "complexity": 0,
@@ -6863,7 +6863,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 51
+      "loc": 50
     },
     "tuw-website/src/storefront/components/commerce/LivePaymentPanel.tsx": {
       "complexity": 0,
@@ -6874,7 +6874,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 94
+      "loc": 92
     },
     "tuw-website/src/storefront/components/commerce/NotifyMe.tsx": {
       "complexity": 0,
@@ -6885,7 +6885,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 63
+      "loc": 62
     },
     "tuw-website/src/storefront/components/commerce/OurPhilosophy.tsx": {
       "complexity": 0,
@@ -6907,7 +6907,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 408
+      "loc": 398
     },
     "tuw-website/src/storefront/components/commerce/ProductCard.tsx": {
       "complexity": 1,
@@ -6918,7 +6918,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 359
+      "loc": 335
     },
     "tuw-website/src/storefront/components/commerce/ProductGallery.tsx": {
       "complexity": 1,
@@ -6929,7 +6929,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 318
+      "loc": 301
     },
     "tuw-website/src/storefront/components/commerce/ProductGrid.tsx": {
       "complexity": 0,
@@ -6951,7 +6951,7 @@
       "@typescript-eslint/no-unnecessary-condition": 3,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 162
+      "loc": 159
     },
     "tuw-website/src/storefront/components/commerce/RadioOptionSelector.tsx": {
       "complexity": 0,
@@ -6962,7 +6962,7 @@
       "@typescript-eslint/no-unnecessary-condition": 2,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 110
+      "loc": 109
     },
     "tuw-website/src/storefront/components/commerce/RelatedProductsSection.tsx": {
       "complexity": 1,
@@ -6984,7 +6984,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 93
+      "loc": 90
     },
     "tuw-website/src/storefront/components/commerce/VariantPillSelector.tsx": {
       "complexity": 1,
@@ -6995,7 +6995,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 129
+      "loc": 126
     },
     "tuw-website/src/storefront/components/commerce/VariantSelector.tsx": {
       "complexity": 2,
@@ -7006,7 +7006,7 @@
       "@typescript-eslint/no-unnecessary-condition": 2,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 460
+      "loc": 436
     },
     "tuw-website/src/storefront/components/commerce/VirtualFittingRoom.tsx": {
       "complexity": 1,
@@ -7017,7 +7017,7 @@
       "@typescript-eslint/no-unnecessary-condition": 3,
       "@typescript-eslint/no-floating-promises": 3,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 600
+      "loc": 582
     },
     "tuw-website/src/storefront/components/editorial/PolicyPage.tsx": {
       "complexity": 0,
@@ -7028,7 +7028,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 177
+      "loc": 175
     },
     "tuw-website/src/storefront/components/layout/AccountGate.tsx": {
       "complexity": 0,
@@ -7039,7 +7039,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 68
+      "loc": 62
     },
     "tuw-website/src/storefront/components/layout/AnnouncementBar.tsx": {
       "complexity": 0,
@@ -7061,7 +7061,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 186
+      "loc": 175
     },
     "tuw-website/src/storefront/components/layout/BrandIntro.tsx": {
       "complexity": 0,
@@ -7072,7 +7072,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 107
+      "loc": 95
     },
     "tuw-website/src/storefront/components/layout/CartDrawer.tsx": {
       "complexity": 1,
@@ -7083,7 +7083,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 301
+      "loc": 293
     },
     "tuw-website/src/storefront/components/layout/CopyrightYear.tsx": {
       "complexity": 0,
@@ -7094,7 +7094,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 15
+      "loc": 12
     },
     "tuw-website/src/storefront/components/layout/Footer.tsx": {
       "complexity": 0,
@@ -7105,7 +7105,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 261
+      "loc": 253
     },
     "tuw-website/src/storefront/components/layout/Header.tsx": {
       "complexity": 2,
@@ -7116,7 +7116,7 @@
       "@typescript-eslint/no-unnecessary-condition": 2,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 665
+      "loc": 642
     },
     "tuw-website/src/storefront/components/layout/HeaderAccountLink.tsx": {
       "complexity": 0,
@@ -7127,7 +7127,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 174
+      "loc": 167
     },
     "tuw-website/src/storefront/components/layout/MobileMenu.tsx": {
       "complexity": 0,
@@ -7138,7 +7138,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 217
+      "loc": 211
     },
     "tuw-website/src/storefront/components/layout/navigation.ts": {
       "complexity": 0,
@@ -7149,7 +7149,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 43
+      "loc": 34
     },
     "tuw-website/src/storefront/components/layout/ScrollReveal.tsx": {
       "complexity": 3,
@@ -7160,7 +7160,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 239
+      "loc": 202
     },
     "tuw-website/src/storefront/components/layout/TuwEmblem.tsx": {
       "complexity": 0,
@@ -7171,7 +7171,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 29
+      "loc": 24
     },
     "tuw-website/src/storefront/components/ui/Badge.tsx": {
       "complexity": 0,
@@ -7193,7 +7193,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 87
+      "loc": 81
     },
     "tuw-website/src/storefront/components/ui/Breadcrumb.tsx": {
       "complexity": 0,
@@ -7215,7 +7215,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 92
+      "loc": 91
     },
     "tuw-website/src/storefront/components/ui/Checkbox.tsx": {
       "complexity": 1,
@@ -7259,7 +7259,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 144
+      "loc": 139
     },
     "tuw-website/src/storefront/components/ui/EmptyState.tsx": {
       "complexity": 0,
@@ -7292,7 +7292,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 75
+      "loc": 71
     },
     "tuw-website/src/storefront/components/ui/index.ts": {
       "complexity": 0,
@@ -7325,7 +7325,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 150
+      "loc": 143
     },
     "tuw-website/src/storefront/components/ui/Modal.tsx": {
       "complexity": 1,
@@ -7336,7 +7336,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 132
+      "loc": 130
     },
     "tuw-website/src/storefront/components/ui/Pagination.tsx": {
       "complexity": 0,
@@ -7369,7 +7369,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 31
+      "loc": 24
     },
     "tuw-website/src/storefront/components/ui/Select.tsx": {
       "complexity": 0,
@@ -7457,7 +7457,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 96
+      "loc": 90
     },
     "tuw-website/src/storefront/lib/analytics-core.ts": {
       "complexity": 1,
@@ -7512,7 +7512,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 237
+      "loc": 219
     },
     "tuw-website/src/storefront/lib/checkout-machine.ts": {
       "complexity": 1,
@@ -7556,7 +7556,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 38
+      "loc": 31
     },
     "tuw-website/src/storefront/lib/india-locations.ts": {
       "complexity": 0,
@@ -7578,7 +7578,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 88
+      "loc": 81
     },
     "tuw-website/src/storefront/lib/invoice.ts": {
       "complexity": 1,
@@ -7589,7 +7589,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 190
+      "loc": 178
     },
     "tuw-website/src/storefront/lib/live-stock.ts": {
       "complexity": 0,
@@ -7600,7 +7600,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 58
+      "loc": 40
     },
     "tuw-website/src/storefront/lib/media-playback.ts": {
       "complexity": 0,
@@ -7633,7 +7633,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 34
+      "loc": 32
     },
     "tuw-website/src/storefront/lib/nav-from-cms.ts": {
       "complexity": 1,
@@ -7666,7 +7666,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 41
+      "loc": 29
     },
     "tuw-website/src/storefront/lib/orders.ts": {
       "complexity": 1,
@@ -7677,7 +7677,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 77
+      "loc": 70
     },
     "tuw-website/src/storefront/lib/payment-config.tsx": {
       "complexity": 0,
@@ -7688,7 +7688,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 32
+      "loc": 25
     },
     "tuw-website/src/storefront/lib/policies.ts": {
       "complexity": 0,
@@ -7699,7 +7699,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 254
+      "loc": 244
     },
     "tuw-website/src/storefront/lib/product.ts": {
       "complexity": 1,
@@ -7732,7 +7732,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 51
+      "loc": 50
     },
     "tuw-website/src/storefront/lib/seo.ts": {
       "complexity": 0,
@@ -7754,7 +7754,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 45
+      "loc": 32
     },
     "tuw-website/src/storefront/lib/shop-query.ts": {
       "complexity": 2,
@@ -7776,7 +7776,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 24
+      "loc": 20
     },
     "tuw-website/src/storefront/lib/site.ts": {
       "complexity": 0,
@@ -7787,7 +7787,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 26
+      "loc": 22
     },
     "tuw-website/src/storefront/lib/types.ts": {
       "complexity": 0,
@@ -7798,7 +7798,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 284
+      "loc": 261
     },
     "tuw-website/src/storefront/mocks/store.tsx": {
       "complexity": 0,

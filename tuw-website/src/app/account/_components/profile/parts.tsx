@@ -4,13 +4,9 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import Input, { type InputProps } from '@storefront/components/ui/Input';
 
-// Building blocks shared by the profile cards: a card frame with an optional
-// header action, read-only detail rows, an inline result message and a
-// password field with show/hide.
 
 export type Note = { tone: 'error' | 'ok'; text: string; link?: string } | null;
 
-/** Indian mobile, same rule as the server (spaces/dashes ignored, optional +91). */
 export const isIndianMobile = (value: string) => /^(\+91)?[6-9][0-9]{9}$/.test(value.replace(/[\s-]/g, ''));
 
 export function ProfileCard({
@@ -42,7 +38,6 @@ export function ProfileCard({
   );
 }
 
-/** Label/value pairs: side by side from tablet up, stacked on phones. */
 export function DetailList({ children }: { children: React.ReactNode }) {
   return <dl className="divide-y divide-store-card-border -my-3">{children}</dl>;
 }
@@ -56,7 +51,6 @@ export function DetailRow({ label, children }: { label: string; children: React.
   );
 }
 
-/** Result of an action, shown next to the control that caused it. */
 export function InlineNote({ note }: { note: Note }) {
   if (!note) return null;
   return (
@@ -77,7 +71,6 @@ export function InlineNote({ note }: { note: Note }) {
   );
 }
 
-/** Password input with a show/hide toggle. */
 export function PasswordInput(props: Omit<InputProps, 'type' | 'suffix'>) {
   const [shown, setShown] = useState(false);
   return (

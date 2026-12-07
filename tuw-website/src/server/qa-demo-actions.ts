@@ -6,7 +6,6 @@ import * as orders from '@tuw/heart/modules/orders';
 import { QA_DEMO_INVOICE_PROVIDER } from '@tuw/heart/platform/qa-demo-product';
 import { guards } from './session';
 
-/** Mark a local QA demo invoice paid. No provider is contacted. */
 export const completeQaDemoPaymentAction = guards.action({
   access: 'customer',
   input: z.object({

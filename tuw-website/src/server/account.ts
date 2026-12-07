@@ -2,8 +2,6 @@ import 'server-only';
 import * as customers from '@tuw/heart/modules/customers';
 import { session } from './session';
 
-// Everything the account + checkout screens need about the signed-in
-// shopper, read once per request (only those layouts call it).
 export interface AccountData {
   profile: customers.MyProfile;
   addresses: customers.Address[];

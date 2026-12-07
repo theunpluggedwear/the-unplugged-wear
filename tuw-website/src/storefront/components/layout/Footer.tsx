@@ -29,9 +29,6 @@ interface FooterColumn {
   links: FooterLink[];
 }
 
-// Static directory data kept at module scope so every link is emitted into the
-// pre-rendered HTML. Never gate this behind client state or lazy mounting —
-// crawlers must see real <a href> anchors in the initial response.
 const FOOTER_COLUMNS: FooterColumn[] = [
   {
     id: 'catalog',
@@ -97,7 +94,6 @@ export default function Footer() {
 
   return (
     <footer aria-label="Site Footer" className="jitter-footer-shell pb-0 select-none">
-      {/* Upper Card: Scooped Ivory Canvas with Primary Directory & Disclosures (Z-index 20) */}
         <div className="jitter-footer-inner pt-16 sm:pt-20 pb-12 sm:pb-16 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-16 border-b border-store-border">
@@ -124,7 +120,6 @@ export default function Footer() {
                 </div>
               </div>
 
-              {/* Columns 2-4: Directory (single source of truth, prerendered) */}
               {FOOTER_COLUMNS.map((column) => (
                 <nav
                   key={column.id}
@@ -153,7 +148,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Lower Reveal Section: Dark Canvas Revealed Under the Scooped Curtain (Sticky Bottom) */}
         <div className="jitter-footer-reveal px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-12 pb-8 sm:pb-10 border-b border-white/10">
@@ -182,7 +176,6 @@ export default function Footer() {
                 </div>
               </div>
 
-              {/* Right: Join the Dispatch Form with Gold CTA Button (Strictly No Admin Purple) */}
               <div className="w-full lg:max-w-md space-y-3 text-center sm:text-left">
                 <span className="text-base uppercase tracking-luxury text-white/80 font-medium block">
                   The TUW Dispatch
@@ -223,7 +216,6 @@ export default function Footer() {
               </div>
             </div>
 
-            {/* Monumental Architectural Brand Signature with High Visibility & Leaping Deer Emblem */}
             <div className="w-full flex flex-col items-center justify-center text-center select-none pt-6 sm:pt-8 pb-8 sm:pb-10">
               <div className="flex items-center justify-center gap-2.5 mb-2">
                 <TuwEmblem className="h-7 sm:h-7 w-auto text-store-gold" />

@@ -13,17 +13,12 @@ import { useSession } from '@storefront/lib/session';
 export interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Primary navigation; items with columns expand to show their sub-links. */
   items?: NavItem[];
   links: { label: string; href: string }[];
-  /** Catalogue, so categories with no products are hidden. */
   products?: Product[];
-  /** Brand social profiles shown at the bottom. */
   socialLinks?: { id: string; label: string; href: string; path: string }[];
 }
 
-// Secondary account & tracking shortcuts shown below the primary nav list.
-// Module scope so the array is stable across renders.
 const SECONDARY_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Search Catalog', href: '/search', icon: Search },
   { label: 'My account', href: '/account', icon: User },
@@ -31,7 +26,6 @@ const SECONDARY_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Track My Order', href: '/track-order', icon: RefreshCw },
 ];
 
-/** "Log out" for signed-in shoppers; reads the streamed session, so it sits in <Suspense>. */
 function MobileMenuSignOut() {
   const { session, signOut } = useSession();
   const [busy, setBusy] = useState(false);
@@ -46,7 +40,7 @@ function MobileMenuSignOut() {
         onClick={async () => {
           setBusy(true);
           setFailed(false);
-          const ok = await signOut(); // navigates away on success
+          const ok = await signOut();
           if (!ok) {
             setBusy(false);
             setFailed(true);

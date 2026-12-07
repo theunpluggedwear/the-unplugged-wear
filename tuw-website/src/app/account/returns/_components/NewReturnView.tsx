@@ -52,8 +52,6 @@ export default function NewReturnView({ initialOrderNumber }: { initialOrderNumb
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // One key per attempt tree: a retry after a failure reuses it, so the same
-  // request is never created twice. Reset only after a successful create.
   const requestKey = useRef<string>(crypto.randomUUID());
 
   useEffect(() => {
@@ -124,7 +122,6 @@ export default function NewReturnView({ initialOrderNumber }: { initialOrderNumb
     });
     setSubmitting(false);
     if (!result.ok) {
-      // Nothing typed is lost: the form keeps every choice for a correction.
       setError(result.error.message);
       return;
     }

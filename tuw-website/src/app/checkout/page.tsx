@@ -70,7 +70,6 @@ export default function CheckoutPage() {
   const EXPRESS_FEE = useSiteSettings().shipping.expressFeePaise / 100;
   const previewBlockers = cart.filter((item) => Boolean(item.previewImageUrl) && !item.previewApproved && item.productKind !== 'gift_card');
   const checkoutBlocked = previewBlockers.length > 0;
-  // One key per checkout attempt: a retried or double-clicked payment returns the same order.
   const [checkoutKey, setCheckoutKey] = useState(() => crypto.randomUUID());
   const [placement, setPlacement] = useState<PlacementState>(initialPlacement);
   const placementRef = useRef(placement);
@@ -82,23 +81,14 @@ export default function CheckoutPage() {
   const placing = placement.kind === 'creating';
   const placeError = placement.kind === 'retryable' || placement.kind === 'failed' ? placement.message : null;
   const retryablePayment = placement.kind === 'retryable';
-  // Read on the server in checkout/layout.tsx and streamed down as a plain
-  // value (CLN-NXT-006): no hydration effect, no "Loading payment options…"
-  // gap, and the live-gateway / COD-sandbox branches below stay unchanged.
   const paymentConfig = usePaymentConfig();
 
   const { session } = useSession();
-  // Saved addresses come from the real address book (TL-BE-03); guests have none.
   const { addresses, saveAddress } = useAccount();
-  // New addresses typed at checkout are offered to the address book (ticked by default).
   const [saveToAccount, setSaveToAccount] = useState(true);
 
-  // 3-step checkout flow matching Figma Node Checkout (media_1793276628297_7100bb4c.png)
-  // Step 1: Your cart -> Step 2: Your details -> Step 3: Payment
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
-  // Form states for Step 2 (Your details). Guests start empty; a demo
-  // sign-in fills them from the account and its default address.
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
@@ -109,12 +99,9 @@ export default function CheckoutPage() {
   const [state, setState] = useState('');
   const [postalCode, setPostalCode] = useState('');
   const [country, setCountry] = useState('India');
-  // Signed-in shoppers can switch between saved addresses (home, work, a friend's place...).
   const [chosenAddressId, setChosenAddressId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Refs (not state) so a late address hydration or an account switch cannot be
-  // skipped by a stale one-shot flag, and no extra render is needed (WEB-005).
   const prefillSignatureRef = useRef('');
   const prefillEmailRef = useRef<string | null>(null);
 
@@ -125,8 +112,6 @@ export default function CheckoutPage() {
     if (signature === prefillSignatureRef.current) return;
     prefillSignatureRef.current = signature;
 
-    // A different account (or sign-out) means the previous shopper's details
-    // must not bleed into this checkout attempt.
     if (prefillEmailRef.current !== sessionEmail) {
       prefillEmailRef.current = sessionEmail;
       setFirstName(''); setLastName(''); setEmail(sessionEmail);
@@ -140,8 +125,6 @@ export default function CheckoutPage() {
     setLastName((current) => current || rest.join(' '));
     setEmail((current) => current || sessionEmail);
 
-    // Re-apply whenever the default address changes / arrives, so a late
-    // address hydration is never skipped and an account switch self-corrects.
     if (saved) {
       setPhone(saved.phone);
       setAddressLine1(saved.addressLine1);
@@ -169,7 +152,6 @@ export default function CheckoutPage() {
 
   const [summaryPin, setSummaryPin] = useState('');
   const [deliverySpeed, setDeliverySpeed] = useState<'standard' | 'express'>('standard');
-  // Express replaces the standard fee rather than adding to it.
   const deliveryFee = deliverySpeed === 'express' ? EXPRESS_FEE : shippingFee;
   const total = cartSubtotal - discountAmount + deliveryFee;
   const [promoInput, setPromoInput] = useState('');
@@ -180,21 +162,13 @@ export default function CheckoutPage() {
   const giftCardApplied = giftCard ? giftCard.appliedPaise / 100 : 0;
   const payableTotal = Math.max(0, total - giftCardApplied);
   const [serverQuote, setServerQuote] = useState<CheckoutQuote | null>(null);
-  // While the quote is being recalculated, fall back to locally computed totals
-  // instead of leaving the previous attempt's stale payable amount on screen (WEB-007).
   const displayPayable = (serverQuote?.payablePaise ?? Math.round(payableTotal * 100)) / 100;
-  // Prefer the server's recomputed gift-card cap so the summary line cannot
-  // disagree with what will actually be charged after cart/delivery changes (WEB-024).
   const displayedGiftCard = serverQuote ? serverQuote.giftCardPaise / 100 : giftCardApplied;
 
   useEffect(() => {
     let active = true;
-    // Clear the previous quote immediately; a stale total must never linger
-    // while inputs are changing and the new quote is in flight (WEB-007).
     setServerQuote(null);
     getCheckoutQuoteAction({
-      // The quote schema accepts card/upi only; both are priced identically
-      // (no COD fee), so this display quote is method-independent.
       checkoutKey, discountCode: promoCode || undefined, giftCardCode: giftCard?.code,
       speed: deliverySpeed, method: 'card',
     }).then((r) => { if (active && r.ok) setServerQuote(r.data); });
@@ -230,7 +204,6 @@ export default function CheckoutPage() {
     }
   };
 
-  // Single removal path so the success message can never outlive the promo (WEB-006).
   const removePromo = () => {
     removePromoCode();
     setPromoMessage(null);
@@ -275,7 +248,6 @@ export default function CheckoutPage() {
     (a) => a.addressLine1.trim().toLowerCase() === addressLine1.trim().toLowerCase() && a.postalCode.trim() === postalCode.trim(),
   );
 
-  // Best effort: the order never waits on, or fails because of, the address book.
   const saveCheckoutAddress = () => {
     if (!isNewAddress || !saveToAccount) return;
     void saveAddress({
@@ -311,8 +283,6 @@ export default function CheckoutPage() {
           dispatchPlacement({ type: 'RETRYABLE', message: 'The previous payment attempt could not be created. Start a new attempt.' });
           return;
         }
-        // Keep the order/receipt in the URL so a customer who returns can open
-        // the streaming success page even if the hosted provider has no return URL.
         saveCheckoutAddress();
         sessionStorage.setItem('tuw_last_checkout', JSON.stringify({
           orderNumber: invoice.data.orderNumber,
@@ -337,7 +307,6 @@ export default function CheckoutPage() {
       setTimeout(() => void refreshBag(), 500);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Payment could not be completed.';
-      // Provider details are logged server-side; shoppers get a clear retry path.
       if (/Razorpay|invoice|provider/i.test(message)) {
         dispatchPlacement({ type: 'RETRYABLE', message: 'We could not start the secure payment. Please try again.' });
       } else {
@@ -346,7 +315,6 @@ export default function CheckoutPage() {
     }
   };
 
-  // Loading/error/empty are distinct states: a failed bag read must not look empty.
   if (!bagReady && cart.length === 0) {
     return (
       <div className="min-h-screen flex flex-col bg-store-canvas">
@@ -442,10 +410,6 @@ export default function CheckoutPage() {
           </div>
         )}
 
-        {/* ======================================================== */}
-        {/* TOP ROW: Header Title (L) + Floating 3-Step Indicator (R)*/}
-        {/* Byte-identical to Figma media_1793276765072_2f83cc78.png */}
-        {/* ======================================================== */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="tuw-h1 text-store-charcoal">
@@ -455,7 +419,6 @@ export default function CheckoutPage() {
             </h1>
           </div>
 
-          {/* Floating Naked 3-Step Indicator directly on canvas (Figma media_1793276765072_2f83cc78.png) */}
           <div className="flex items-center self-start sm:self-auto py-1">
             <button
               type="button"
@@ -523,8 +486,6 @@ export default function CheckoutPage() {
               type="button"
               onClick={() => {
                 if (placing || checkoutBlocked) return;
-                // Payment may only be entered from the Details step; from Cart
-                // the fields are unmounted, so validating them is a no-op (WEB-001).
                 if (step !== 2) return;
                 if (validateDetails()) setStep(3);
               }}
@@ -554,10 +515,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* ======================================================== */}
-          {/* ======================================================== */}
           <div className="lg:col-span-8 bg-white rounded-3xl border border-store-card-border p-6 sm:p-8 shadow-xs">
-            {/* STEP 1: YOUR CART (Figma Screen 1) */}
             {step === 1 && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between border-b border-store-card-border pb-4">
@@ -572,7 +530,6 @@ export default function CheckoutPage() {
                   </Link>
                 </div>
 
-                {/* Cart Items List matching Figma Screen 1 */}
                 <div className="space-y-4">
                   {cart.map((item) => {
                     const product = products.find((p) => p.id === item.productId);
@@ -717,7 +674,6 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {/* STEP 2: YOUR DETAILS (Figma Screen 2) */}
             {step === 2 && (
               <form onSubmit={handleProceedToPayment} noValidate className="space-y-6">
                 <div className="border-b border-store-card-border pb-4">
@@ -726,7 +682,6 @@ export default function CheckoutPage() {
                   </span>
                 </div>
 
-                {/* Signed-in state: details come from the demo account */}
                 <p className="text-sm text-store-text-secondary">
                   {session ? (
                     <>Signed in as <span className="font-medium text-store-text-primary">{session.email}</span>. Your saved address is filled in below.</>
@@ -890,7 +845,6 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {/* State first: the city list follows it. Any town can be typed. */}
                     <Combobox
                       id="checkout-state"
                       label="State"
@@ -1044,7 +998,6 @@ export default function CheckoutPage() {
               </form>
             )}
 
-            {/* STEP 3: PAYMENT (Figma Screens 3, 4, 5) */}
             {step === 3 && (
               <div className="space-y-6">
                 <div className="border-b border-store-card-border pb-4">
@@ -1084,8 +1037,6 @@ export default function CheckoutPage() {
                     onCancel={() => { if (placing) return; setStep(2); }}
                   />
                 ) : (
-                  // No live gateway: still offer a way to place a COD/demo order
-                  // instead of a dead-end error (WEB-002).
                   <PaymentSimulationPanel
                     totalAmount={displayPayable}
                     onPaymentSuccess={handlePaymentSuccess}
@@ -1097,10 +1048,6 @@ export default function CheckoutPage() {
             )}
           </div>
 
-          {/* ======================================================== */}
-          {/* RIGHT COLUMN: Figma Dark Teal Sticky Order Summary Card  */}
-          {/* Byte-identical to Figma media_1793276684365_5c63b95e.png */}
-          {/* ======================================================== */}
           <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-8">
             <div className="rounded-3xl bg-store-checkout-teal text-white p-6 sm:p-7 shadow-xl space-y-5 relative overflow-hidden">
               <div className="absolute -right-16 -bottom-16 w-48 h-48 rounded-full bg-white/5 blur-2xl pointer-events-none" />
@@ -1146,7 +1093,6 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div key={item.id} className="pt-3 first:pt-0 flex items-start justify-between gap-4 text-xs">
                       <div className="flex items-start gap-4 min-w-0">
-                        {/* Rectangular 4:5 thumbnail, like the product cards. */}
                         <div className="w-16 aspect-4/5 overflow-hidden bg-store-checkout-teal-light/60 shrink-0 border border-white/20">
                           <ImageWithFallback
                             src={item.image}
@@ -1169,7 +1115,6 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              {/* Delivery estimate: uses the address PIN once entered, else asks for one */}
               <div className="pt-3 border-t border-white/10 text-xs text-white/80">
                 {(() => {
                   const pin = postalCode.trim() || summaryPin.trim();
@@ -1197,7 +1142,6 @@ export default function CheckoutPage() {
                 })()}
               </div>
 
-              {/* COUPON CODE Input Box matching Figma (media_1793276684365_5c63b95e.png) */}
               <form onSubmit={handleApplyPromo} className="space-y-2 pt-2">
                 <label className="text-2xs uppercase tracking-widest text-white/70 font-semibold block">
                   COUPON CODE
@@ -1280,7 +1224,6 @@ export default function CheckoutPage() {
                 )}
               </form>
 
-              {/* Free Shipping Unlocked Progress Bar (media_1793276684365_5c63b95e.png) */}
               <div className="p-3.5 rounded-2xl bg-store-checkout-teal-light/40 border border-white/10 space-y-2">
                 <span className="text-xs text-white font-medium block">
                   {freeShippingRemaining === 0
@@ -1297,7 +1240,6 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* Divider & Large Bold Total matching Figma */}
               <div className="pt-4 border-t border-white/15 flex items-baseline justify-between">
                 <span className="text-sm font-medium text-white/90">Total</span>
                 <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
@@ -1305,7 +1247,6 @@ export default function CheckoutPage() {
                 </span>
               </div>
 
-              {/* Gold Pill CTA Button matching Figma with Right Arrow (media_1793276684365_5c63b95e.png) */}
               <div className="pt-2">
                 {step === 1 && (
                   <button
@@ -1337,7 +1278,6 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {/* Plain reassurance lines (no badges) */}
             <ul className="p-5 bg-white border border-store-card-border space-y-2.5 text-xs text-store-text-secondary">
               <li className="flex items-center gap-2.5">
                 <Truck size={16} aria-hidden="true" className="text-store-charcoal shrink-0" />

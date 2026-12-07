@@ -7,11 +7,8 @@ import type { SizeChartData } from '@storefront/lib/types';
 export interface SizeGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** The chart staff linked to this product (size_charts). */
   chart: SizeChartData;
-  /** Column heading for the size, e.g. "Age". */
   sizeHeader?: string;
-  /** Sizes this product is sold in; rows outside it are hidden. */
   sizes?: string[];
 }
 

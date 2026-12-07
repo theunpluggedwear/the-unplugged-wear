@@ -48,7 +48,6 @@ export default function Button({
 
   if (href) {
     return (
-      // Forward the click (e.g. closing a drawer) and accessible name to the link.
       <Link
         href={href}
         className={baseClasses}

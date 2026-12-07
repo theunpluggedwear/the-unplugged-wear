@@ -1,13 +1,10 @@
 import { z } from 'zod';
 
-// Admin action inputs for the catalog module (rupee numbers at this edge,
-// converted to exact strings/paise in the service).
 
 const money = z.number({ invalid_type_error: 'Enter an amount in rupees' }).finite().min(0, 'Amounts cannot be negative').max(10_000_000, 'That amount is too large')
   .refine((n) => Math.abs(n * 100 - Math.round(n * 100)) < 1e-6, 'Use at most 2 decimal places');
 const optionalText = (max: number) => z.string().trim().max(max).optional();
 const slug = z.string().trim().toLowerCase().max(280).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes');
-/** Local path or http(s) only — never javascript: or data: URLs. */
 const imageUrl = z.string().trim().max(2048).refine((u) => /^\/(?!\/)/.test(u) || /^https?:\/\//i.test(u), 'Images must be a /path or an http(s) URL');
 const uuid = z.string().uuid();
 
@@ -19,7 +16,6 @@ const variant = z.object({
   price: money,
   priceOverridden: z.boolean().optional(),
   stock: z.number().int('Stock must be a whole number').min(0, 'Stock cannot be negative').max(1_000_000),
-  /** The stock the editor loaded; the change from it is what gets applied. */
   loadedStock: z.number().int().min(0).max(1_000_000).optional(),
   weight: optionalText(30),
   shippingWeight: optionalText(30),
@@ -77,7 +73,6 @@ export const productFields = z.object({
   sizeChartId: uuid.optional(),
   exchangePolicy: z.enum(['defects_only', 'exchangeable', 'none']).default('defects_only'),
   productKind: z.enum(['physical', 'gift_card']).default('physical'),
-  /** Empty uses the store-wide level. */
   lowStockThreshold: z.number().int('Use a whole number').min(0, 'Cannot be negative').max(100_000).optional(),
 });
 export type ProductInput = z.infer<typeof productFields>;
@@ -110,18 +105,15 @@ export const categoryFields = z.object({
   sortOrder: z.number().int().min(0).max(100_000).default(0),
 });
 
-// Attribute library, size charts, partner SKUs, reviews, search.
 const displayType = z.enum(['pill', 'swatch', 'radio']);
 export const attributeCreate = z.object({ name: z.string().trim().min(1, 'Enter an attribute name').max(100), displayType: displayType.default('pill') });
 export const attributeUpdate = z.object({ id: uuid, enabled: z.boolean().optional(), displayType: displayType.optional(), showOnPdp: z.boolean().optional(), showOnCheckout: z.boolean().optional(), showOnAdmin: z.boolean().optional() });
 export const attributeValue = z.object({ id: uuid, value: z.string().trim().min(1, 'Enter a value').max(150) });
 
-/** A measurement in cm: a number, or a range such as "76–86". */
 const measure = z.union([z.number().min(0).max(1000), z.string().trim().regex(/^\d+(\.\d+)?\s*[–-]\s*\d+(\.\d+)?$/, 'Use a number or a range like 76–86')]);
 export const sizeChartFields = z.object({
   id: uuid.optional(),
   name: z.string().trim().min(1, 'Enter a chart name').max(150),
-  /** Measurement names in display order. */
   columns: z.array(z.string().trim().min(1).max(50)).max(30).default([]),
   rows: z.array(z.object({ size: z.string().trim().min(1, 'Every row needs a size').max(50), measures: z.record(z.string().trim().min(1).max(50), measure) })).max(100).default([]),
 });
@@ -132,7 +124,6 @@ export const mappingSave = z.object({
     variantId: uuid,
     providerSku: z.string().trim().max(100),
     unitCost: money.nullable().optional(),
-    // Strategy B design fields (DOC/backend/16 §6) are stored as sent.
     payload: z.record(z.string().max(50), z.unknown()).default({}),
   })).max(5000),
 });

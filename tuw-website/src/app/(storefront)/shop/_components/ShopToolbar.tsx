@@ -10,8 +10,6 @@ import {
   type ShopQuery,
 } from '@storefront/lib/shop-query';
 
-// The toolbar owns no filter state: every change rewrites the query string and
-// the server re-renders the grid from it, so the URL, heading and results agree.
 export default function ShopToolbar({
   query,
   resultCount,

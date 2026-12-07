@@ -7,19 +7,15 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, Info } from 'lucide-react';
 import TuwEmblem from './TuwEmblem';
 import { CopyrightYear } from './CopyrightYear';
 
-// Shared split layout for the sign-in and sign-up pages: brand photo on the
-// left (desktop only), form on the right, with an always-visible demo notice.
 
 export interface AuthShellProps {
   imageSrc: string;
   imageAlt: string;
-  /** CSS object-position for the photo, so the garment stays in frame. */
   imagePosition?: string;
   eyebrow: string;
   caption: string;
   title: string;
   intro: string;
-  /** Truthful notice for features still on demo adapters (e.g. email not sent). */
   demoNotice?: string;
   children: React.ReactNode;
 }
@@ -37,8 +33,8 @@ export default function AuthShell({
 }: AuthShellProps) {
   return (
     <div className="w-screen h-screen min-h-screen bg-store-surface text-store-text-primary flex flex-col lg:flex-row overflow-hidden">
-      {/* Brand photo (desktop): framed with padding so the photo is never
-          cropped against the browser edge; anchored per image to keep heads in view. */}
+      {
+}
       <div className="hidden lg:block w-1/2 h-full p-4 xl:p-6 bg-store-surface select-none">
         <div className="relative h-full w-full overflow-hidden rounded-3xl bg-store-cream flex flex-col justify-end">
           <Image
@@ -52,7 +48,6 @@ export default function AuthShell({
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
 
-          {/* Crest and caption sit together at the bottom so faces at the top stay clear */}
           <div className="relative z-10 p-6 xl:p-8 space-y-1">
             <Link href="/" className="mb-4 inline-flex items-center gap-3">
               <TuwEmblem className="h-8 w-auto text-white drop-shadow-md" />
@@ -70,7 +65,6 @@ export default function AuthShell({
         <div className="w-full flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 lg:invisible" aria-label="The Unplugged Wear - Homepage">
             <TuwEmblem className="h-7 w-auto text-store-text-primary" />
-            {/* Phones show the emblem only so the bar stays on one line */}
             <span className="hidden sm:inline font-heading uppercase tracking-luxury text-xs font-semibold text-store-text-primary whitespace-nowrap">
               The Unplugged Wear
             </span>
@@ -92,7 +86,6 @@ export default function AuthShell({
             <p className="font-sans text-sm text-store-text-secondary leading-relaxed">{intro}</p>
           </div>
 
-          {/* Truthful demo feedback (project rule): shown before any input */}
           {demoNotice && (
             <div
               role="note"
@@ -124,16 +117,13 @@ export interface AuthFieldProps extends React.InputHTMLAttributes<HTMLInputEleme
   label: string;
   error?: string;
   hint?: string;
-  /** Control rendered inside the right edge of the input (e.g. show password). */
   endSlot?: React.ReactNode;
 }
 
-/** Labelled input with an inline hint and error, wired up for screen readers. */
 export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(function AuthField(
   { id, label, error, hint, endSlot, className = '', ...inputProps },
   ref
 ) {
-  // The hint is replaced by the error, so only reference whichever is rendered.
   const hintId = hint && !error ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
@@ -169,7 +159,6 @@ export const AuthField = React.forwardRef<HTMLInputElement, AuthFieldProps>(func
   );
 });
 
-/** Eye toggle for password fields, sized to a 28px target. */
 export function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   return (
     <button

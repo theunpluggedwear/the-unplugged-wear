@@ -12,7 +12,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 
 export default function LoginPage() {
-  // Carried to Create account / Forgot password so the return address survives.
   const next = useNextParam();
   const router = useRouter();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -37,10 +36,8 @@ export default function LoginPage() {
     if (nextErrors.password) return passwordRef.current?.focus();
 
     setIsLoading(true);
-    // "Remember me" keeps the session for 30 days; otherwise it ends with the browser.
     void loginAction({ email, password, remember: rememberMe, next: readNextPath() }).then((result) => {
       if (!result.ok) {
-        // Keep what was typed so it can be corrected.
         setIsLoading(false);
         setFormError(result.error.message);
         passwordRef.current?.focus();

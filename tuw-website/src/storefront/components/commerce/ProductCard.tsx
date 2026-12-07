@@ -16,11 +16,8 @@ export interface ProductCardProps {
   collectionName?: string;
 }
 
-// Swatches shown on hover; the rest are summarised as "+N" so the colour
-// name always fits beside them, even in the narrow 4-column shop grid.
 const MAX_CARD_SWATCHES = 5;
 
-// The collection each category is sold under (matches /collections).
 const COLLECTION_BY_CATEGORY: Record<Product['category'], string> = {
   hoodies: 'Hoodies & Sweats',
   tees: 'Everyday Tees',
@@ -55,7 +52,6 @@ export default function ProductCard({
     product.colors.find((c) => c.value === activeColorValue) ||
     product.colors[0];
 
-  // Resolve active image based on color matching or carousel index
   const activeColorImage = product.images.find(
     (img) => img.color === activeColorValue
   );
@@ -122,9 +118,6 @@ export default function ProductCard({
         setHoveredColor(null);
       }}
     >
-      {/* ======================================================== */}
-      {/* 1. TOP WISHLIST HEART ICON (Direct subtle placement)     */}
-      {/* ======================================================== */}
       <button
         type="button"
         aria-label={isFavorite ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
@@ -148,9 +141,6 @@ export default function ProductCard({
         />
       </button>
 
-      {/* ======================================================== */}
-      {/* 2. PRODUCT IMAGE FRAME (3:4 Aspect with Centered Graphic) */}
-      {/* ======================================================== */}
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-store-cream/30 flex items-center justify-center">
         <Link
           href={`/products/${product.slug}`}
@@ -165,7 +155,6 @@ export default function ProductCard({
           />
         </Link>
 
-        {/* Carousel Previous Arrow (Smooth Glide Reveal on Hover) */}
         {product.images.length > 1 && (
           <button
             type="button"
@@ -177,7 +166,6 @@ export default function ProductCard({
           </button>
         )}
 
-        {/* Carousel Next Arrow (Smooth Glide Reveal on Hover) */}
         {product.images.length > 1 && (
           <button
             type="button"
@@ -189,7 +177,6 @@ export default function ProductCard({
           </button>
         )}
 
-        {/* Carousel Dash Indicators (Smooth Upward Glide Reveal on Hover) */}
         {product.images.length > 1 && (
           <div className="absolute bottom-14 left-1/2 z-20 flex items-center gap-1.5 pointer-events-none tuw-dashes-reveal">
             {product.images.slice(0, 4).map((_, idx) => (
@@ -205,10 +192,6 @@ export default function ProductCard({
           </div>
         )}
 
-        {/* ======================================================== */}
-        {/* 3. QUICK SIZE BAR (overlays the image foot so the card height */}
-        {/*    never changes and sibling cards in the row stay put)      */}
-        {/* ======================================================== */}
         <div
           className={`absolute inset-x-0 bottom-0 z-20 bg-white/95 backdrop-blur-xs border-t border-store-card-border/60 tuw-card-expand ${
             isHovered ? 'tuw-card-expanded' : ''
@@ -260,14 +243,8 @@ export default function ProductCard({
         </div>
       </div>
 
-      {/* ======================================================== */}
-      {/* 4. PRODUCT METADATA CONTAINER */}
-      {/* Line 1: Silky Cross-Fade: Eyebrow <-> Swatches + Color */}
-      {/* ======================================================== */}
       <div className="p-4 space-y-1.5">
-        {/* Line 1: State-driven silky cross-fade (Zero text overlap or sudden pop) */}
         <div className="relative min-h-7 py-0.5 overflow-hidden flex items-center">
-          {/* Eyebrow Collection Label (Normal resting state) */}
           <div
             className={`absolute inset-0 flex items-center tuw-crossfade-idle ${
               isHovered
@@ -280,7 +257,6 @@ export default function ProductCard({
             </span>
           </div>
 
-          {/* Color Swatches and Active Color Name (Hover revealed state) */}
           <div
             className={`flex items-center justify-between w-full tuw-crossfade-hover ${
               isHovered

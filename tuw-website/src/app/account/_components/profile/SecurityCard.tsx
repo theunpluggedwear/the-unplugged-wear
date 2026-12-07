@@ -20,7 +20,6 @@ function Rule({ met, children }: { met: boolean; children: React.ReactNode }) {
   );
 }
 
-/** Sign-in email and password change. */
 export default function SecurityCard() {
   const { account } = useAccountPage();
   const email = account.account!.profile.email;

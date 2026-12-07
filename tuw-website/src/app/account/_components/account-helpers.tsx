@@ -1,6 +1,5 @@
 'use client';
 
-// Shared pieces for the account section pages (orders, addresses, returns, profile).
 
 import React from 'react';
 import Badge from '@storefront/components/ui/Badge';
@@ -30,7 +29,6 @@ export const FULFILLMENT_LABELS: Record<FulfillmentStatus, string> = {
   cancelled: 'Cancelled',
 };
 
-// Fulfilment progress steps; queued orders sit on "Placed".
 const PROGRESS_STEPS = ['Placed', 'Printing', 'Shipped', 'Delivered'] as const;
 const PROGRESS_INDEX: Partial<Record<FulfillmentStatus, number>> = {
   queued: 0,
@@ -86,7 +84,6 @@ export function matchesFilter(order: Order, filter: OrderFilter) {
   }
 }
 
-// Money in integer paise. Order shipping/discount are stored in whole rupees.
 export const lineTotalPaise = (item: CartItem) =>
   (item.priceMinorINR ?? Math.round(item.priceINR * 100)) * item.quantity;
 export function orderPaise(order: Order) {
@@ -96,7 +93,6 @@ export function orderPaise(order: Order) {
   return { subtotal, shipping, discount, total: subtotal + shipping - discount };
 }
 
-// Catalogue photo for an order line; falls back to the image saved on the order.
 export function itemImage(item: CartItem, products: Product[]) {
   const product = products.find((p) => p.id === item.productId);
   const photo =
@@ -104,7 +100,6 @@ export function itemImage(item: CartItem, products: Product[]) {
   return photo || item.image;
 }
 
-// Returns open once delivered (estimated delivery date as the delivered day).
 export function returnWindow(order: Order) {
   if (fulfillmentOf(order) !== 'delivered' || hasIssue(order)) return null;
   const deliveredOn = new Date(order.estimatedDelivery ?? order.date);

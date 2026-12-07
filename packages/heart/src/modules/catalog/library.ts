@@ -9,13 +9,9 @@ import { ensureAttributeValues, textArray } from './import.ts';
 import { slugify } from './planner.ts';
 import type { attributeCreate, attributeUpdate, sizeChartFields } from './schemas.ts';
 
-// Attribute library + size charts. New option types are data rows, never
-// schema changes. In-use definitions and values cannot be deleted (products
-// and order history point at them); they can be switched off instead.
 
 type Db = Transaction | ReturnType<typeof getDb>;
 const field = (name: string, message: string, code: 'VALIDATION_FAILED' | 'CONFLICT' | 'RULE_VIOLATION' = 'VALIDATION_FAILED') => new AppError(code, message, [{ field: name, message }]);
-/** The variant axes every product relies on. */
 const CORE = new Set(['color', 'size']);
 
 export interface LibraryAttribute {
@@ -48,7 +44,6 @@ export async function createAttribute(input: z.infer<typeof attributeCreate>, ac
     const { rows } = await tx.execute(sql`SELECT 1 FROM attribute_definitions WHERE lower(name) = lower(${input.name}) OR slug = ${slug} LIMIT 1`);
     if (rows.length) throw field('name', `"${input.name}" is already in the library.`, 'CONFLICT');
     const id = uuidv7();
-    // Internal production attributes stay off the product page by default.
     await tx.execute(sql`INSERT INTO attribute_definitions (id, name, slug, display_type, show_on_pdp) VALUES (${id}, ${input.name}, ${slug}, ${input.displayType}, ${slug !== 'placements'})`);
     await recordAudit(tx, { actorId, action: 'attribute.create', entity: 'attribute_definitions', entityId: id, diff: { name: { from: null, to: input.name } } });
     return listLibrary(tx);
@@ -112,11 +107,9 @@ export async function removeAttributeValue(id: string, value: string, actorId: s
   });
 }
 
-// -------------------------------------------------------------- size charts
 
 export interface SizeChart { id: string; name: string; columns: string[]; rows: { size: string; measures: Record<string, number | string> }[]; productCount: number }
 
-/** Saved order first; any measurement missing from it follows. */
 export const orderedColumns = (columns: string[], rows: { measures: Record<string, unknown> }[]): string[] =>
   [...new Set([...(columns ?? []), ...rows.flatMap((r) => Object.keys(r.measures))])];
 

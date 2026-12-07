@@ -8,7 +8,6 @@ import Tabs from '@storefront/components/ui/Tabs';
 import { useStore } from '@storefront/mocks/store';
 
 export default function StandaloneSizeGuidePage() {
-  // Charts come from the database (admin → Products → size charts).
   const { sizeCharts } = useStore();
   const [activeChart, setActiveChart] = useState(sizeCharts[0]?.id ?? '');
   const [unit, setUnit] = useState<'cm' | 'inches'>('cm');

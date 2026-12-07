@@ -10,7 +10,6 @@ import { CATEGORY_LABELS, RETURN_WINDOW_DAYS, isWearable, productTypeOf } from '
 import type { Product } from '@storefront/lib/types';
 import { ArrowRight, ArrowUp, PackageCheck, Printer, RotateCcw, ShoppingBag, Truck } from 'lucide-react';
 
-// Round down to a tidy "40+" style figure.
 const roundDown = (n: number) => (n >= 20 ? `${Math.floor(n / 10) * 10}+` : String(n));
 
 const SECTION = 'scroll-mt-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8';
@@ -27,15 +26,12 @@ const STEPS = [
   },
 ];
 
-// Stats and category cards come from the live catalogue (database), so they
-// can never go stale.
 function catalogFacts(products: Product[]) {
   const clothing = products.filter((p) => isWearable(productTypeOf(p))).length;
   return {
     CLOTHING_COUNT: clothing,
     OBJECT_COUNT: products.length - clothing,
     COLOUR_COUNT: new Set(products.flatMap((p) => p.colors.map((c) => c.name.toLowerCase()))).size,
-    // One card per main category, with the first photo from that category.
     CATEGORY_CARDS: (['hoodies', 'tees', 'pants', 'kids', 'accessories'] as Product['category'][]).map((category) => ({
       category,
       image: products.find((p) => p.category === category && p.images[0])?.images[0]?.url ?? '/images/samples/women-white-cardigan.jpg',

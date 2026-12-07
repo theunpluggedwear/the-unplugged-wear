@@ -12,7 +12,6 @@ import { useSession } from '@storefront/lib/session';
 import { useAccount } from '@storefront/lib/account';
 import { useMyOrders } from '@storefront/lib/my-orders';
 
-/** One web address per account section. */
 export const ACCOUNT_SECTIONS = [
   { href: '/account', label: 'Overview', icon: LayoutGrid },
   { href: '/account/orders', label: 'Orders', icon: Package },
@@ -29,10 +28,6 @@ type AccountPageData = {
 
 const AccountPageContext = createContext<AccountPageData | null>(null);
 
-/**
- * Orders and the address book, loaded once by the shell and shared with the
- * section on screen, so an edit (e.g. a new default address) shows everywhere.
- */
 export function useAccountPage(): AccountPageData {
   const value = useContext(AccountPageContext);
   if (!value) throw new Error('useAccountPage must be used inside <AccountShell>');
@@ -46,14 +41,8 @@ const navItemClass = (isActive: boolean) =>
       : 'text-store-text-secondary hover:text-store-charcoal border border-store-border lg:border-0 lg:border-l-2 lg:border-transparent'
   }`;
 
-/**
- * Frame shared by every account section page: header, title, section menu
- * (real links, so Back, refresh and bookmarks work) and the demo-data note. Lives in the (sections) layout, so it stays mounted —
- * and keeps its loaded data — while the shopper moves between sections.
- */
 export default function AccountShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? '';
-  // Overview matches only /account itself; sections also match their sub-pages.
   const isActiveSection = (href: string) =>
     href === '/account' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const current = ACCOUNT_SECTIONS.find(({ href }) => isActiveSection(href));
@@ -76,7 +65,7 @@ export default function AccountShell({ children }: { children: React.ReactNode }
     if (signingOut) return;
     setSigningOut(true);
     setSignOutError(false);
-    const ok = await signOut(); // navigates away on success
+    const ok = await signOut();
     if (!ok) {
       setSigningOut(false);
       setSignOutError(true);
@@ -107,7 +96,6 @@ export default function AccountShell({ children }: { children: React.ReactNode }
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6 lg:gap-12">
-            {/* Section navigation: sideways-scrolling row on phones, side menu on desktop */}
             <nav aria-label="Account sections" className="-mx-4 px-4 sm:mx-0 sm:px-0">
               <ul className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
                 {ACCOUNT_SECTIONS.map(({ href, label, icon: Icon }) => {

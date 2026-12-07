@@ -14,7 +14,6 @@ type Field = 'name' | 'email' | 'password' | 'confirm';
 
 export default function RegisterPage() {
   const router = useRouter();
-  // Sign-up returns the shopper where they were headed (checkout, an invite…).
   const next = useNextParam();
   const refs = {
     name: useRef<HTMLInputElement>(null),
@@ -54,7 +53,6 @@ export default function RegisterPage() {
     const [firstName = '', ...rest] = name.trim().split(/\s+/);
     void registerAction({ email, password, firstName, lastName: rest.join(' '), next: readNextPath() }).then((result) => {
       if (!result.ok) {
-        // Keep every typed value; point at the field the server rejected.
         setIsLoading(false);
         const field = result.error.details[0]?.field;
         if (field === 'email' || field === 'password') {

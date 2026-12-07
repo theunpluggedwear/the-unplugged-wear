@@ -12,7 +12,6 @@ export default function DynamicDataTable({
   table,
   className = '',
 }: DynamicDataTableProps) {
-  // Data-driven conditional guard: strictly omit if table data is absent or empty
   if (!table || !table.rows || table.rows.length === 0) {
     return null;
   }
@@ -20,7 +19,6 @@ export default function DynamicDataTable({
   const defaultUnit = table.unitToggle?.units[0]?.id || 'cm';
   const [activeUnit, setActiveUnit] = useState<string>(defaultUnit);
 
-  // Select active row set based on active unit if unitToggle is declared
   const activeRows =
     table.unitToggle && activeUnit === 'in' && table.unitToggle.imperialRows
       ? table.unitToggle.imperialRows
@@ -39,7 +37,6 @@ export default function DynamicDataTable({
 
   return (
     <div className={`grid grid-cols-1 ${hasSideScale ? 'lg:grid-cols-12' : ''} gap-8 items-start ${className}`}>
-      {/* Optional Left Side Scale Panel (e.g. Fit Guide, Craft Guide, Texture Guide) */}
       {table.sideScale && (
         <div className="lg:col-span-4 space-y-4">
           {table.sideScale.eyebrow && (

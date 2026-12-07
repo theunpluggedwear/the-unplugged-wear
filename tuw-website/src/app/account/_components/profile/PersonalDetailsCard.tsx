@@ -11,7 +11,6 @@ import { DetailList, DetailRow, InlineNote, ProfileCard, isIndianMobile, type No
 
 type Form = { firstName: string; lastName: string; phone: string; dob: string };
 
-/** Name, email, mobile and birthday: read first, Edit opens the form. */
 export default function PersonalDetailsCard() {
   const { account } = useAccountPage();
   const profile = account.account!.profile;
@@ -63,7 +62,6 @@ export default function PersonalDetailsCard() {
     });
     setSaving(false);
     if (!outcome.ok) {
-      // Keep everything typed; say what went wrong next to the button.
       setNote({ tone: 'error', text: outcome.message });
       return;
     }
@@ -162,7 +160,6 @@ export default function PersonalDetailsCard() {
             </DetailRow>
             <DetailRow label="Mobile">
               {profile.phone ? (
-                // Shown the way it's typed: 98765 43210 (keeps any +91 prefix).
                 profile.phone.replace(/^(\+91)?(\d{5})(\d{5})$/, (_, cc: string | undefined, a: string, b: string) => `${cc ? `${cc} ` : ''}${a} ${b}`)
               ) : (
                 <span className="text-store-text-secondary">Not added</span>

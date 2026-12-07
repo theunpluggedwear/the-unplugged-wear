@@ -15,10 +15,6 @@ import type { ProductInput } from './schemas.ts';
 import type { z } from 'zod';
 import type { categoryFields, collectionFields } from './schemas.ts';
 
-// Staff side of the catalog (DOC/backend/04). Every write locks the product,
-// validates against the database (not only the form), audits the change and
-// leaves order history intact: variants are switched off, products are
-// soft-deleted. Prices arrive as rupee numbers and are stored exactly.
 
 const UNCATEGORIZED = 'Uncategorized';
 const NO_COLOR = 'Default';
@@ -38,9 +34,7 @@ export interface AdminVariant {
 }
 export interface AdminProduct {
   id: string; name: string; slug: string; category: string; price: number; compareAtPrice?: number; stock: number;
-  /** At or below this many units the product counts as low. */
   lowStockAt: number;
-  /** Partner prints to order: stock numbers do not apply. */
   madeToOrder: boolean; priceSpread: boolean; updatedAt: string;
   publicationStatus: 'published' | 'draft' | 'archived'; description: string; colors: string[]; sizes: string[];
   partner: ProductInput['partner']; soldCount: number; rating: number; images: string[];
@@ -117,7 +111,6 @@ async function summaries(db: Db, only?: string[]): Promise<AdminProduct[]> {
   });
 }
 
-/** Every non-deleted product, newest first, without variants (light list). */
 export const adminListProducts = (): Promise<AdminProduct[]> => summaries(getDb());
 
 export async function adminGetProduct(id: string, db: Db = getDb()): Promise<AdminProductDetail> {
@@ -157,7 +150,6 @@ export async function adminGetProduct(id: string, db: Db = getDb()): Promise<Adm
     const derived = Math.round((base + (adjustments[`Color:${color}`] ?? 0) + (adjustments[`Size:${size}`] ?? 0)) * 100) / 100;
     return {
       id: v.id, color, size, sku: v.sku, variantKey: v.variant_key, price, stock: v.stock, loadedStock: v.stock,
-      // Pinned when flagged or when the price is not what the ladder derives.
       ...(v.price_overridden || derived !== price ? { priceOverridden: true as const } : {}),
       ...(v.weight_g ? { weight: String(v.weight_g) } : {}), ...(v.shipping_weight_g ? { shippingWeight: String(v.shipping_weight_g) } : {}), ...(v.dimensions ? { dimensions: v.dimensions } : {}),
     };
@@ -193,7 +185,6 @@ export async function adminGetProduct(id: string, db: Db = getDb()): Promise<Adm
 
 const field = (name: string, message: string, code: 'VALIDATION_FAILED' | 'CONFLICT' | 'RULE_VIOLATION' = 'VALIDATION_FAILED') => new AppError(code, message, [{ field: name, message }]);
 
-/** "180", "180 g", "180.5gm" → whole grams; anything else is refused. */
 function grams(label: string, raw: string | undefined): number | null {
   if (!raw) return null;
   const match = /^(\d+(?:\.\d+)?)\s*(g|gm|gms|gram|grams)?$/i.exec(raw.trim());
@@ -219,7 +210,6 @@ interface VariantDraft { color: string | null; size: string; sku?: string; paise
 function variantDrafts(input: ProductInput): VariantDraft[] {
   const rows = input.variants ?? (input.colors.length ? input.colors : [NO_COLOR]).flatMap((color, ci, colors) =>
     (input.sizes.length ? input.sizes : ['One size']).map((size, si, sizes) => {
-      // Spread the opening stock across the matrix, conserving the total.
       const n = colors.length * sizes.length; const i = ci * sizes.length + si;
       return { color, size, price: input.price, stock: Math.floor(input.stock / n) + (i < input.stock % n ? 1 : 0), loadedStock: undefined, weight: undefined, shippingWeight: undefined, dimensions: undefined, priceOverridden: false, sku: undefined };
     }));
@@ -234,7 +224,6 @@ function variantDrafts(input: ProductInput): VariantDraft[] {
 }
 
 async function writeVariants(tx: Transaction, productId: string, productSku: string, drafts: VariantDraft[], input: ProductInput, defs: Record<string, string>) {
-  // Axes: colour first, then the product's option axis (Size / Model / …).
   const { rows: axes } = await tx.execute<{ definition_id: string; slug: string; pos: number }>(sql`
     SELECT l.definition_id, d.slug, l.variant_axis_position AS pos FROM product_attribute_links l JOIN attribute_definitions d ON d.id = l.definition_id WHERE l.product_id = ${productId} AND l.is_variant_axis`);
   const optionDef = axes.find((a) => a.slug !== 'color')?.definition_id ?? defs.size!;
@@ -262,7 +251,6 @@ async function writeVariants(tx: Transaction, productId: string, productSku: str
       ...options.map((o, i) => ({ def: optionDef, val: idOf(optionDef, o), pos: i, adj: adjOf('Size', o) })),
     ])} AS x(def uuid, val uuid, pos smallint, adj numeric)
     ON CONFLICT (product_id, definition_id, value_id) DO UPDATE SET position = EXCLUDED.position, price_adjustment = EXCLUDED.price_adjustment`);
-  // One statement for every swatch colour, not one per colour.
   const swatches = colors.flatMap((c) => (hexOf(c) ? [{ id: idOf(defs.color!, c), hex: hexOf(c) }] : []));
   if (swatches.length) {
     await tx.execute(sql`UPDATE attribute_values av SET swatch_hex = x.hex FROM ${records(swatches)} AS x(id uuid, hex text) WHERE av.id = x.id AND av.swatch_hex IS DISTINCT FROM x.hex`);
@@ -274,12 +262,10 @@ async function writeVariants(tx: Transaction, productId: string, productSku: str
   const rows = drafts.map((d) => {
     const key = variantKey(d.color, d.size);
     const old = prior.get(key);
-    // Editor placeholders (built from the uuid) never become real SKUs.
     const given = d.sku && !d.sku.startsWith(productId) ? d.sku : undefined;
     let sku = given ?? old?.sku ?? `${productSku}${d.color ? `-${skuPart(d.color)}` : ''}-${skuPart(d.size)}`.slice(0, 64);
     if (used.has(sku)) sku = `${sku.slice(0, 55)}-${uuidv7().slice(-8)}`;
     used.add(sku);
-    // Apply what the editor changed, so a sale made meanwhile is kept.
     const delta = old ? d.stock - (d.loadedStock ?? old.stock) : d.stock;
     return { id: old?.id ?? uuidv7(), key, sku, price: toRupees(d.paise), pinned: d.pinned, delta, weight: d.weight, ship: d.ship, dims: d.dims, color_id: d.color ? idOf(defs.color!, d.color) : null, option_id: idOf(optionDef, d.size) };
   });
@@ -297,7 +283,6 @@ async function writeVariants(tx: Transaction, productId: string, productSku: str
 }
 
 async function writeExtras(tx: Transaction, productId: string, input: ProductInput) {
-  // Images: kept by URL so labels and colour links survive reorders.
   const { rows: existing } = await tx.execute<{ id: string; url: string }>(sql`SELECT id, url FROM product_images WHERE product_id = ${productId}`);
   const urls = [...new Set(input.images)];
   await tx.execute(sql`UPDATE product_images SET is_primary = false WHERE product_id = ${productId}`);
@@ -315,7 +300,6 @@ async function writeExtras(tx: Transaction, productId: string, input: ProductInp
       SELECT x.id, ${productId}, x.t, x.v, x.s, x.e, x.a FROM ${records(input.discounts.map((d) => ({ id: uuidv7(), t: d.discountType, v: toRupees(toPaise(d.value)), s: new Date(d.startsAt).toISOString(), e: new Date(d.endsAt).toISOString(), a: d.isActive })))}
       AS x(id uuid, t text, v numeric, s timestamptz, e timestamptz, a boolean)`);
   }
-  // Non-axis attributes (Placements + customs): the submitted set replaces the old one.
   const others = input.attributes.filter((a) => !['color', 'size'].includes(a.name.toLowerCase()) && a.values.length);
   const { rows: oldLinks } = await tx.execute<{ definition_id: string }>(sql`SELECT definition_id FROM product_attribute_links WHERE product_id = ${productId} AND NOT is_variant_axis`);
   if (oldLinks.length) {
@@ -378,7 +362,6 @@ export async function adminCreateProduct(input: ProductInput, actorId: string): 
       await recordAudit(tx, { actorId, action: 'product.create', entity: 'products', entityId: id, diff: { name: { from: null, to: input.name } } });
     });
   } catch (error) { return translate(error); }
-  // Read after commit: the pool runs these reads in parallel, a transaction would queue them.
   return adminGetProduct(id);
 }
 
@@ -395,12 +378,10 @@ async function applyProduct(tx: Transaction, id: string, sku: string, input: Pro
       fabric_spec = ${input.fabricGsm ?? null}, cut = ${input.cut ?? null}, model_dims = ${input.modelDims ?? null}, care_instructions = ${input.care ?? null},
       photo_settings = ${JSON.stringify(input.photoSettings ?? {})}::jsonb, monogram_enabled = ${input.monogram?.enabled ?? false}, monogram_max_chars = ${input.monogram?.maxChars ?? 3},
       monogram_upcharge = ${toRupees(toPaise(input.monogram?.upcharge ?? 0))}, size_chart_id = ${input.sizeChartId ?? null}, exchange_policy = ${input.exchangePolicy}, product_kind = ${input.productKind}, updated_at = now() WHERE id = ${id}`);
-  // After the product row, so alerts see its new status, partner and level.
   await adjustStock(tx, changes);
   await syncProductStock(tx, [id]);
 }
 
-/** The variant a shopper picked; null when the product has no such axis, so any variant counts. */
 export async function findVariantId(productId: string, color: string | undefined, size: string | undefined): Promise<string | null> {
   const { rows } = await getDb().execute<{ id: string; variant_key: string }>(sql`SELECT id, variant_key FROM product_variants WHERE product_id = ${productId} AND is_active`);
   if (!size || size === 'One size') return rows.length === 1 ? rows[0]!.id : null;
@@ -425,7 +406,6 @@ export async function adminUpdateProduct(id: string, input: ProductInput, actorI
       assertPublishable(input, categoryId, drafts);
       assertCompare(input, Math.min(...drafts.map((d) => d.paise)));
       const slug = input.slug || current.slug;
-      // A renamed product keeps its old URL as an alias.
       let aliases = current.slug_aliases ?? [];
       if (slug !== current.slug) {
         await claimSlug(tx, slug, id);
@@ -465,7 +445,6 @@ export async function adminSetProductsStatus(ids: string[], status: ProductInput
   });
 }
 
-/** Soft delete: order history keeps its product; the URL stays reserved. */
 export async function adminDeleteProducts(ids: string[], actorId: string): Promise<{ deleted: string[] }> {
   return withTransaction(async (tx) => {
     const { rows } = await tx.execute<{ id: string; name: string }>(sql`UPDATE products SET deleted_at = now(), status = 'archived', updated_at = now()
@@ -475,7 +454,6 @@ export async function adminDeleteProducts(ids: string[], actorId: string): Promi
   });
 }
 
-// ------------------------------------------------------------- collections
 
 export interface AdminCollection { id: string; name: string; slug: string; season: string; productIds: string[]; visibility: 'published' | 'draft' | 'scheduled'; publishedAt?: string; updatedAt: string; description: string }
 type CollectionInput = z.infer<typeof collectionFields>;
@@ -508,7 +486,6 @@ export async function adminSaveCollection(id: string | undefined, input: Collect
       if (id) {
         const { rows } = await tx.execute<{ visibility: string; published_at: string | null }>(sql`SELECT visibility, published_at FROM collections WHERE id = ${id} FOR UPDATE`);
         if (!rows[0]) throw new AppError('NOT_FOUND', 'That collection does not exist.');
-        // Staying published keeps the original go-live date.
         const keep = input.visibility === 'published' && rows[0].visibility === 'published' ? rows[0].published_at : publishedAt;
         await tx.execute(sql`UPDATE collections SET name = ${input.name}, slug = ${input.slug}, season = ${input.season || null}, visibility = ${input.visibility}, published_at = ${keep}, description = ${input.description}, updated_at = now() WHERE id = ${id}`);
         await tx.execute(sql`DELETE FROM collection_products WHERE collection_id = ${id}`);
@@ -536,7 +513,6 @@ export async function adminDeleteCollection(id: string, actorId: string): Promis
   });
 }
 
-// -------------------------------------------------------------- categories
 
 export interface AdminCategory { id: string; name: string; slug: string; isActive: boolean; showInNavbar: boolean; showInMegamenu: boolean; sortOrder: number; productCount: number }
 type CategoryInput = z.infer<typeof categoryFields>;
@@ -593,7 +569,6 @@ export interface CartSnapshot {
   image: string | null; color: string | null; size: string; label: string; unitPaise: number; monogram: { maxChars: number } | null; productKind: 'physical' | 'gift_card';
 }
 
-/** A product reference from the storefront: its public id (legacy 'prod-1') or uuid. */
 export async function resolveProductRef(ref: string): Promise<{ id: string; publicId: string } | null> {
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref);
   const { rows } = await getDb().execute<{ id: string; external_id: string | null }>(sql`
@@ -601,7 +576,6 @@ export async function resolveProductRef(ref: string): Promise<{ id: string; publ
   return rows[0] ? { id: rows[0].id, publicId: rows[0].external_id ?? rows[0].id } : null;
 }
 
-/** What a cart line freezes when it is added: name, link, picture, the chosen variant and its price. */
 export async function cartSnapshot(ref: string, color: string | undefined, size: string | undefined): Promise<CartSnapshot> {
   const product = await resolveProductRef(ref);
   if (!product) throw new AppError('NOT_FOUND', 'That product is not available.');
@@ -630,7 +604,6 @@ export async function cartSnapshot(ref: string, color: string | undefined, size:
   };
 }
 
-/** What an order line copies from the catalogue: SKU, GST rate and exchange rule. */
 export async function orderLineFacts(db: Pick<Transaction, 'execute'>, variantIds: string[]): Promise<Map<string, { sku: string; taxRate: number | null; exchangePolicy: 'defects_only' | 'exchangeable' | 'none' }>> {
   if (!variantIds.length) return new Map();
   const { rows } = await db.execute<{ id: string; sku: string; tax_rate: string | null; exchange_policy: 'defects_only' | 'exchangeable' | 'none' }>(sql`
@@ -641,7 +614,6 @@ export async function orderLineFacts(db: Pick<Transaction, 'execute'>, variantId
 
 export interface ProductDiscountRow { id: string; productId: string; productName: string; discountType: 'percent' | 'fixed'; value: number; startsAt: string; endsAt: string; isActive: boolean }
 
-/** Every scheduled product discount, for the Discounts screen's schedule board. */
 export async function listProductDiscounts(): Promise<ProductDiscountRow[]> {
   const { rows } = await getDb().execute<{ id: string; product_id: string; name: string; discount_type: 'percent' | 'fixed'; value: string; starts_at: string; ends_at: string; is_active: boolean }>(sql`
     SELECT d.id, d.product_id, p.name, d.discount_type, d.value, d.starts_at, d.ends_at, d.is_active FROM product_discounts d JOIN products p ON p.id = d.product_id AND p.deleted_at IS NULL
@@ -660,10 +632,6 @@ export async function setProductDiscountActive(id: string, isActive: boolean, ac
 
 export interface ProductHit { id: string; name: string; category: string; status: 'published' | 'draft' | 'archived'; pricePaise: number; stock: number; madeToOrder: boolean }
 
-/**
- * Staff spotlight: name, style code, slug or a variant SKU, drafts included.
- * Exact name and prefix matches first; % and _ are plain characters.
- */
 export async function adminSearchProducts(term: string, limit = 5): Promise<ProductHit[]> {
   const q = term.trim().slice(0, 100);
   if (q.length < 2) return [];

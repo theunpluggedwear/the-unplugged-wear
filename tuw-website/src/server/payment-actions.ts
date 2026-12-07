@@ -18,13 +18,11 @@ const quoteInput = z.object({
 });
 
 export const getPaymentConfigAction = guards.action({ access: 'public', input: z.object({}) }, async () => {
-  // Single source of truth for gateway resolution (registry + env override).
   const envSlug = (process.env.PAYMENT_PROVIDER || '').trim();
   let gateway: PaymentGateway | null = null;
   try {
     gateway = await getPaymentGateway();
   } catch {
-    // No usable gateway: report unavailable instead of failing the action.
   }
   if (!gateway?.clientConfig?.()) {
     return { provider: (gateway?.slug ?? envSlug) || 'unavailable', available: false, live: false, testMode: true, keyId: null as string | null };
@@ -39,7 +37,6 @@ export const getPaymentConfigAction = guards.action({ access: 'public', input: z
   };
 });
 
-/** Server quote for the current bag, so the UI shows exactly what the provider will charge. */
 export const getCheckoutQuoteAction = guards.action({ access: 'guestOrCustomer', input: quoteInput }, async ({ input, ctx }) => {
   const owner: cart.CartOwner = ctx.user
     ? { userId: ctx.user.id }
@@ -52,7 +49,6 @@ export const getCheckoutQuoteAction = guards.action({ access: 'guestOrCustomer',
   );
 });
 
-/** Validate input, create the pending order, then create the provider order outside the DB transaction. */
 export const createPaymentIntentAction = guards.action({ access: 'customer', input: orders.orderSchemas.placeOrder }, async ({ input, ctx }) => {
   const buyer: orders.Buyer = { userId: ctx.user!.id, email: ctx.user!.email };
   return payments.prepareCheckout(buyer, input);

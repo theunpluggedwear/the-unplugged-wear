@@ -27,7 +27,6 @@ function TrackOrderContent() {
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
 
-  // A signed-in customer opening their own order from a link needs no email.
   useEffect(() => {
     if (!refParam || !session) return;
     let live = true;

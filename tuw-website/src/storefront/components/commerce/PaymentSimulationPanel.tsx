@@ -43,8 +43,6 @@ export default function PaymentSimulationPanel({
   const [upiVerified, setUpiVerified] = useState(true);
   const [selectedUpiApp, setSelectedUpiApp] = useState<'gpay' | 'phonepe' | 'paytm' | 'bhim'>('gpay');
 
-  // A simulated authorization must not fire callbacks after the panel unmounts
-  // (e.g. navigation away mid-processing).
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -79,7 +77,6 @@ export default function PaymentSimulationPanel({
 
   return (
     <div className="space-y-6">
-      {/* 1. Payment Method Tabs (Figma Screens 3, 4, 5) */}
       <div className="flex border-b border-store-card-border pb-1 gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
         <button
           type="button"
@@ -121,7 +118,6 @@ export default function PaymentSimulationPanel({
         </button>
       </div>
 
-      {/* 2. TAB CONTENT: Credit / Debit Card (Figma Screen 3) */}
       {selectedMethod === 'Card' && (
         <div className="space-y-6">
           <div className="max-w-sm mx-auto sm:mx-0 w-full rounded-2xl bg-gradient-to-tr from-store-action-primary via-store-checkout-teal to-store-checkout-teal-light text-white p-5 sm:p-6 shadow-xl relative overflow-hidden">
@@ -231,7 +227,6 @@ export default function PaymentSimulationPanel({
         </div>
       )}
 
-      {/* 3. TAB CONTENT: UPI / NetBanking (Figma Screen 4) */}
       {selectedMethod === 'UPI' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -303,7 +298,6 @@ export default function PaymentSimulationPanel({
         </div>
       )}
 
-      {/* 4. TAB CONTENT: Cash on Delivery (Figma Screen 5) */}
       {selectedMethod === 'COD (Demo)' && (
         <div className="space-y-4 p-5 rounded-2xl bg-store-canvas border border-store-card-border">
           <div className="flex items-start gap-3">
@@ -320,7 +314,6 @@ export default function PaymentSimulationPanel({
         </div>
       )}
 
-      {/* 5. Error Notice if Triggered */}
       {errorMessage && (
         <div role="alert" className="p-4 rounded-xl bg-store-terracotta/10 border border-store-terracotta/30 text-xs text-store-terracotta flex items-start gap-2.5">
           <AlertCircle size={16} aria-hidden="true" className="shrink-0 mt-0.5" />
@@ -328,7 +321,6 @@ export default function PaymentSimulationPanel({
         </div>
       )}
 
-      {/* 6. Testing Outcome Scenario Controls */}
       <div className="p-4 rounded-xl bg-store-cream/40 border border-store-card-border space-y-2">
         <span className="text-2xs font-bold uppercase tracking-wider text-store-muted block">
           Simulation Outcome Sandbox (Testing Controls)
@@ -370,7 +362,6 @@ export default function PaymentSimulationPanel({
         </div>
       </div>
 
-      {/* 7. Action Button */}
       <div className="pt-2 flex items-center justify-between gap-4">
         <button
           type="button"
@@ -394,7 +385,6 @@ export default function PaymentSimulationPanel({
           ) : (
             <>
               <span>
-                {/* Nothing is charged now for pay on delivery, so it places the order instead */}
                 {selectedMethod === 'COD (Demo)' ? 'Place Order' : 'Complete Payment'} ({formatRupees(totalAmount)})
               </span>
               <ArrowRight size={14} />

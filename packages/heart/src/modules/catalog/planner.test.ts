@@ -1,4 +1,3 @@
-// Break-it unit tests for import planning (no database).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseQikinkListing, groupImportRows, suggestOptionAxis, sortOptions, draftRetailPaise, slugify, variantKey } from './planner.ts';

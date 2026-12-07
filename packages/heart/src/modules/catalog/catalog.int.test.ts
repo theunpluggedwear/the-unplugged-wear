@@ -1,4 +1,3 @@
-// Break-it tests for the catalog import + storefront read model. Throwaway schema.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { sql } from 'drizzle-orm';
@@ -105,7 +104,6 @@ test('collections list only published ones and only visible members, in position
   await db().execute(sql`INSERT INTO collections (id, name, slug, visibility) VALUES ('00000000-0000-7000-8000-0000000c0001', 'Live', 'live', 'published'),
     ('00000000-0000-7000-8000-0000000c0002', 'Hidden', 'hidden', 'draft'),
     ('00000000-0000-7000-8000-0000000c0003', 'Later', 'later', 'scheduled')`).catch(async () => {
-    // scheduled requires published_at (CHECK) — that refusal is the point
     await db().execute(sql`INSERT INTO collections (id, name, slug, visibility) VALUES ('00000000-0000-7000-8000-0000000c0001', 'Live', 'live', 'published'), ('00000000-0000-7000-8000-0000000c0002', 'Hidden', 'hidden', 'draft')`);
   });
   await db().execute(sql`INSERT INTO collections (id, name, slug, visibility, published_at) VALUES ('00000000-0000-7000-8000-0000000c0004', 'Future', 'future', 'scheduled', now() + interval '1 day')`);

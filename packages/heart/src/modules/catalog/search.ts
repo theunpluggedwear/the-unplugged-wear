@@ -3,11 +3,6 @@ import { sql } from 'drizzle-orm';
 import { getDb } from '../../platform/db/index.ts';
 import { uuidv7 } from '../../platform/ids/index.ts';
 
-// Storefront search: full-text over products.search_vector with prefix
-// matching (so "hood" finds hoodies), plus name / style-code / category
-// substring matches. Ranked: exact name, name prefix, a hit in the name,
-// then text relevance. Every user word is reduced to letters and digits
-// before it reaches to_tsquery, so query operators cannot be injected.
 
 export const normalizeTerm = (q: string): string => q.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase().slice(0, 100);
 
@@ -19,7 +14,6 @@ export function toPrefixQuery(q: string): string | null {
 const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export interface SearchResult {
-  /** Public product ids, best match first. */
   ids: string[];
   total: number;
 }
@@ -43,7 +37,6 @@ export async function searchProducts(q: string, limit = 60): Promise<SearchResul
   return { ids: rows.map((r) => r.id), total: rows[0]?.total ?? 0 };
 }
 
-/** Analytics only: what shoppers look for, and what finds nothing. */
 export async function logSearch(q: string, hits: number): Promise<void> {
   const term = normalizeTerm(q);
   if (term.length < 2) return;

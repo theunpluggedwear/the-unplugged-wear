@@ -6,8 +6,6 @@ import Breadcrumb from '@storefront/components/ui/Breadcrumb';
 import ProductGrid from '@storefront/components/commerce/ProductGrid';
 import { getCollectionPage } from '@/server/collections';
 
-// Membership and order come from collection_products (database); the route
-// layout already 404s unknown slugs, this is the page's own guard.
 export default async function CollectionDetailPage({
   params,
 }: {

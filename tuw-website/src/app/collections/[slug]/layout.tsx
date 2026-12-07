@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCollectionPage, getCollections } from '@/server/collections';
 
-// Cache Components: prerender every published collection (database).
 export async function generateStaticParams() {
   const collections = await getCollections();
   return collections.length ? collections.map((c) => ({ slug: c.slug })) : [{ slug: 'everyday-tees' }];

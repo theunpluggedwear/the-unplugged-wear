@@ -5,7 +5,6 @@ import { claimOrdersAction, claimStatusAction, myOrdersAction } from '@/server/o
 import { toStoreOrder } from './orders';
 import type { Order } from './types';
 
-/** The signed-in customer's orders from the database, plus guest orders they could add. */
 export function useMyOrders() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -20,7 +19,6 @@ export function useMyOrders() {
 
   useEffect(() => { void reload(); }, [reload]);
 
-  /** Moves guest orders placed with this account's verified email into it. */
   const claim = useCallback(async (): Promise<{ ok: boolean; message: string }> => {
     const result = await claimOrdersAction({});
     if (!result.ok) return { ok: false, message: result.error.message };

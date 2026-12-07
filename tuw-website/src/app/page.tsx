@@ -45,12 +45,6 @@ const EXPERIENCE_FEATURES: Array<{
 ];
 
 export default async function HomePage() {
-  // Sequence the two cached reads. `getCatalog()` is also filled by the root
-  // layout; starting both fills in the same tick lets this page's dynamic-stage
-  // invocation join (and halt on) the layout's pending cache entry — Next's
-  // "use cache" deadlock probe reports that as a 500 on `/`. Awaiting the
-  // config first keeps the catalog fill sequential and reuses the layout's
-  // already-cached read instead of racing it.
   const config = await cmsHomeConfig();
   const catalog = await getCatalog();
   const count = config.featured.count;
@@ -75,7 +69,6 @@ export default async function HomePage() {
   const expectSection = (
     <section className="bg-primary-dark text-white py-20 border-b border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Row matching Explore section format */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
           <div>
             <h2 className="font-heading text-[clamp(1.75rem,4vw+0.5rem,3rem)] font-medium tracking-tight text-white">

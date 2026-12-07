@@ -1,9 +1,3 @@
-// Policy copy for /policies/*. Every policy is a DRAFT until reviewed before
-// launch. Shipping figures and the support email come from admin Settings
-// (store_settings) so the policy always matches what checkout charges.
-// The returns copy follows the exchange-only policy implemented in TL-BE-10:
-// no money-back returns, exchanges inside the setting's window, and free
-// replacements for defects.
 import { RETURN_WINDOW_DAYS } from './product';
 
 export type PolicySlug = 'returns' | 'shipping' | 'privacy' | 'terms';
@@ -13,7 +7,6 @@ export interface PolicySection {
   title: string;
   paragraphs: string[];
   list?: string[];
-  /** Optional link shown after the section text. */
   link?: { label: string; href: string };
 }
 
@@ -22,13 +15,11 @@ export interface Policy {
   title: string;
   shortTitle: string;
   summary: string;
-  /** "The short version" bullet points shown above the full text. */
   shortVersion: string[];
   lastUpdated: string;
   sections: PolicySection[];
 }
 
-/** Figures the copy quotes — from store settings. */
 export interface PolicyFigures {
   supportEmail: string;
   freeThresholdPaise: number;
@@ -36,7 +27,6 @@ export interface PolicyFigures {
 }
 
 const inr = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
-// No setting yet: express delivery is not offered at checkout today.
 const EXPRESS_SHIPPING = '₹250';
 
 export function getPolicies(figures: PolicyFigures): Policy[] {

@@ -16,7 +16,6 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** Signed-out account icon (also the static fallback while the session streams). */
 export function AccountLinkView({ session }: { session: SessionSummary | null }) {
   if (session) return <AccountMenu session={session} />;
   return (
@@ -26,11 +25,6 @@ export function AccountLinkView({ session }: { session: SessionSummary | null })
   );
 }
 
-/**
- * Signed-in avatar: opens a small menu (My account, Orders, Log out) instead
- * of jumping straight to the account page.
- * Keyboard: Enter/Space/↓ opens, ↑↓ move, Home/End jump, Esc closes, Tab leaves.
- */
 function AccountMenu({ session }: { session: SessionSummary }) {
   const { signOut } = useSession();
   const [open, setOpen] = useState(false);
@@ -47,7 +41,6 @@ function AccountMenu({ session }: { session: SessionSummary }) {
     if (refocus) buttonRef.current?.focus();
   };
 
-  // Close on outside click / focus leaving the menu.
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
@@ -86,7 +79,7 @@ function AccountMenu({ session }: { session: SessionSummary }) {
     if (signingOut) return;
     setSigningOut(true);
     setSignOutError(false);
-    const ok = await signOut(); // navigates away on success
+    const ok = await signOut();
     if (!ok) {
       setSigningOut(false);
       setSignOutError(true);

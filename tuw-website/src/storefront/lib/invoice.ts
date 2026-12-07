@@ -1,15 +1,10 @@
-// Branded demo invoice as a PDF download. jsPDF is loaded only when a shopper
-// asks for an invoice, so it never weighs down page loads. The built-in PDF
-// fonts have no ₹ glyph, so amounts are written as "Rs.".
 import type { Order } from './types';
 import { formatShortDate } from './format';
 
 const BRAND = 'The Unplugged Wear';
-// Fallback only; callers pass the support email from store settings.
 const DEFAULT_SUPPORT_EMAIL = 'care@theunpluggedwear.com';
 const LOGO_URL = '/images/brand/deer.png';
 
-// Storefront palette (charcoal text, muted grey, warm card border, gold accent).
 const CHARCOAL: [number, number, number] = [26, 26, 26];
 const MUTED: [number, number, number] = [107, 107, 107];
 const BORDER: [number, number, number] = [226, 221, 207];
@@ -26,7 +21,6 @@ const PAYMENT_LABELS: Record<string, string> = {
 const linePaise = (item: Order['items'][number]) =>
   (item.priceMinorINR ?? Math.round(item.priceINR * 100)) * item.quantity;
 
-/** "Rs. 6,098" or "Rs. 6,098.50" from integer paise. */
 function rupees(paise: number) {
   const whole = paise % 100 === 0;
   return `Rs. ${(paise / 100).toLocaleString('en-IN', {
@@ -71,7 +65,6 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
     doc.line(M, yy, right, yy);
   };
 
-  // ---- Header: logo + brand, invoice title ---------------------------------
   const logo = await loadLogo();
   if (logo) doc.addImage(logo, 'PNG', M, y - 6, 34, 34);
   text(BRAND.toUpperCase(), M + (logo ? 44 : 0), y + 10, { size: 13, bold: true });
@@ -83,14 +76,12 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
   doc.rect(M, y, pageW - 2 * M, 2, 'F');
   y += 18;
 
-  // ---- Demo banner ----------------------------------------------------------
   doc.setFillColor(...CREAM);
   doc.setDrawColor(...BORDER);
   doc.rect(M, y, pageW - 2 * M, 26, 'FD');
   text('DEMO INVOICE — not a tax invoice. No payment was collected and nothing will be printed or shipped.', M + 10, y + 16.5, { size: 8.5 });
   y += 44;
 
-  // ---- Order facts + bill to ------------------------------------------------
   const colW = (pageW - 2 * M) / 3;
   const facts: [string, string][] = [
     ['Order date', formatShortDate(order.date)],
@@ -121,7 +112,6 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
   );
   y += 14 + addressLines.length * 13 + 22;
 
-  // ---- Items table ------------------------------------------------------------
   const cols = { item: M + 10, qty: right - 190, unit: right - 100, total: right - 10 };
   doc.setFillColor(...CHARCOAL);
   doc.rect(M, y, pageW - 2 * M, 24, 'F');
@@ -151,7 +141,6 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
     rule(y);
   });
 
-  // ---- Totals ----------------------------------------------------------------
   const subtotal = order.items.reduce((sum, item) => sum + linePaise(item), 0);
   const discount = order.discountINR * 100;
   const shipping = order.shippingINR * 100;
@@ -175,7 +164,6 @@ export async function downloadInvoicePdf(order: Order, customerEmail?: string, s
   text(order.paymentStatus === 'pending' ? 'Due on delivery' : 'Total paid', labelX, y + 15, { size: 11, bold: true });
   text(rupees(total), right - 10, y + 15, { size: 13, bold: true, align: 'right' });
 
-  // ---- Footer -------------------------------------------------------------------
   const fy = pageH - 70;
   rule(fy);
   text('Thank you for choosing pieces that are made only when they are wanted.', M, fy + 18, { size: 9 });

@@ -36,15 +36,12 @@ export default function Drawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const subtitleId = useId();
-  // Kept in a ref so a parent re-render (new onClose identity) never re-runs
-  // the open/close effect and steals focus back to the panel.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return;
     const unlock = lockBodyScroll();
-    // Return focus to whatever opened the drawer (e.g. the bag icon).
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     panelRef.current?.focus({ preventScroll: true });
 
@@ -54,7 +51,6 @@ export default function Drawer({
         return;
       }
       if (e.key !== 'Tab' || !panelRef.current) return;
-      // Keep Tab / Shift+Tab inside the open drawer.
       const focusables = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
         (el) => el.offsetParent !== null || el === document.activeElement,
       );
@@ -110,7 +106,6 @@ export default function Drawer({
         tabIndex={-1}
         className={`fixed outline-none ${positionClasses} w-full ${maxWidth} bg-white shadow-2xl flex flex-col z-10 border-l border-store-card-border duration-500 ease-out animate-in slide-in-from-${position} ${className}`}
       >
-        {/* Header (Rolls-Royce Stagger Delay 1) */}
         {!hideHeader && (
           <div className="flex items-center justify-between px-6 py-5 border-b border-store-card-border shrink-0 tuw-reveal-item tuw-delay-1">
             <div>

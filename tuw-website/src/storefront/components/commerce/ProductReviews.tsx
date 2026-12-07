@@ -22,8 +22,6 @@ const Stars = ({ rating }: { rating: number }) => (
   </span>
 );
 
-// Real reviews only (AGENTS §3): written by customers who received the
-// product, published after staff approve them. No sample data, ever.
 export default function ProductReviews({ productId, productTitle = 'this piece' }: ProductReviewsProps) {
   const [data, setData] = useState<Loaded | null>(null);
   const [open, setOpen] = useState(false);
@@ -32,7 +30,6 @@ export default function ProductReviews({ productId, productTitle = 'this piece' 
   const [formError, setFormError] = useState('');
   const [sent, setSent] = useState(false);
   const [saving, setSaving] = useState(false);
-  // Signing in from here comes back to this product's reviews.
   const pathname = usePathname();
   const loginHref = `/login?next=${encodeURIComponent(`${pathname}#reviews`)}`;
 

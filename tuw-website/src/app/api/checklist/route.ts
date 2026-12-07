@@ -10,7 +10,6 @@ export async function GET() {
     const data = JSON.parse(content);
     return NextResponse.json({ success: true, data, source: 'disk' });
   } catch {
-    // On hosted edge / serverless platforms where disk files aren't bundled, return null so client uses bundled defaults
     return NextResponse.json({ success: true, data: null, source: 'fallback' });
   }
 }
@@ -33,7 +32,6 @@ export async function POST(req: NextRequest) {
       await fs.writeFile(DATA_FILE, JSON.stringify(payload, null, 2), 'utf-8');
       savedToDisk = true;
     } catch {
-      // Vercel serverless lambdas have a read-only filesystem; client localStorage persists the changes
       savedToDisk = false;
     }
 

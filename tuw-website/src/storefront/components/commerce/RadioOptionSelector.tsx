@@ -17,7 +17,6 @@ export default function RadioOptionSelector({
   onSelect,
   className = '',
 }: RadioOptionSelectorProps) {
-  // Data-driven conditional guard: omit entirely if group has no options
   if (!group || !group.options || group.options.length === 0) {
     return null;
   }

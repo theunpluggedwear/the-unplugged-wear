@@ -4,11 +4,6 @@ import { getPublicSettings, fallbackPublicSettings, SETTINGS_TAG, type PublicSet
 
 export type { PublicSettings };
 
-// Same-for-everyone store settings (cache-components skill): part of the
-// static shell, refreshed when the admin saves (POST /api/revalidate expires
-// the 'settings' tag) or after an hour at the latest. If the database is
-// unreachable the shell still renders with the seed defaults, cached for
-// minutes only so the real values return quickly.
 export async function getStorefrontSettings(): Promise<PublicSettings> {
   'use cache';
   cacheTag(SETTINGS_TAG);

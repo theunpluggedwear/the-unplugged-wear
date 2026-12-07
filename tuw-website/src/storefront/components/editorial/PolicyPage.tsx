@@ -9,7 +9,6 @@ import Breadcrumb from '@storefront/components/ui/Breadcrumb';
 import { getPolicies, type PolicySlug } from '@storefront/lib/policies';
 import { useSiteSettings } from '@storefront/lib/site-settings';
 
-/** Shared layout for every /policies/* page: summary, contents, numbered sections, help. */
 export default function PolicyPage({ slug }: { slug: PolicySlug }) {
   const settings = useSiteSettings();
   const policies = getPolicies({ supportEmail: settings.supportEmail, freeThresholdPaise: settings.shipping.freeThresholdPaise, standardFeePaise: settings.shipping.standardFeePaise });
@@ -17,7 +16,6 @@ export default function PolicyPage({ slug }: { slug: PolicySlug }) {
   const others = policies.filter((p) => p.slug !== slug);
   const [activeId, setActiveId] = useState(policy.sections[0]?.id);
 
-  // Highlight the section currently being read in the contents list.
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {

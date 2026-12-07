@@ -7,8 +7,6 @@ import Footer from '@storefront/components/layout/Footer';
 import Button from '@storefront/components/ui/Button';
 import { acceptHouseholdInviteAction } from '@/server/customer-actions';
 
-// Opened from a household invitation email. Joining needs a button press
-// (never on page load) and the signed-in account must match the invited email.
 export default function JoinHouseholdPage() {
   const [state, setState] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');

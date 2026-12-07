@@ -23,7 +23,7 @@ import { InlineNote, ProfileCard, type Note } from './parts';
 type ActionResult<T> = { ok: true; data: T } | { ok: false; error: { message: string } };
 
 type Dialog =
-  | { kind: 'member'; member: HouseholdMember | null } // null = add
+  | { kind: 'member'; member: HouseholdMember | null }
   | { kind: 'invite' }
   | { kind: 'confirm'; action: 'remove' | 'promote' | 'demote'; member: HouseholdMember }
   | { kind: 'confirm'; action: 'leave'; member?: undefined }
@@ -55,7 +55,6 @@ const CONFIRM_COPY = {
   }),
 } as const;
 
-/** Family members you shop for, plus invitations — managers manage, members can leave. */
 export default function HouseholdCard() {
   const { account } = useAccountPage();
   const household = account.account!.household;
@@ -68,7 +67,6 @@ export default function HouseholdCard() {
   const [revoked, setRevoked] = useState<string[]>([]);
   const invites = (account.account!.invites ?? []).filter((i) => !revoked.includes(i.id));
 
-  // Member form (add / edit) and invite form.
   const [memberForm, setMemberForm] = useState({ firstName: '', lastName: '', dob: '' });
   const [memberError, setMemberError] = useState<string | undefined>();
   const [inviteEmail, setInviteEmail] = useState('');
@@ -91,7 +89,6 @@ export default function HouseholdCard() {
   };
   const close = () => !busy && setDialog(null);
 
-  /** Runs a household action; on success closes the dialog and reports next to the list. */
   const run = async <T,>(work: () => Promise<ActionResult<T>>, onOk: (data: T) => string | Note) => {
     if (busy) return;
     setBusy(true);
@@ -99,7 +96,6 @@ export default function HouseholdCard() {
     try {
       const result = await work();
       if (!result.ok) {
-        // Keep the dialog (and anything typed) open with the reason.
         setDialogError(result.error.message);
         return;
       }

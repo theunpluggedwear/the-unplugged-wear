@@ -12,8 +12,6 @@ export const metadata: Metadata = {
   description: 'Browse The Unplugged Wear by collection: hoodies and sweats, everyday tees, and objects.',
 };
 
-// Published capsules come from the database (cached under the products tag),
-// so the list is the same for everyone and needs no client store.
 export default async function CollectionsPage() {
   const collections = await getCollections();
 
