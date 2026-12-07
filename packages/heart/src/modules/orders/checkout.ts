@@ -78,7 +78,7 @@ export async function placeOrder(buyer: Buyer, input: PlaceOrderInput): Promise<
 
   try {
     const placed = await withTransaction(async (tx) => {
-      // The bag lock serialises a double submit; the loser then finds the order.
+      
       const bag = await lockForCheckout(tx, owner);
       const earlier = await findByKey(tx, ref, input.checkoutKey);
       if (earlier) return placedFrom(earlier, true);
@@ -203,7 +203,7 @@ export async function placeOrder(buyer: Buyer, input: PlaceOrderInput): Promise<
     if (!placed.replayed) void emit('order.placed', { orderId: placed.orderId, orderNumber: placed.orderNumber, paid: input.method !== 'cod' });
     return placed;
   } catch (error) {
-    // Two submits raced past the lock (different bags): the key still names one order.
+    
     if (isKeyClash(error)) {
       const earlier = await findByKey((await import('../../platform/db/index.ts')).getDb(), ref, input.checkoutKey);
       if (earlier) return placedFrom(earlier, true);
@@ -233,7 +233,7 @@ function checkoutRates(settings: Awaited<ReturnType<typeof getSettings>>, facts:
   };
 }
 
-/** Create the order before any provider call. Payment stays pending until confirmed. */
+
 export async function createPendingOrder(buyer: Buyer, input: PlaceOrderInput): Promise<PendingOrder> {
   const isGuest = 'sessionId' in buyer;
   const userId = 'userId' in buyer ? buyer.userId : null;
@@ -273,8 +273,8 @@ export async function createPendingOrder(buyer: Buyer, input: PlaceOrderInput): 
       rates: checkoutRates(settings, facts),
       speed: input.speed, cashOnDelivery: input.method === 'cod', taxIncluded: settings['tax.included'],
     });
-    // QA demo orders use the existing mock provider row so the DB foreign key
-    // stays valid; the invoice document itself is qa_demo_invoice.
+    
+    
     const paymentProviderSlug = isQa ? 'mock' : (await getPaymentGateway()).slug;
 
     const orderId = uuidv7();
@@ -334,7 +334,7 @@ export async function createPendingOrder(buyer: Buyer, input: PlaceOrderInput): 
     };
   });
   } catch (error) {
-    // Two submits raced past the bag lock: the checkout key still names one order.
+    
     if (isKeyClash(error)) {
       const earlier = await findByKey((await import('../../platform/db/index.ts')).getDb(), ref, input.checkoutKey);
       if (earlier) {
@@ -352,7 +352,7 @@ export async function createPendingOrder(buyer: Buyer, input: PlaceOrderInput): 
   return { ...placed.order, intentId: placed.intentId, replayed: placed.replayed };
 }
 
-/** What every cancel does once the status has flipped: stock back, payment refunded, history written. */
+
 export async function afterCancel(tx: Transaction, gateway: Awaited<ReturnType<typeof getPaymentGateway>>, input: { orderId: string; actorId: string; from: string; note: string }): Promise<{ refunded: boolean }> {
   await release(tx, { orderId: input.orderId });
   await giftCards.reverseForOrder(tx, input.orderId, input.actorId);
@@ -363,11 +363,7 @@ export async function afterCancel(tx: Transaction, gateway: Awaited<ReturnType<t
   return { refunded };
 }
 
-/**
- * Free cancel inside the window, for the account that placed the order. One
- * conditional update decides it, so a double click or a race with the submit
- * worker cancels once or not at all; stock comes back and a payment is refunded.
- */
+
 export async function cancelOrder(userId: string, orderNumber: string): Promise<{ refunded: boolean }> {
   const gateway = await getPaymentGateway();
   const result = await withTransaction(async (tx) => {

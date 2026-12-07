@@ -53,8 +53,8 @@ export function priceOrder(input: PricingInput): Totals {
   let shipping = input.speed === 'express' ? whole(r.expressFeePaise, 'express fee') : afterDiscount >= r.freeThresholdPaise ? 0 : whole(r.standardFeePaise, 'standard fee');
   if (input.cashOnDelivery) shipping += whole(r.codFeePaise, 'COD fee');
 
-  // Tax-inclusive prices already carry GST; the invoice shows the split.
-  // Otherwise each line pays its rate on its share of the discounted subtotal.
+  
+  
   const tax = input.taxIncluded || subtotal === 0 ? 0 : input.lines.reduce((sum, l) => {
     const rate = l.taxRate ?? 0;
     return sum + Math.round((l.unitPaise * l.qty * afterDiscount * rate) / (subtotal * 100));

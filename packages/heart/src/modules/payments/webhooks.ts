@@ -37,7 +37,7 @@ export async function ingestWebhook(provider: string, rawBody: string, headers: 
     }
   };
 
-  // 2. Durable inbox. ON CONFLICT gives us provider-level dedupe.
+  
   const inserted = await withTransaction(async (tx) => {
     const { rows } = await tx.execute<{ id: string; status: string; attempts: number }>(sql`
       INSERT INTO webhook_events (id, provider, provider_event_id, event_type, signature_verified, payload, raw_payload,
@@ -52,8 +52,8 @@ export async function ingestWebhook(provider: string, rawBody: string, headers: 
 
   if (inserted) return apply(inserted.id);
 
-  // Duplicate delivery. A processed event is a pure ack. A failed one is worth
-  // retrying here too, so a provider retry heals without waiting for the cron.
+  
+  
   const { rows: existing } = await getDb().execute<{ id: string; status: string; attempts: number }>(sql`
     SELECT id, status, attempts FROM webhook_events
     WHERE provider=${event.provider} AND provider_event_id=${event.providerEventId} FOR UPDATE`);
@@ -62,7 +62,7 @@ export async function ingestWebhook(provider: string, rawBody: string, headers: 
   return apply(row.id);
 }
 
-/** Apply a normalized event to business state. Idempotent by provider ids. */
+
 export async function processWebhookEvent(event: NormalizedWebhookEvent): Promise<void> {
   switch (event.kind) {
     case 'payment_captured':
@@ -99,7 +99,7 @@ async function reconcileRefund(tx: Parameters<Parameters<typeof withTransaction>
   const { rows } = await tx.execute<{ id: string; status: string; order_id: string }>(sql`
     SELECT id, status, order_id FROM refunds WHERE payout_reference=${event.providerRefundId} FOR UPDATE`);
   const refund = rows[0];
-  if (!refund) return; // auto-refund or unknown: audit row is enough
+  if (!refund) return; 
   if (event.kind === 'refund_processed') {
     const from = refund.status === 'rejected' ? 'processing' : refund.status;
     if (!canTransitionRefund(from, 'completed')) return;

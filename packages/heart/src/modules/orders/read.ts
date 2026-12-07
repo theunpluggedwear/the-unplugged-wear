@@ -91,40 +91,37 @@ async function load(where: ReturnType<typeof sql>, limit = 1): Promise<Loaded[]>
     subtotalPaise: paise(o.subtotal), discountPaise: paise(o.discount), shippingPaise: paise(o.shipping_fee), taxPaise: paise(o.tax), grandTotalPaise: paise(o.grand_total),
     shippingAddress: o.shipping_address, cancellableUntil: o.cancellable_until ? new Date(o.cancellable_until).toISOString() : null,
     canCancel: o.placed_by_user_id !== null && o.status === 'pending' && o.cancellable_until !== null && new Date(o.cancellable_until).getTime() > now,
-    // Staff notes are internal: a customer sees only notes written by them or the system at checkout.
+    
     history: history.filter((h) => h.order_id === o.id).map((h) => ({ status: h.to_status, at: new Date(h.created_at).toISOString(), note: h.actor === 'guest' || h.actor === o.placed_by_user_id ? h.note : null })),
     shipments: parcels.filter((p) => p.order_id === o.id).map((p) => ({
       id: p.id, carrier: p.carrier, trackingNumber: p.tracking_number, status: p.status,
       shippedAt: p.shipped_at ? new Date(p.shipped_at).toISOString() : null,
       estimatedDeliveryAt: p.estimated_delivery_at ? new Date(p.estimated_delivery_at).toISOString().slice(0, 10) : null,
       deliveredAt: p.delivered_at ? new Date(p.delivered_at).toISOString() : null,
-      // A staff-only description never reaches the customer; the words on the
-      // timeline are always the courier's scan status.
+      
+      
       events: scans.filter((e) => e.shipment_id === p.id).map((e) => ({ status: e.status, at: new Date(e.occurred_at).toISOString(), location: e.location, description: e.description })),
     })),
   }));
 }
 
-/** An account's own orders, newest first. */
+
 export async function listMyOrders(userId: string, limit = 50): Promise<OrderView[]> {
   return (await load(sql`o.placed_by_user_id = ${userId}`, limit)).map(({ ownerId: _owner, ...o }) => o);
 }
 
-/**
- * One order, for the account that placed it or for whoever holds its receipt
- * token. Anyone else gets the same "not found" as a number that never existed.
- */
+
 export async function getOrderForViewer(orderNumber: string, viewer: { userId: string | null; receipt?: string }): Promise<OrderView> {
   const [found] = await load(sql`o.order_number = ${orderNumber}`);
   const isOwner = Boolean(found && viewer.userId && found.ownerId === viewer.userId);
   if (!found || !(isOwner || verifyReceipt(found.id, viewer.receipt))) throw new AppError('NOT_FOUND', 'We could not find that order.');
   const { ownerId: _owner, ...order } = found;
-  // Only the account that placed it may cancel; a receipt only lets you look.
+  
   return isOwner ? order : { ...order, canCancel: false };
 }
 
-/** "Apply" on the checkout form: is this code usable for this subtotal? Nothing is reserved. */
-/** Server-computed amount due for a checkout attempt (discount first, then gift card). */
+
+
 export async function quoteCheckout(
   lines: { productUuid: string; variantId: string | null; unitPaise: number; qty: number }[],
   input: { discountCode?: string; giftCardCode?: string; speed: 'standard' | 'express'; method: 'card' | 'upi' | 'cod' },

@@ -90,7 +90,7 @@ async function view(tx: Transaction, cartId: string): Promise<CartView> {
   return { id: cartId, lines: await readLines(tx, cartId) };
 }
 
-/** Per-person data: never cached. */
+
 export async function getCart(owner: CartOwner): Promise<CartView> {
   const db = getDb();
   const id = await activeCartId(db, owner);
@@ -103,7 +103,7 @@ function checkQty(qty: number, cap: number, what: string): void {
   if (qty > cap) throw new AppError('STOCK_INSUFFICIENT', `Only ${cap} of ${what} can be added.`, [{ field: 'qty', message: `Only ${cap} available.` }]);
 }
 
-// jsonb reorders keys, so compare with sorted keys.
+
 const stable = (p: Personalization | null) => (p ? JSON.stringify(Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b)))) : 'null');
 const samePersonalization = (a: Personalization | null, b: Personalization | null) => stable(a) === stable(b);
 
@@ -132,7 +132,7 @@ export interface AddLineInput {
   previewImageUrl?: string;
 }
 
-/** Re-adding the same item adds to its line and refreshes what the line shows. */
+
 export async function addLine(owner: CartOwner, input: AddLineInput): Promise<CartView> {
   const snap = await cartSnapshot(input.productRef, input.color, input.size);
   const personalization = cleanPersonalization(input.personalization, snap.monogram, input.previewImageUrl, snap.productKind);
@@ -148,7 +148,7 @@ export async function addLine(owner: CartOwner, input: AddLineInput): Promise<Ca
     checkQty(qty, cap, snap.name);
     const frozen = sql`unit_price = ${toRupees(snap.unitPaise)}, product_name = ${snap.name}, product_slug = ${snap.slug}, image_url = ${snap.image}, variant_label = ${snap.label}, color = ${snap.color}, size = ${snap.size}`;
     if (twin) {
-      // A personalised line keeps its approval only if the preview is the same one.
+      
       const newPreview = personalization && input.previewImageUrl !== twin.preview_image_url;
       await tx.execute(sql`UPDATE cart_items SET qty = ${qty}, ${frozen}${newPreview ? sql`, preview_image_url = ${input.previewImageUrl!}, preview_approved_at = NULL` : sql``} WHERE id = ${twin.id}`);
     } else {
@@ -170,7 +170,7 @@ async function ownedLine(tx: Transaction, owner: CartOwner, lineId: string) {
   return { cartId, line: rows[0] };
 }
 
-/** 0 removes the line. Someone else's line id is "not found", never a leak. */
+
 export async function setLineQty(owner: CartOwner, lineId: string, qty: number): Promise<CartView> {
   return withTransaction(async (tx) => {
     await lockOwner(tx, owner);
@@ -179,7 +179,7 @@ export async function setLineQty(owner: CartOwner, lineId: string, qty: number):
       await tx.execute(sql`DELETE FROM cart_items WHERE id = ${line.id}`);
       return view(tx, cartId);
     }
-    // Lowering is always allowed, even below what is now in stock.
+    
     if (qty > line.qty) checkQty(qty, line.variant_id ? (await availableQty(tx, [line.variant_id])).get(line.variant_id) ?? 0 : 0, line.product_name);
     else if (!Number.isInteger(qty) || qty < 1) checkQty(qty, 1, line.product_name);
     await tx.execute(sql`UPDATE cart_items SET qty = ${qty} WHERE id = ${line.id}`);
@@ -187,7 +187,7 @@ export async function setLineQty(owner: CartOwner, lineId: string, qty: number):
   });
 }
 
-/** Swap a line to another colour or size of the same product; joins an identical line if there is one. */
+
 export async function changeLineVariant(owner: CartOwner, lineId: string, choice: { color?: string; size?: string }): Promise<CartView> {
   return withTransaction(async (tx) => {
     await lockOwner(tx, owner);
@@ -211,7 +211,7 @@ export async function changeLineVariant(owner: CartOwner, lineId: string, choice
   });
 }
 
-/** Many removals, one round trip. Ids from other carts are ignored. */
+
 export async function removeLines(owner: CartOwner, lineIds: string[]): Promise<CartView> {
   return withTransaction(async (tx) => {
     await lockOwner(tx, owner);
@@ -232,7 +232,7 @@ export async function clearCart(owner: CartOwner): Promise<CartView> {
   });
 }
 
-/** The shopper looked at the print preview and said yes. Checkout refuses personalised lines without this. */
+
 export async function approvePreview(owner: CartOwner, lineId: string): Promise<CartView> {
   return withTransaction(async (tx) => {
     await lockOwner(tx, owner);
@@ -243,7 +243,7 @@ export async function approvePreview(owner: CartOwner, lineId: string): Promise<
   });
 }
 
-/** Lines checkout must refuse: personalised without an approved preview, or no longer buyable in that quantity. */
+
 export function checkoutBlockers(cart: CartView): { lineId: string; reason: string }[] {
   const plugin = getFeaturePlugin<PersonalizationPort>('personalization');
   return cart.lines.flatMap((l) => {
@@ -255,14 +255,10 @@ export function checkoutBlockers(cart: CartView): { lineId: string; reason: stri
   });
 }
 
-/**
- * Sign-in: the guest's lines fold into the account's bag, quantities added
- * and capped at what can be bought. The guest cart becomes 'converted' (kept
- * for abandonment numbers), so running this twice changes nothing.
- */
+
 export async function mergeGuestCart(sessionId: string, userId: string): Promise<CartView> {
   return withTransaction(async (tx) => {
-    // Same lock order everywhere: guest first, then the account.
+    
     await lockOwner(tx, { sessionId });
     await lockOwner(tx, { userId });
     const guestId = await activeCartId(tx, { sessionId });
@@ -296,14 +292,14 @@ export async function mergeGuestCart(sessionId: string, userId: string): Promise
   });
 }
 
-/** Checkout: the bag under its owner's lock, inside the order transaction. */
+
 export async function lockForCheckout(tx: Transaction, owner: CartOwner): Promise<CartView> {
   await lockOwner(tx, owner);
   const id = await activeCartId(tx, owner);
   return id ? { id, lines: await readLines(tx, id) } : { id: null, lines: [] };
 }
 
-/** The order is placed: this bag is done. Kept, not deleted, for conversion numbers. */
+
 export async function markConverted(tx: Transaction, cartId: string): Promise<void> {
   await tx.execute(sql`UPDATE carts SET status = 'converted', updated_at = now() WHERE id = ${cartId} AND status = 'active'`);
 }

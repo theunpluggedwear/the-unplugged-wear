@@ -185,7 +185,7 @@ export function followUpDueImmediately(grandTotalPaise: number): boolean {
   return grandTotalPaise === 0;
 }
 
-/** The follow-up order an approval creates: an exchange (pay the difference) or a free reprint. */
+
 export async function createFollowUpOrder(tx: Transaction, ret: LockedReturn, actorId: string): Promise<{ orderId: string; orderNumber: string }> {
   if (ret.replacement_order_id) return { orderId: ret.replacement_order_id, orderNumber: '' };
   if (!ret.ordered_by) throw new AppError('RULE_VIOLATION', 'A replacement order needs a customer account on the original order.');
@@ -209,8 +209,8 @@ export async function createFollowUpOrder(tx: Transaction, ret: LockedReturn, ac
   const subtotalPaise = items.reduce((n, i) => n + i.unit * i.qty, 0);
   const grandTotalPaise = Math.max(0, differencePaise);
   const dueImmediately = followUpDueImmediately(grandTotalPaise);
-  // The difference the customer pays is shown as a discount on the full value,
-  // so subtotal − discount = grand_total always holds (reports stay honest).
+  
+  
   const discountPaise = subtotalPaise - grandTotalPaise;
 
   const orderId = uuidv7();
@@ -235,7 +235,7 @@ export async function createFollowUpOrder(tx: Transaction, ret: LockedReturn, ac
   return { orderId, orderNumber };
 }
 
-/** One staff decision. Rejection keeps the line open for a corrected request. */
+
 export async function adminSetReturnStatus(
   change: { returnId: string; to: ReturnStatus; note?: string; rejectionReason?: string },
   actorId: string,
@@ -257,7 +257,7 @@ export async function adminSetReturnStatus(
     let replacementOrder: { orderId: string; orderNumber: string } | null = null;
     let resolution = ret.resolution;
     if (change.to === 'approved') {
-      // The line is now used up, whatever happens to the parcel.
+      
       const { rows } = await tx.execute<{ id: string }>(sql`
         UPDATE order_items oi SET returned_qty = oi.returned_qty + ri.qty
         FROM return_items ri
@@ -307,7 +307,7 @@ export async function adminSetReturnStatus(
   return { replacementOrderNumber: result.replacementOrderNumber };
 }
 
-/** Warehouse disposition. Restocking is the only path that puts stock back. */
+
 export async function adminSetReturnItem(
   input: { returnId: string; itemId: string; disposition: Disposition; exchangeVariantId?: string },
   actorId: string,
@@ -343,7 +343,7 @@ export async function adminSetReturnItem(
   });
 }
 
-/** Refund that is not a price difference: an unfixable defect. One per request. */
+
 export async function adminRefundReturn(
   input: { returnId: string; method: RefundMethod; destination?: string; refundKey: string },
   actorId: string,

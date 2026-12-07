@@ -26,14 +26,14 @@ const text = (max: number, label: string) => z.string().trim().min(1, `Enter ${l
 const email = z.string().trim().toLowerCase().email('Enter a valid email').max(255);
 const bool = z.union([z.boolean(), z.enum(['true', 'false', 'on', 'off'])]).transform((v) => v === true || v === 'true' || v === 'on');
 
-// Ask Intl itself: supportedValuesOf() lists canonical IDs only (ICU still
-// spells India "Asia/Calcutta"), so aliases like Asia/Kolkata must pass too.
+
+
 const isTimeZone = (v: string) => {
   try { new Intl.DateTimeFormat('en', { timeZone: v }); return v.includes('/') || v === 'UTC'; } catch { return false; }
 };
 const timezone = z.string().trim().refine(isTimeZone, 'Choose a valid time zone (e.g. Asia/Kolkata)');
 
-// GSTIN: 2-digit state + PAN (5 letters, 4 digits, 1 letter) + entity + Z + check.
+
 const gstin = z
   .string().trim().toUpperCase()
   .refine((v) => v === '' || /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v), 'Enter a valid 15-character GSTIN')
@@ -43,15 +43,15 @@ export type SettingGroup = 'general' | 'brand' | 'shipping' | 'taxes' | 'policie
 
 interface KeyDef<T> {
   group: SettingGroup;
-  /** Storefront may read it (cached, same for everyone). */
+  
   public: boolean;
-  /** Shown but not editable (single-currency store). */
+  
   readOnly?: boolean;
-  /** Parses an incoming value (admin form or stored jsonb) into the code value. */
+  
   schema: z.ZodType<T, z.ZodTypeDef, unknown>;
-  /** Code value → jsonb for storage. */
+  
   store?: (value: T) => unknown;
-  /** Fallback when the row is missing — never business data (seller details live in the seed). */
+  
   fallback: T;
 }
 
@@ -67,7 +67,7 @@ export const SETTING_KEYS = {
   'features.personalization': def({ group: 'general', public: true, schema: bool, fallback: false }),
   'analytics.enabled': def({ group: 'general', public: true, schema: bool, fallback: false }),
   'brand.tagline': def({ group: 'brand', public: true, schema: z.string().trim().max(160, 'Keep the tagline under 160 characters'), fallback: '' }),
-  // Admin accent only — the storefront never uses it on purchase buttons.
+  
   'brand.color': def({ group: 'brand', public: false, schema: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour, e.g. #7539FF').transform((v) => v.toUpperCase()), fallback: '#7539FF' }),
   'shipping.free_threshold': money('3000'),
   'shipping.standard_fee': money('150'),
@@ -83,9 +83,9 @@ export const SETTING_KEYS = {
   'gift_card.validity_months': def({ group: 'policies', public: true, schema: int(1, 60, 'months'), fallback: 6 }),
   'inventory.low_stock_threshold': def({ group: 'policies', public: false, schema: int(0, 10000, 'units'), fallback: 10 }),
   'notifications.order_email': def({ group: 'notifications', public: false, schema: email, fallback: 'orders@theunpluggedwear.com' }),
-  // The live switch: off means paid orders wait on the fulfilment board until
-  // staff press "Send now", so a real provider wallet cannot be charged by a
-  // clock alone.
+  
+  
+  
   'fulfillment.auto_submit': def({ group: 'fulfillment', public: false, schema: bool, fallback: true }),
 } as const;
 

@@ -42,11 +42,7 @@ export async function walletBalancePaise(providerId: string, db: Transaction | R
   return row?.balance === null || row?.balance === undefined ? 0 : toPaise(row.balance);
 }
 
-/**
- * Append one ledger row, computing balance_after from everything before it.
- * `ON CONFLICT DO NOTHING` makes the automatic order-debit and cancel-credit
- * idempotent even when a job is retried.
- */
+
 export async function postWalletEntry(tx: Transaction, entry: {
   providerId: string;
   kind: WalletKind;
@@ -72,11 +68,7 @@ export async function postWalletEntry(tx: Transaction, entry: {
   return (rowCount ?? 0) > 0;
 }
 
-/**
- * A staff-entered recharge, withdrawal or correction. The wallet belongs to
- * the active fulfilment partner (Qikink today), so the operator never has to
- * name it.
- */
+
 export async function recordWalletEntry(input: {
   kind: 'recharge' | 'withdrawal' | 'adjustment'; amountPaise: number; note: string;
   externalRef?: string; direction?: 'credit' | 'debit';

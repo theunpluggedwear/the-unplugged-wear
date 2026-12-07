@@ -113,11 +113,7 @@ function buildInput(pending: Awaited<ReturnType<typeof createPendingOrder>>, inp
   };
 }
 
-/**
- * Create internal pending order first, then ask the active invoice provider to
- * create and issue a hosted invoice. Provider calls are never inside a DB
- * transaction. A failure cancels the pending order immediately.
- */
+
 export async function prepareInvoiceCheckout(buyer: Buyer, input: PlaceOrderInput): Promise<PreparedInvoiceCheckout> {
   const pending = await createPendingOrder(buyer, input);
   const isQaDemo = await orderIsQaDemo(pending.orderId);
@@ -179,7 +175,7 @@ export async function prepareInvoiceCheckout(buyer: Buyer, input: PlaceOrderInpu
       providerDocumentId: created.providerDocumentId, replayed: false, retryable: false,
     };
   } catch (error) {
-    // Best-effort cancellation if the provider invoice exists but was not stored.
+    
     if (createdDocumentId) {
       try { await provider.cancel(createdDocumentId); } catch { /* ignore best-effort cleanup */ }
     }

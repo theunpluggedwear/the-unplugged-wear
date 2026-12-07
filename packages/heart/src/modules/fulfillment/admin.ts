@@ -237,7 +237,7 @@ export async function adminGetFulfillment(fulfillmentId: string): Promise<AdminF
   };
 }
 
-/** "Submit now" — either a waiting order (by number) or a failed row. */
+
 export async function adminSubmitFulfillment(input: { orderNumber?: string; fulfillmentId?: string }): Promise<{ orderNumber: string; sent: number; failed: number; message: string }> {
   let orderId: string | null = null;
   if (input.orderNumber) {
@@ -266,7 +266,7 @@ export async function adminSyncFulfillment(fulfillmentId: string): Promise<{ sta
   return { status: state.status, providerStatus: state.providerStatus, courier: state.courier ?? null, awb: state.awb ?? null };
 }
 
-/** Cancel with the partner, then mirror it locally. Money already charged is credited back. */
+
 export async function adminCancelFulfillment(input: { fulfillmentId: string; note?: string }, actorId: string): Promise<{ providerStatus: string; refundedPaise: number }> {
   const { rows: [row] } = await getDb().execute<{
     id: string; order_id: string; status: FulfillmentStatus; provider_order_id: string | null; provider_slug: string;
@@ -308,7 +308,7 @@ export async function adminCancelFulfillment(input: { fulfillmentId: string; not
   return { providerStatus, refundedPaise: refunded };
 }
 
-// --------------------------------------------------------------- shipments
+
 
 export interface AdminShipmentRow {
   id: string;
@@ -393,7 +393,7 @@ export async function adminGetShipment(shipmentId: string): Promise<{ row: Admin
   };
 }
 
-/** Manual dispatch: in-house parcels, or a courier the partner did not report. */
+
 export async function adminAddTracking(input: { orderNumber: string; carrier: string; trackingNumber: string; shippedAt?: string; estimatedDeliveryAt?: string; note?: string }): Promise<{ shipmentId: string; orderNumber: string }> {
   const { rows: [order] } = await getDb().execute<{ id: string; order_number: string }>(sql`SELECT id, order_number FROM orders WHERE order_number = ${input.orderNumber}`);
   if (!order) throw new AppError('NOT_FOUND', 'No order has that number.');
@@ -423,7 +423,7 @@ export async function adminSetShipmentStatus(input: { shipmentId: string; status
   });
 }
 
-/** Mirror a manual provider answer onto a fulfilment row (no HTTP call). */
+
 export async function adminSetFulfillmentState(input: { fulfillmentId: string; status: FulfillmentStatus; note?: string }): Promise<void> {
   const { rows: [row] } = await getDb().execute<{ id: string; order_id: string; order_number: string }>(sql`
     SELECT f.id, f.order_id, o.order_number FROM fulfillment_orders f JOIN orders o ON o.id = f.order_id WHERE f.id = ${input.fulfillmentId}`);

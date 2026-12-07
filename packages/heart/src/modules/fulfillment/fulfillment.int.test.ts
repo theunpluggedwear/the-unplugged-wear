@@ -84,15 +84,15 @@ test('an unpaid paid-window order is skipped, a paid one is sent exactly once', 
   assert.equal(rows[0]!.provider_cost, '300.00');
   assert.equal(await orderStatus(unpaid.orderId), 'confirmed');
 
-  // A second run must not create a second provider order or a second debit.
+  
   await f.submitDueOrders(10);
   assert.equal((await fulfillmentFor(unpaid.orderId)).length, 1);
   const debits = (await ledger()).filter((l) => l.kind === 'order_debit');
   assert.equal(debits.length, 1);
   assert.equal(debits[0]!.direction, 'debit');
 
-  // A simulator order never reached Qikink, so cancelling it is refused with a
-  // note that names the real remedy instead of silently doing nothing.
+  
+  
   assert.equal(await code(f.adminCancelFulfillment({ fulfillmentId: rows[0]!.id }, staff)), 'RULE_VIOLATION');
 });
 
@@ -106,7 +106,7 @@ test('the auto-submit gate holds orders until staff send them', { skip }, async 
     assert.match(run.note ?? '', /switched off/);
     assert.deepEqual(await fulfillmentFor(placed.orderId), []);
 
-    // A manual send from the board still works while the gate is closed.
+    
     const sent = await f.adminSubmitFulfillment({ orderNumber: placed.orderNumber });
     assert.equal(sent.sent, 1);
     assert.equal((await fulfillmentFor(placed.orderId))[0]!.status, 'submitted');
@@ -148,7 +148,7 @@ test('manual dispatch writes a parcel + scan, and the order timeline sees it', {
   assert.equal(view.shipments[0]!.status, 'shipped');
   assert.ok(view.shipments[0]!.events.length >= 1);
 
-  // The same move twice does not duplicate the scan.
+  
   await f.adminSetShipmentStatus({ shipmentId: added.shipmentId, status: 'in_transit', location: 'Bengaluru hub' });
   await f.adminSetShipmentStatus({ shipmentId: added.shipmentId, status: 'delivered' });
   assert.equal(await orderStatus(placed.orderId), 'delivered');
@@ -169,7 +169,7 @@ test('claims need evidence and the unboxing video, then resolve with a wallet cr
 
   const claim = await f.createClaim({ fulfillmentId: row.id, type: 'damaged', evidenceMediaIds: [uuidv7()], hasUnboxingVideo: false }, staff);
   assert.equal(claim.status, 'draft');
-  // While one claim of a type is open, a second one is refused.
+  
   assert.equal(await code(f.createClaim({ fulfillmentId: row.id, type: 'damaged', evidenceMediaIds: [uuidv7()], hasUnboxingVideo: false }, staff)), 'CONFLICT');
   await f.updateClaim({ claimId: claim.id, status: 'submitted' }, staff);
   await f.updateClaim({ claimId: claim.id, status: 'approved', resolution: 'wallet_credit' }, staff);
@@ -204,7 +204,7 @@ test('a COD transfer settles delivered parcels and can credit the wallet', { ski
   assert.ok(credit);
   assert.equal(credit!.amount, '995.00');
 
-  // The same transfer id cannot be recorded twice.
+  
   const duplicate = await code(f.recordCodRemittance({
     transferRef: remittance.transferRef, amountPaise: 100000, feesPaise: 0, remittedTo: 'bank',
     remittedAt: new Date().toISOString(), fulfillmentIds: [],

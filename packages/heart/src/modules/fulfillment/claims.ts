@@ -74,11 +74,7 @@ export async function listClaims(input: { status?: ClaimStatusValue | 'open'; li
   return rows.map(toClaim);
 }
 
-/**
- * Open a claim on a delivered parcel. Evidence comes from the customer's
- * return request unless the caller passes media ids explicitly; the unboxing
- * video flag is detected from those media rows.
- */
+
 export async function createClaim(input: {
   fulfillmentId: string; type: ClaimTypeValue; evidenceMediaIds: string[]; hasUnboxingVideo: boolean;
   customerNote?: string; returnId?: string;
@@ -137,7 +133,7 @@ export async function createClaim(input: {
   return toClaim(claim);
 }
 
-/** draft → submitted → approved/rejected → resolved (one step per call). */
+
 export async function updateClaim(input: {
   claimId: string; status: Exclude<ClaimStatusValue, 'draft'>; resolution?: ClaimResolution; staffNote?: string;
   providerTicketRef?: string; amountPaise?: number;
@@ -198,11 +194,7 @@ export interface ReshipOutcome {
   error?: string;
 }
 
-/**
- * Send the same parcel again (RTO that came back, or a lost parcel). A re-ship
- * is its own provider order — new row, new reference — because re-using the
- * original reference would be silently ignored by the partner.
- */
+
 export async function reshipFulfillment(input: { fulfillmentId: string }, actorId: string): Promise<ReshipOutcome> {
   const { rows: [src] } = await getDb().execute<{
     id: string; order_id: string; order_number: string; provider_id: string; provider_slug: string; status: string;

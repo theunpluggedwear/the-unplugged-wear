@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T11:05:17.155Z",
+  "generatedAt": "2026-12-07T11:11:08.129Z",
   "totals": {
     "complexity": 266,
     "max-depth": 26,
@@ -9,7 +9,7 @@
     "@typescript-eslint/no-unnecessary-condition": 107,
     "@typescript-eslint/no-floating-promises": 243,
     "@typescript-eslint/switch-exhaustiveness-check": 4,
-    "loc": 77870
+    "loc": 77782
   },
   "files": {
     "packages/heart/src/integrations/adapters.test.ts": {
@@ -494,7 +494,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 538
+      "loc": 533
     },
     "packages/heart/src/modules/auth/tokens.ts": {
       "complexity": 1,
@@ -549,7 +549,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 311
+      "loc": 307
     },
     "packages/heart/src/modules/cart/wishlist.ts": {
       "complexity": 0,
@@ -901,7 +901,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 270
+      "loc": 262
     },
     "packages/heart/src/modules/fulfillment/fulfillment.int.test.ts": {
       "complexity": 0,
@@ -934,7 +934,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 172
+      "loc": 169
     },
     "packages/heart/src/modules/fulfillment/remittances.ts": {
       "complexity": 1,
@@ -978,7 +978,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 219
+      "loc": 209
     },
     "packages/heart/src/modules/fulfillment/sync.ts": {
       "complexity": 2,
@@ -989,7 +989,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 171
+      "loc": 168
     },
     "packages/heart/src/modules/fulfillment/wallet.ts": {
       "complexity": 0,
@@ -1000,7 +1000,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 141
+      "loc": 133
     },
     "packages/heart/src/modules/gift-cards/admin.ts": {
       "complexity": 0,
@@ -1110,7 +1110,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 194
+      "loc": 183
     },
     "packages/heart/src/modules/invoices/index.ts": {
       "complexity": 0,
@@ -1154,7 +1154,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 237
+      "loc": 233
     },
     "packages/heart/src/modules/marketing/admin.ts": {
       "complexity": 0,
@@ -1242,7 +1242,7 @@
       "@typescript-eslint/no-unnecessary-condition": 1,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 290
+      "loc": 286
     },
     "packages/heart/src/modules/orders/checkout.ts": {
       "complexity": 3,
@@ -1253,7 +1253,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 390
+      "loc": 386
     },
     "packages/heart/src/modules/orders/delivery-estimate.ts": {
       "complexity": 0,
@@ -1297,7 +1297,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 55
+      "loc": 50
     },
     "packages/heart/src/modules/orders/index.ts": {
       "complexity": 0,
@@ -1396,7 +1396,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 175
+      "loc": 172
     },
     "packages/heart/src/modules/orders/refunds.int.test.ts": {
       "complexity": 0,
@@ -1517,7 +1517,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 207
+      "loc": 198
     },
     "packages/heart/src/modules/payments/state-machine.test.ts": {
       "complexity": 0,
@@ -1616,7 +1616,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 318
+      "loc": 314
     },
     "packages/heart/src/modules/returns/delivered-at.ts": {
       "complexity": 0,
@@ -1726,7 +1726,7 @@
       "@typescript-eslint/no-unnecessary-condition": 0,
       "@typescript-eslint/no-floating-promises": 0,
       "@typescript-eslint/switch-exhaustiveness-check": 0,
-      "loc": 147
+      "loc": 144
     },
     "packages/heart/src/modules/settings/settings.int.test.ts": {
       "complexity": 0,

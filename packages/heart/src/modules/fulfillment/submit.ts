@@ -68,15 +68,11 @@ async function lease(planned: { orderId: string; orderNumber: string; gateway: '
   });
 }
 
-/**
- * Send one already-planned order. Returns one outcome per provider group.
- * Errors are recorded on the row (and ring the ops bell) instead of throwing,
- * so a batch keeps going.
- */
+
 export async function sendPlanned(orderId: string, force = false): Promise<SubmitOutcome> {
-  // A configured test SKU is never manufactured. Check before planning so a
-  // missing partner SKU mapping cannot get in the way. Covers automatic and
-  // manual sends; the SKU comes from env, not a hard-coded QA fixture.
+  
+  
+  
   const { rows: orderSkus } = await getDb().execute<{ order_number: string; sku: string }>(sql`
     SELECT o.order_number, oi.sku FROM orders o JOIN order_items oi ON oi.order_id = o.id WHERE o.id = ${orderId}`);
   if (containsQaDemoSku(orderSkus.map((r) => r.sku))) {
@@ -180,18 +176,12 @@ async function recordFailure(input: {
       dedupeKey: `fulfill-fail:${reserved.id}:${reserved.attempts}`,
     }]);
   });
-  // The order deliberately stays 'pending' — the customer keeps a normal
-  // order, and staff retry from the board once the provider is reachable.
 }
 
-/**
- * Orders whose free-cancel window has closed and that are ready to print:
- * paid prepaid orders and COD orders (COD is submitted unpaid by design).
- * Orders whose automatic attempts are exhausted wait for a human.
- */
+
 export async function submitDueOrders(limit = 25): Promise<{ processed: number; failed: number; note?: string }> {
-  // Staff can hold every automatic send (Settings → Fulfilment) while they
-  // watch the first live orders. Manual sends from the board still work.
+  
+  
   if (!(await getSetting('fulfillment.auto_submit'))) {
     return { processed: 0, failed: 0, note: 'Automatic submission is switched off in Settings → Fulfilment; orders wait for a manual send.' };
   }

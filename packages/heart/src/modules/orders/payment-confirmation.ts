@@ -105,7 +105,7 @@ export async function markPaymentFailed(providerOrderId: string, reason: string)
     WHERE provider_order_id=${providerOrderId} AND status NOT IN ('paid','cancelled')`);
 }
 
-/** Cancel an unpaid pending order and give back everything it reserved. Idempotent. */
+
 export async function expirePendingPayment(orderId: string): Promise<void> {
   await withTransaction(async (tx) => {
     const { rows: intents } = await tx.execute<{ id: string; status: string; payload: Record<string, unknown> | null }>(sql`
@@ -117,7 +117,7 @@ export async function expirePendingPayment(orderId: string): Promise<void> {
     const order = orders[0];
     if (!order || order.payment_status === 'paid' || !canTransitionOrder(order.status, 'cancelled')) return;
 
-    // Stock and gift-card credits are released by their own idempotent helpers.
+    
     await release(tx, { orderId });
     await giftCards.reverseForOrder(tx, orderId, 'system');
     if (order.discount_code_id) {
@@ -125,8 +125,8 @@ export async function expirePendingPayment(orderId: string): Promise<void> {
         WHERE id = ${order.discount_code_id}::uuid`);
     }
 
-    // The converted bag still has its lines: give it back to the buyer when no
-    // newer active bag would collide with the one-active-cart-per-user rule.
+    
+    
     const cartId = typeof intent.payload?.cartId === 'string' ? intent.payload.cartId : null;
     if (cartId) {
       const { rows: cart } = await tx.execute<{ user_id: string | null }>(sql`

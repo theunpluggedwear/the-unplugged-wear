@@ -19,7 +19,7 @@ export async function trackOrder(orderNumber: string, email: string): Promise<Or
   return getOrderForViewer(o.order_number, { userId: null, receipt: signReceipt(o.id) });
 }
 
-/** How many guest orders wait for this account, and whether it may take them. */
+
 export async function claimableGuestOrders(userId: string): Promise<{ count: number; verified: boolean }> {
   const account = await accountEmail(userId);
   if (!account) return { count: 0, verified: false };
@@ -27,12 +27,7 @@ export async function claimableGuestOrders(userId: string): Promise<{ count: num
   return { count: n!.n, verified: account.verified };
 }
 
-/**
- * Turns every guest order placed with the account's verified email into an
- * account order: buyer, own profile and household set, guest fields cleared
- * (the address snapshot keeps the delivery details). Running it twice
- * changes nothing the second time.
- */
+
 export async function claimGuestOrders(userId: string): Promise<{ claimed: string[] }> {
   const account = await accountEmail(userId);
   if (!account) throw new AppError('NOT_FOUND', 'Your account could not be found.');

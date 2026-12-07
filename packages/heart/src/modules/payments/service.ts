@@ -46,18 +46,18 @@ export interface PaymentState {
   method: string | null;
   status: string | null;
   transactionId: string | null;
-  /** Money we actually hold for this order. */
+  
   capturedPaise: number;
-  /** Already sent back. */
+  
   refundedPaise: number;
-  /** Promised in a refund that is still being paid out. */
+  
   openPaise: number;
-  /** What can still be refunded. */
+  
   availablePaise: number;
   hasOpenRefund: boolean;
 }
 
-/** The order's payment, locked, with what has gone back and what is left. */
+
 export async function paymentState(tx: Pick<Transaction, 'execute'>, orderId: string, lock = true): Promise<PaymentState> {
   const { rows: [p] } = await tx.execute<{ id: string; method: string; status: string; amount: string; transaction_id: string | null }>(sql`
     SELECT id, method, status, amount, transaction_id FROM payments WHERE order_id = ${orderId} ORDER BY created_at DESC LIMIT 1 ${lock ? sql`FOR UPDATE` : sql``}`);
@@ -74,7 +74,7 @@ export async function paymentState(tx: Pick<Transaction, 'execute'>, orderId: st
   };
 }
 
-/** Marks the payment refunded once every rupee is back. Returns true when it is. */
+
 export async function settleIfFullyRefunded(tx: Transaction, orderId: string): Promise<boolean> {
   const { rows: [totals] } = await tx.execute<{ captured: string | null; refunded: string | null }>(sql`
     SELECT (SELECT sum(amount) FROM payments WHERE order_id=${orderId}::uuid AND status IN ('captured','refunded')) AS captured,
@@ -86,7 +86,7 @@ export async function settleIfFullyRefunded(tx: Transaction, orderId: string): P
   return true;
 }
 
-/** A UPI id or bank account shown only partly: as***@okaxis, ••••1234. The full value is never stored. */
+
 export function maskDestination(raw: string): string {
   const v = raw.trim().replace(/\s+/g, '');
   if (v.includes('@')) {
@@ -102,19 +102,14 @@ export interface NewRefund {
   amountPaise: number;
   reason: string;
   method: RefundMethod;
-  /** UPI id or bank account for a cash-on-delivery payout; masked before storing. */
+  
   destination?: string;
-  /** One per staff intent: a retried click returns the same refund. */
+  
   idempotencyKey: string;
   actorId: string;
 }
 
-/**
- * One refund, inside the caller's order transaction. Prepaid money goes back
- * to its source through the gateway at once. Cash on delivery is paid out by
- * staff over UPI or bank transfer: the refund stays 'processing' until the
- * UTR is recorded. Never more than what is left, never two open at once.
- */
+
 export async function createRefund(tx: Transaction, gateway: PaymentGateway, input: NewRefund): Promise<{ refundId: string; status: 'completed' | 'processing'; replayed: boolean }> {
   const { rows: [earlier] } = await tx.execute<{ id: string; status: 'completed' | 'processing' | 'rejected'; amount: string }>(sql`
     SELECT id, status, amount FROM refunds WHERE order_id = ${input.orderId} AND idempotency_key = ${input.idempotencyKey}`);
@@ -152,7 +147,7 @@ export async function createRefund(tx: Transaction, gateway: PaymentGateway, inp
   return { refundId: id, status: 'processing', replayed: false };
 }
 
-/** The bank UTR (or UPI reference) proves the payout. One reference, one refund. */
+
 export async function completeRefund(tx: Transaction, refundId: string, payoutReference: string): Promise<{ orderId: string }> {
   const ref = payoutReference.trim().toUpperCase();
   if (!/^[A-Z0-9]{6,30}$/.test(ref)) throw new AppError('VALIDATION_FAILED', 'Enter the 6–30 character UTR or UPI reference.', [{ field: 'payoutReference', message: 'Check the reference.' }]);
@@ -168,7 +163,7 @@ export async function completeRefund(tx: Transaction, refundId: string, payoutRe
   return { orderId: r.order_id };
 }
 
-/** A payout that will not happen. The money stays available to refund another way. */
+
 export async function rejectRefund(tx: Transaction, refundId: string): Promise<{ orderId: string }> {
   const { rows: [r] } = await tx.execute<{ order_id: string; status: string }>(sql`SELECT order_id, status FROM refunds WHERE id = ${refundId} FOR UPDATE`);
   if (!r) throw new AppError('NOT_FOUND', 'That refund does not exist.');
@@ -177,7 +172,7 @@ export async function rejectRefund(tx: Transaction, refundId: string): Promise<{
   return { orderId: r.order_id };
 }
 
-/** Cash on delivery collected by the courier: the money is now ours (and refundable). */
+
 export async function recordCodCollected(tx: Transaction, orderId: string): Promise<void> {
   const { rows: [p] } = await tx.execute<{ id: string; method: string; status: string }>(sql`SELECT id, method, status FROM payments WHERE order_id = ${orderId} ORDER BY created_at DESC LIMIT 1 FOR UPDATE`);
   if (!p) throw new AppError('NOT_FOUND', 'This order has no payment record.');
@@ -186,11 +181,7 @@ export async function recordCodCollected(tx: Transaction, orderId: string): Prom
   await tx.execute(sql`UPDATE payments SET status = 'captured', paid_at = now(), updated_at = now() WHERE id = ${p.id}`);
 }
 
-/**
- * Money back for a cancelled order: whatever is still held goes back to its
- * source. Cash on delivery took nothing, so there is nothing to refund.
- * Keyed per order, so it can never run twice.
- */
+
 export async function refundCancelledOrder(tx: Transaction, gateway: PaymentGateway, input: { orderId: string; actorId: string; reason?: string }): Promise<{ refunded: boolean }> {
   const state = await paymentState(tx, input.orderId);
   if (!state.paymentId || state.method === 'cod' || state.status !== 'captured') return { refunded: false };

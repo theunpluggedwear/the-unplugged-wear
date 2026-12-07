@@ -71,7 +71,7 @@ async function upsertShipment(
   const { rows: [existing] } = await tx.execute<{ id: string; status: ShipmentStatusValue }>(sql`
     SELECT id, status FROM shipments WHERE fulfillment_order_id = ${fulfillmentId} ORDER BY created_at LIMIT 1`);
   if (!existing) {
-    if (!input.awb && input.status === 'pending') return; // nothing to tell the customer yet
+    if (!input.awb && input.status === 'pending') return; 
     const id = uuidv7();
     await tx.execute(sql`
       INSERT INTO shipments (id, order_id, carrier, tracking_number, status, shipped_at, delivered_at, fulfillment_order_id)
@@ -94,7 +94,7 @@ async function upsertShipment(
   }
 }
 
-/** One timeline row per status per hour — a poll loop cannot spam the list. */
+
 export async function addEvent(tx: Transaction, shipmentId: string, status: ShipmentStatusValue, location: string | null, description: string | null): Promise<void> {
   await tx.execute(sql`
     INSERT INTO shipment_events (id, shipment_id, status, location, description, occurred_at)
@@ -123,7 +123,7 @@ async function loadOpen(ids: string[] | null, limit: number, tx?: Transaction): 
   return rows;
 }
 
-/** Ask the provider about one order; returns the state it reported. */
+
 export async function syncFulfillment(fulfillmentId: string): Promise<ProviderOrderState> {
   type Outcome = { state: ProviderOrderState } | { error: unknown };
   const outcome = await withTransaction(async (tx): Promise<Outcome> => {
@@ -144,10 +144,7 @@ export async function syncFulfillment(fulfillmentId: string): Promise<ProviderOr
   return outcome.state;
 }
 
-/**
- * The poll job: every open order, stalest answer first. A provider error is
- * recorded on the row and does not stop the batch.
- */
+
 export async function syncOpenFulfillment(limit = 50): Promise<{ processed: number; failed: number; note?: string }> {
   return withTransaction(async (tx) => {
     const rows = await loadOpen(null, limit, tx);

@@ -158,11 +158,7 @@ export async function adminGetOrder(orderNumber: string): Promise<AdminOrderDeta
 
 export interface StatusChange { orderNumber: string; to: OrderStatus; note?: string; carrier?: string; trackingNumber?: string }
 
-/**
- * One staff status change. Cancelling releases stock and, when money was
- * taken, refunds it, which needs the refund permission (checked here too,
- * not only on the button).
- */
+
 export async function adminSetOrderStatus(change: StatusChange, actorId: string, opts: { canRefund: boolean }): Promise<AdminOrderDetail> {
   const gateway = change.to === 'cancelled' ? await getPaymentGateway() : null;
   await withTransaction(async (tx) => {
@@ -218,7 +214,7 @@ export async function adminSetOrderStatus(change: StatusChange, actorId: string,
   return adminGetOrder(change.orderNumber);
 }
 
-/** Bulk "Mark as": each order on its own, so one refusal never blocks the rest. */
+
 export async function adminSetOrdersStatus(orderNumbers: string[], to: OrderStatus, actorId: string, opts: { canRefund: boolean }): Promise<{ updated: string[]; refused: { orderNumber: string; reason: string }[] }> {
   const updated: string[] = [];
   const refused: { orderNumber: string; reason: string }[] = [];

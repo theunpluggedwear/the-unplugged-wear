@@ -10,7 +10,7 @@ function claimNote(): string {
   return `${CLAIM_PREFIX}${new Date(Date.now() + 60_000).toISOString()}`;
 }
 
-/** Poll the provider for pending intents. This is the real safety net, not just a retry timer. */
+
 export async function reconcilePendingPayments(limit = 20): Promise<{ processed: number; failed: number; expired: number }> {
   const db = getDb();
   const intents = await withTransaction(async (tx) => {

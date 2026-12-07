@@ -30,7 +30,7 @@ async function lockOrder(tx: Parameters<Parameters<typeof withTransaction>[0]>[0
   return o;
 }
 
-/** What the refund form shows before anything is sent. */
+
 export async function refundableOrder(orderNumber: string): Promise<RefundableOrder> {
   return withTransaction(async (tx) => {
     const o = await lockOrder(tx, orderNumber);
@@ -42,7 +42,7 @@ export async function refundableOrder(orderNumber: string): Promise<RefundableOr
   });
 }
 
-/** Keeps orders.payment_status in step with what has actually gone back. */
+
 async function syncPaymentStatus(tx: Parameters<Parameters<typeof withTransaction>[0]>[0], orderId: string) {
   if (await settleIfFullyRefunded(tx, orderId)) await tx.execute(sql`UPDATE orders SET payment_status = 'refunded', updated_at = now() WHERE id = ${orderId}`);
 }
@@ -86,7 +86,7 @@ export async function markRefundRejected(refundId: string, note: string, actorId
   });
 }
 
-/** The courier handed over the cash: the order is paid and, from now on, refundable. */
+
 export async function markCodCollected(orderNumber: string, actorId: string): Promise<void> {
   await withTransaction(async (tx) => {
     const o = await lockOrder(tx, orderNumber);

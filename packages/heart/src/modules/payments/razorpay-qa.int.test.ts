@@ -105,7 +105,7 @@ after(async () => { await drop?.(); });
 beforeEach(() => { process.env.PAYMENT_PROVIDER = 'mock'; });
 afterEach(() => { mock.restoreAll(); process.env.PAYMENT_PROVIDER = 'mock'; });
 
-// ---------------------------------------------------------------- API adapter
+
 
 test('Razorpay adapter sends integer paise and an idempotency key; maps create/get/refund', { skip }, async () => {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -147,7 +147,7 @@ test('Razorpay adapter rejects non-integer amounts and surfaces API failures wit
   });
 });
 
-// ------------------------------------------------------------- pending order
+
 
 test('pending order is written before any provider call, reserves stock and keeps payment pending', { skip }, async () => {
   process.env.PAYMENT_PROVIDER = 'razorpay';
@@ -171,7 +171,7 @@ test('pending order is written before any provider call, reserves stock and keep
   });
 });
 
-// ------------------------------------------------------------------- webhooks
+
 
 test('signed captured webhook confirms once; duplicates and late failures are inert', { skip }, async () => {
   const { p, f, created, providerOrderId } = await pending();
@@ -236,22 +236,22 @@ test('a failed webhook is retried by the job and by a provider redelivery, but p
   const id = uuidv7();
   const headers = signed(body, id);
 
-  // Force the first attempt to fail by temporarily breaking the amount in the
-  // stored event, then fix it. This exercises real failure/retry bookkeeping.
+  
+  
   const badBody = eventBody({ event: 'payment.captured', orderId: providerOrderId, paymentId, amount: created.amountPaise + 5, status: 'captured' });
   const first = await payments.ingestWebhook('razorpay', badBody, signed(badBody, id));
   assert.equal(first.status, 500);
   const failedRow = await one<{ status: string; attempts: number; payload: unknown }>(sql`SELECT status, attempts, payload FROM webhook_events WHERE provider_event_id = ${id}`);
   assert.deepEqual([failedRow.status, failedRow.attempts], ['failed', 1]);
 
-  // Provider redelivery of the same event id now reprocesses it.
+  
   const retry = await payments.ingestWebhook('razorpay', body, headers);
   assert.equal(retry.status, 200);
   assert.equal((await one<{ status: string }>(sql`SELECT status FROM webhook_events WHERE provider_event_id = ${id}`)).status, 'processed');
   assert.equal((await one<{ payment_status: string }>(sql`SELECT payment_status FROM orders WHERE id = ${created.orderId}`)).payment_status, 'paid');
   assert.equal(await count(sql`SELECT count(*)::int AS n FROM payments WHERE order_id = ${created.orderId} AND status = 'captured'`), 1);
 
-  // The retry job also heals due failed events that the provider never redelivers.
+  
   const other = await pending();
   const body2 = eventBody({ event: 'payment.captured', orderId: other.providerOrderId, paymentId: `pay_job_${other.created.orderId.slice(0, 8)}`, amount: other.created.amountPaise, status: 'captured' });
   const id2 = uuidv7();
@@ -313,7 +313,7 @@ test('refund processed webhook settles the payment; duplicate is inert', { skip 
   assert.equal(await count(sql`SELECT count(*)::int AS n FROM webhook_events WHERE event_type = 'refund.processed' AND provider_event_id = ${rbId}`), 1);
 });
 
-// --------------------------------------------------------------- reconciliation
+
 
 test('reconciliation confirms a captured payment when both webhook and callback were lost', { skip }, async () => {
   const { p, f, created, providerOrderId } = await pending({}, false);
@@ -381,7 +381,7 @@ test('abandoned intent is expired and releases stock, discount and the bag', { s
   void providerOrderId;
 });
 
-// -------------------------------------------------------- compensation / races
+
 
 test('provider order creation failure cancels the pending order immediately and releases everything', { skip }, async () => {
   process.env.PAYMENT_PROVIDER = 'razorpay';

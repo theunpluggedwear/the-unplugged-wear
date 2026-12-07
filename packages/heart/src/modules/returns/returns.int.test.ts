@@ -68,7 +68,7 @@ after(async () => { await drop?.(); });
 
 test('an exchange waits for delivery and only swaps within the same product', { skip }, async () => {
   const p = await tee();
-  // A guest order is not the shopper's to return.
+  
   const guest = { sessionId: uuidv7().replace(/-/g, '') };
   await cart.addLine(guest, { productRef: p.id, color: 'Black', size: 'M', qty: 1 });
   const guestOrder = await orders.placeOrder(guest, orders.orderSchemas.placeOrder.parse({ checkoutKey: uuidv7(), email: 'guest@example.com', shippingAddress: address, method: 'card' }));
@@ -139,7 +139,7 @@ test('a negative difference is refunded and a restock returns stock exactly once
   await returns.adminSetReturnStatus({ returnId: made.id, to: 'approved' }, staff);
   assert.equal((await one<{ status: string }>(sql`SELECT status FROM refunds WHERE id = (SELECT refund_id FROM returns WHERE id = ${made.id})`)).status, 'completed');
 
-  // The L the customer sends back is what goes into stock, not the M they get.
+  
   const back = await one<{ variant_id: string }>(sql`SELECT variant_id FROM order_items WHERE id = ${order.lineId}`);
   const before = (await one<{ stock: number }>(sql`SELECT stock FROM product_variants WHERE id = ${back.variant_id}`)).stock;
   const item = await one<{ id: string }>(sql`SELECT id FROM return_items WHERE return_id = ${made.id}`);

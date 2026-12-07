@@ -34,11 +34,7 @@ const isUnique = (error: unknown, constraint: string) =>
   (error as { cause?: { code?: string; constraint?: string } }).cause?.code === '23505'
   && (error as { cause?: { constraint?: string } }).cause?.constraint === constraint;
 
-/**
- * Uploads are a demo until object storage ships (TL-BE-11 phase): the chosen
- * files are recorded as media rows with a demo:// URL and no bytes. The
- * request then points at real rows, so nothing is invented at read time.
- */
+
 export async function recordDemoEvidence(userId: string, files: { name: string; mimeType?: string; sizeBytes?: number }[]): Promise<string[]> {
   const clean = files.filter((f) => f.name.trim()).slice(0, 10);
   if (!clean.length) throw new AppError('VALIDATION_FAILED', 'Add at least one photo of the item.', [{ field: 'evidence', message: 'At least one photo is required.' }]);
@@ -109,7 +105,7 @@ export async function createReturn(userId: string, input: CreateReturnInput): Pr
         FROM order_items oi WHERE oi.order_id = ${order.id} AND oi.id IN (${ids})`);
       if (lines.length !== input.items.length) throw new AppError('VALIDATION_FAILED', 'One of those items is not on this order.');
 
-      // Exchange variants must exist, be in stock, and belong to the same product.
+      
       const wanted = input.items.filter((i) => i.exchangeVariantId).map((i) => i.exchangeVariantId!);
       const variantById = new Map<string, { id: string; product_id: string; price: string; stock: number }>();
       if (wanted.length) {
@@ -164,8 +160,8 @@ export async function createReturn(userId: string, input: CreateReturnInput): Pr
           ${input.type === 'exchange' ? toRupees(priceDifferencePaise) : null}, ${input.note?.trim().slice(0, 500) ?? null},
           ARRAY(SELECT jsonb_array_elements_text(${JSON.stringify(input.evidenceMediaIds)}::jsonb))::uuid[], ${input.requestKey})`);
       for (const row of rowsToWrite) {
-        // Drizzle renders a bare JS null as '' in a raw template, which a uuid
-        // column rejects — spell NULL out.
+        
+        
         const variant = row.exchangeVariantId ? sql`${row.exchangeVariantId}::uuid` : sql`NULL`;
         await tx.execute(sql`INSERT INTO return_items (id, return_id, order_item_id, request_type, qty, reason_code, condition_note, disposition, exchange_variant_id)
           VALUES (${row.id}, ${id}, ${row.orderItemId}, ${input.type}, ${row.qty}, ${row.reasonCode}, ${row.conditionNote}, ${row.disposition}, ${variant})`);
@@ -227,9 +223,9 @@ export interface ReturnDetail extends ReturnSummary {
   trackingNumber: string | null;
   lines: ReturnLineView[];
   history: { status: string; note: string | null; at: string }[];
-  /** The follow-up order an approval created, if any. */
+  
   replacementOrderNumber: string | null;
-  /** ₹ still to pay on an exchange before it is printed. */
+  
   duePaise: number;
 }
 
@@ -282,7 +278,7 @@ export async function listMyReturns(userId: string): Promise<ReturnDetail[]> {
   return hydrateSummary(rows);
 }
 
-/** One request, for the account that asked (or whose household it was for). */
+
 export async function getMyReturn(userId: string, returnId: string): Promise<ReturnDetail> {
   const { rows } = await getDb().execute<Parameters<typeof hydrateSummary>[0][number]>(sql`
     ${SUMMARY_SELECT} WHERE r.id = ${returnId} AND (r.requested_by_user_id = ${userId}
@@ -294,7 +290,7 @@ export async function getMyReturn(userId: string, returnId: string): Promise<Ret
   return { ...detail, customerNote: extra?.customer_note ?? null, rejectionReason: extra?.rejection_reason ?? null, evidence: extra?.evidence ?? 0, carrier: extra?.carrier ?? null, trackingNumber: extra?.tracking_number ?? null };
 }
 
-/** The difference on an approved exchange: paid through the normal demo flow. */
+
 export async function payExchangeDifference(userId: string, input: { returnId: string; method: 'card' | 'upi'; simulate?: 'decline' }): Promise<{ orderNumber: string; paidPaise: number }> {
   const gateway = await getPaymentGateway();
   const result = await withTransaction(async (tx) => {

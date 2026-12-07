@@ -40,7 +40,7 @@ before(async () => {
   await c.adminSaveCategory(S.categoryFields.parse({ name: 'Tees' }), staff);
   product = await c.adminCreateProduct(S.productFields.parse({ name: 'Refund Tee', slug: 'refund-tee', category: 'Tees', price: 1000, colors: ['Black'], sizes: ['M'], partner: 'Custom Atelier', publicationStatus: 'published', description: 'd',
     variants: [{ color: 'Black', size: 'M', price: 1000, stock: 500 }] }), staff);
-  // Free delivery from ₹1,000 here, so every test order is exactly ₹2,000.
+  
   await db().execute(sql`UPDATE store_settings SET value = to_jsonb('1000.00'::text) WHERE key = 'shipping.free_threshold'`);
 }, { timeout: 180_000 });
 after(async () => { await drop?.(); });

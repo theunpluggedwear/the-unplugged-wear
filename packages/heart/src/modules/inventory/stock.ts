@@ -36,7 +36,7 @@ async function lockVariants(tx: Transaction, variantIds: string[]): Promise<Map<
   return new Map(rows.map((r) => [r.id, r]));
 }
 
-/** Rewrites products.stock from its active variants. Call with the product locked. */
+
 export async function syncProductStock(tx: Transaction, productIds: string[]): Promise<void> {
   const ids = [...new Set(productIds)];
   if (!ids.length) return;
@@ -57,10 +57,10 @@ async function writeMovements(tx: Transaction, moves: Movement[]): Promise<void>
     FROM ${records(moves.map((m) => ({ id: uuidv7(), ...m })))} AS x(id uuid, product_id uuid, variant_id uuid, qty_change int, reason text, order_id uuid, order_item_id uuid, qty_after int)`);
 }
 
-/** The store's calendar day: alerts are deduped per day in India, not per UTC day. */
+
 const storeDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-/** Staff bell: rings once a day per variant at or below its level, in the same transaction as the stock write. */
+
 async function raiseLevelAlerts(tx: Transaction, variantIds: string[]): Promise<void> {
   if (!variantIds.length) return;
   const { rows } = await tx.execute<{ id: string; sku: string; stock: number; name: string; threshold: number | null; partner_provider: string | null; product_kind: string }>(sql`
@@ -79,10 +79,7 @@ async function raiseLevelAlerts(tx: Transaction, variantIds: string[]): Promise<
   await notifyStaff(tx, 'product.update', notices);
 }
 
-/**
- * Takes stock for an order, all lines or none. A retry of the same line takes
- * nothing more: the sale movement is the proof it already happened.
- */
+
 export async function reserve(tx: Transaction, order: { orderId: string; lines: ReserveLine[] }): Promise<{ reserved: number; alreadyReserved: number }> {
   const { orderId, lines } = order;
   if (!lines.length) throw new AppError('VALIDATION_FAILED', 'There is nothing to reserve.');
@@ -90,7 +87,7 @@ export async function reserve(tx: Transaction, order: { orderId: string; lines: 
   if (lines.some((l) => !Number.isInteger(l.qty) || l.qty <= 0)) throw new AppError('VALIDATION_FAILED', 'Quantities must be whole numbers above zero.');
 
   const locked = await lockVariants(tx, lines.map((l) => l.variantId));
-  // Read after the locks, so a parallel retry sees the first attempt's rows.
+  
   const { rows: done } = await tx.execute<{ order_item_id: string }>(sql`SELECT order_item_id FROM stock_movements WHERE reason = 'sale' AND order_item_id IN (${uuids(lines.map((l) => l.orderItemId))})`);
   const already = new Set(done.map((d) => d.order_item_id));
 
@@ -120,7 +117,7 @@ export async function reserve(tx: Transaction, order: { orderId: string; lines: 
   return { reserved: lines.length - already.size, alreadyReserved: already.size };
 }
 
-/** Gives an order's stock back, once per line, however many times it is called. */
+
 export async function release(tx: Transaction, order: { orderId: string; orderItemIds?: string[] }): Promise<{ released: number }> {
   const only = order.orderItemIds ? sql`AND order_item_id IN (${uuids(order.orderItemIds)})` : sql``;
   if (order.orderItemIds && !order.orderItemIds.length) return { released: 0 };
@@ -148,11 +145,7 @@ export async function release(tx: Transaction, order: { orderId: string; orderIt
   return { released: moves.length };
 }
 
-/**
- * Staff stock edits, as changes rather than totals, so a sale made while the
- * editor was open is kept. A cut larger than what is left stops at zero, and
- * the ledger records what actually moved.
- */
+
 export async function adjustStock(tx: Transaction, changes: StockChange[]): Promise<void> {
   const real = changes.filter((c) => c.delta !== 0);
   if (!real.length) return;
@@ -174,11 +167,7 @@ export async function adjustStock(tx: Transaction, changes: StockChange[]): Prom
   await raiseLevelAlerts(tx, [...balances.keys()]);
 }
 
-/**
- * How many of each variant one order line may hold right now: the stock for
- * in-house items, the per-line cap for print-to-order items, 0 when it cannot
- * be bought. Read-only; reserve() is the check that counts.
- */
+
 export async function availableQty(db: Pick<Transaction, 'execute'>, variantIds: string[]): Promise<Map<string, number>> {
   const ids = [...new Set(variantIds)];
   if (!ids.length) return new Map();

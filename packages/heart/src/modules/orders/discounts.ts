@@ -30,15 +30,15 @@ export async function findDiscount(db: Db, rawCode: string, subtotalPaise: numbe
   return { id: d.id, code: d.code, rule, minOrderPaise };
 }
 
-/** Counts one use, refusing if the last use went to someone else a moment ago. */
+
 export async function redeemDiscount(tx: Transaction, id: string): Promise<void> {
   const { rowCount } = await tx.execute(sql`UPDATE discount_codes SET uses_count = uses_count + 1, updated_at = now()
     WHERE id = ${id} AND is_active AND (max_uses IS NULL OR uses_count < max_uses)`);
   if (!rowCount) throw refuse('That code has just been fully used.');
 }
 
-// Staff management of codes (/discounts). A used code is history: it can be
-// switched off but never deleted, so past orders keep their reason.
+
+
 
 export interface AdminDiscountCode {
   id: string; code: string; discountType: 'percent' | 'fixed'; value: number; minOrderAmount: number | null; maxUses: number | null;

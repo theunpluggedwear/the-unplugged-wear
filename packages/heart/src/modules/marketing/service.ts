@@ -248,7 +248,7 @@ export async function savePost(input: SavePostInput, actorId: string): Promise<P
       VALUES (${uuidv7()}, ${id}::uuid, ${rev[0]!.n + 1}, ${input.title}, ${JSON.stringify(input)}::jsonb, ${actorId}::uuid)`);
     return id;
   });
-  // Read after the transaction commits so the new row is visible to the pool.
+
   return (await getPostBySlug(input.slug, false)).post!;
 }
 
@@ -284,7 +284,7 @@ export async function getRevisionSnapshot(blogId: string, revisionId: string): P
   return rows[0].snapshot;
 }
 
-/** Restores a snapshot as a new draft version; the live published post is untouched. */
+
 export async function restoreRevision(blogId: string, revisionId: string, actorId: string): Promise<PostDetail> {
   const current = await getPostById(blogId);
   if (!current) throw new AppError('NOT_FOUND', 'Post not found.');

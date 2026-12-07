@@ -82,7 +82,7 @@ test('login: 5 failures lock the account even for the right password; reset unlo
   const { devLink } = await auth.requestPasswordReset('lock@example.com', meta);
   await auth.resetPassword(tokenFrom(devLink), 'brand new pass 2');
   assert.equal(await code(auth.login({ email: 'lock@example.com', password: 'brand new pass 2', app: 'storefront' }, meta)), 'ok');
-  // the reset revoked the session created at signup
+  
   assert.equal(await code(auth.refresh(reg.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED');
 });
 
@@ -95,9 +95,9 @@ test('refresh: rotates; replaying an old token later revokes the whole family', 
   const s1 = await auth.register(person('rot@example.com'), meta);
   const s2 = await auth.refresh(s1.refresh.token, 'storefront', meta);
   assert.notEqual(s2.refresh.token, s1.refresh.token);
-  assert.equal(await code(auth.refresh(s1.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED'); // within grace: just refused
+  assert.equal(await code(auth.refresh(s1.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED'); 
   await getDb().execute(sql`UPDATE refresh_tokens SET rotated_at = now() - interval '1 minute' WHERE rotated_at IS NOT NULL`);
-  assert.equal(await code(auth.refresh(s1.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED'); // theft → family revoked
+  assert.equal(await code(auth.refresh(s1.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED'); 
   assert.equal(await code(auth.refresh(s2.refresh.token, 'storefront', meta)), 'UNAUTHENTICATED');
 });
 

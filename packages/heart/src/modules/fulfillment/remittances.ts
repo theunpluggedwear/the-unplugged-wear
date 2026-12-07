@@ -52,7 +52,7 @@ export async function recordCodRemittance(input: RemittanceInput, actor: string)
       }
       throw error;
     }
-    // Parcels named by the operator, or the oldest still-unsettled ones.
+    
     const { rows: parcels } = input.fulfillmentIds.length
       ? await tx.execute<{ id: string; cod_amount: string }>(sql`
           SELECT id, cod_amount FROM fulfillment_orders
@@ -113,7 +113,7 @@ export async function listCodRemittances(limit = 50): Promise<RemittanceRow[]> {
   }));
 }
 
-/** Delivered COD parcels nobody has paid us for yet. */
+
 export async function pendingCodParcels(limit = 50): Promise<{ id: string; orderNumber: string; codPaise: number; deliveredAt: string | null }[]> {
   const { rows } = await getDb().execute<{ id: string; order_number: string; cod_amount: string; delivered_at: string | null }>(sql`
     SELECT f.id, o.order_number, f.cod_amount, f.delivered_at

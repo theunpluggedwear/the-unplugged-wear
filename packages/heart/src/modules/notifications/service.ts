@@ -47,7 +47,7 @@ export async function listNotifications(userId: string, limit = 50): Promise<Not
   return rows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body ?? '', link: r.link, read: r.read_at !== null, dedupeKey: r.dedupe_key, createdAt: new Date(r.created_at).toISOString() }));
 }
 
-/** Only the owner can mark their own row; anyone else's id changes nothing. */
+
 export async function markNotificationRead(userId: string, id: string): Promise<void> {
   await getDb().execute(sql`UPDATE notifications SET read_at = now() WHERE id = ${id} AND user_id = ${userId} AND read_at IS NULL`);
 }

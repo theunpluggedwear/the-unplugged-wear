@@ -39,12 +39,12 @@ async function readAll(db: Db, forUpdate = false): Promise<{ values: SettingsVal
   return { values, updatedAt };
 }
 
-/** Every setting (staff screens). */
+
 export async function getSettings(db: Db = getDb()): Promise<SettingsValues> {
   return (await readAll(db)).values;
 }
 
-/** Pass the open transaction when there is one: waiting for a second connection while holding one can starve the pool. */
+
 export async function getSetting<K extends SettingKey>(key: K, db: Db = getDb()): Promise<SettingsValues[K]> {
   return (await readAll(db)).values[key];
 }
@@ -86,12 +86,12 @@ export function toPublic(v: SettingsValues): PublicSettings {
   };
 }
 
-/** Same-for-everyone settings the storefront may cache and show. */
+
 export async function getPublicSettings(): Promise<PublicSettings> {
   return toPublic(await getSettings());
 }
 
-/** Fallback values only (database unreachable). */
+
 export const fallbackPublicSettings = (): PublicSettings =>
   toPublic(Object.fromEntries(ALL_KEYS.map((k) => [k, SETTING_KEYS[k].fallback])) as SettingsValues);
 
@@ -100,10 +100,7 @@ export interface SettingsSaveResult {
   changed: SettingKey[];
 }
 
-/**
- * Save one admin tab. Unknown keys, keys from another tab and read-only keys
- * are refused (never silently dropped); every invalid field is reported.
- */
+
 export async function updateSettings(group: SettingGroup, input: Record<string, unknown>, actorId: string): Promise<SettingsSaveResult> {
   const allowed = new Set(keysInGroup(group));
   const errors: ErrorDetail[] = [];

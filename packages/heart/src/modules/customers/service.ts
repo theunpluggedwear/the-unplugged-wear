@@ -68,7 +68,7 @@ export async function updateMyProfile(userId: string, input: ProfileInput): Prom
   return getMyProfile(userId);
 }
 
-// --------------------------------------------------------------- addresses
+
 
 export interface Address {
   id: string;
@@ -128,13 +128,13 @@ function assertPostalCode(country: string, code: string): void {
   }
 }
 
-/** Create or update one of MY addresses. Defaults are switched atomically. */
+
 export async function saveAddress(profileId: string, input: AddressInput): Promise<Address[]> {
   const country = (input.country ?? 'IN').toUpperCase();
   const type = input.type ?? 'shipping';
   assertPostalCode(country, input.postalCode.trim());
   return withTransaction(async (tx) => {
-    // Serialise address edits per person so two tabs cannot leave two defaults.
+    
     await tx.execute(sql`SELECT id FROM profiles WHERE id = ${profileId} FOR UPDATE`);
     const existing = await many<{ id: string; type: string; is_default: boolean }>(tx, sql`SELECT id, type, is_default FROM addresses WHERE profile_id = ${profileId}`);
     const isUpdate = Boolean(input.id);
@@ -175,7 +175,7 @@ export async function deleteAddress(profileId: string, addressId: string): Promi
     const removed = await one<{ type: string; is_default: boolean }>(tx, sql`DELETE FROM addresses WHERE id = ${addressId} AND profile_id = ${profileId} RETURNING type, is_default`);
     if (!removed) throw new AppError('NOT_FOUND', 'That address was not found.');
     if (removed.is_default) {
-      // The oldest remaining address of the same type becomes the default.
+      
       await tx.execute(sql`UPDATE addresses SET is_default = true, updated_at = now()
                             WHERE id = (SELECT id FROM addresses WHERE profile_id = ${profileId} AND type = ${removed.type} ORDER BY created_at LIMIT 1)`);
     }
@@ -193,7 +193,7 @@ export async function setDefaultAddress(profileId: string, addressId: string): P
   });
 }
 
-// --------------------------------------------------------------- household
+
 
 export interface HouseholdMember {
   profileId: string;
@@ -238,7 +238,7 @@ export async function getMyHousehold(profileId: string, db: Db = getDb()): Promi
   };
 }
 
-/** Self, or a manager of the same household (DOC/backend/17 gate query 4). */
+
 export async function assertCanEditMember(actorProfileId: string, targetProfileId: string, db: Db = getDb()): Promise<void> {
   if (actorProfileId === targetProfileId) return;
   const ok = await one<{ ok: number }>(db, sql`
@@ -256,7 +256,7 @@ async function assertManager(db: Db, profileId: string): Promise<string> {
 
 const MAX_MEMBERS = 12;
 
-/** Add a family member who has no login (DOC/backend/17 §4 "managed member"). */
+
 export async function addManagedMember(managerProfileId: string, input: { firstName: string; lastName: string; dateOfBirth?: string | null }): Promise<Household> {
   assertDateOfBirth(input.dateOfBirth);
   return withTransaction(async (tx) => {
@@ -281,7 +281,7 @@ export async function updateMember(actorProfileId: string, targetProfileId: stri
   });
 }
 
-/** Leaving keeps orders and sizes: the person moves to a fresh solo household. */
+
 async function moveToSoloHousehold(tx: Transaction, profileId: string): Promise<void> {
   await tx.execute(sql`UPDATE household_members SET left_at = now(), updated_at = now() WHERE profile_id = ${profileId} AND left_at IS NULL`);
   const householdId = uuidv7();
@@ -333,7 +333,7 @@ export async function setMemberRole(managerProfileId: string, targetProfileId: s
   });
 }
 
-// ------------------------------------------------------- size preferences
+
 
 export interface SizePreference {
   categoryId: string;
@@ -342,7 +342,7 @@ export interface SizePreference {
 }
 
 export async function getSizePreferences(actorProfileId: string, targetProfileId: string): Promise<SizePreference[]> {
-  // Any member may READ a household member's sizes (they order for them).
+  
   await assertSameHousehold(actorProfileId, targetProfileId);
   const rows = await many<{ category_id: string; size_value_id: string; value: string }>(getDb(), sql`
     SELECT psp.category_id, psp.size_value_id, av.value FROM profile_size_preferences psp
@@ -358,7 +358,7 @@ async function assertSameHousehold(a: string, b: string): Promise<void> {
   if (!ok) throw new AppError('FORBIDDEN', 'That person is not in your household.');
 }
 
-/** Saved size per category (self or manager). The composite FK proves the value belongs to its definition. */
+
 export async function setSizePreference(actorProfileId: string, targetProfileId: string, input: { categoryId: string; sizeDefinitionId: string; sizeValueId: string }): Promise<void> {
   await withTransaction(async (tx) => {
     await assertCanEditMember(actorProfileId, targetProfileId, tx);
@@ -376,7 +376,7 @@ export async function setSizePreference(actorProfileId: string, targetProfileId:
   });
 }
 
-// ------------------------------------------------------------ admin views
+
 
 export type CustomerTier = 'VIP Customer' | 'Active' | 'New';
 
@@ -394,7 +394,7 @@ export interface CustomerSummary {
   tier: CustomerTier;
 }
 
-/** Tier is computed, never stored (DOC/backend/02). */
+
 export function tierFor(orderCount: number, totalSpentPaise: number, lastOrderDays: number | null): CustomerTier {
   if (totalSpentPaise >= 25_000_00 || orderCount >= 8) return 'VIP Customer';
   if (lastOrderDays !== null && lastOrderDays <= 90) return 'Active';
@@ -475,11 +475,11 @@ export async function addCustomerNote(profileId: string, authorUserId: string, n
   return (await getCustomerDetail(profileId)).notes;
 }
 
-// ----------------------------------------------------- household invites
+
 
 const HOUSEHOLD_INVITE_DAYS = 7;
 
-/** Manager invites an existing (or future) account by email to join. */
+
 export async function inviteToHousehold(managerProfileId: string, rawEmail: string, invitedByUserId: string): Promise<{ token: string; inviteId: string }> {
   const { hashSecret, randomSecret } = await import('../auth/tokens.ts');
   const email = rawEmail.trim().toLowerCase();
@@ -502,7 +502,7 @@ export async function inviteToHousehold(managerProfileId: string, rawEmail: stri
   return { token, inviteId };
 }
 
-/** The invited, signed-in account accepts: atomically leaves its current household and joins. */
+
 export async function acceptHouseholdInvite(token: string, userId: string, userEmail: string): Promise<Household> {
   const { hashSecret } = await import('../auth/tokens.ts');
   return withTransaction(async (tx) => {
@@ -538,7 +538,7 @@ export async function listHouseholdInvites(managerProfileId: string): Promise<{ 
   return rows.map((r) => ({ id: r.id, email: r.email, expiresAt: r.expires_at }));
 }
 
-/** Directory-wide numbers for the admin stat cards. */
+
 export async function customerStats(): Promise<{ total: number; vip: number; lifetimeValuePaise: number; avgOrders: number }> {
   const row = await one<{ total: number; vip: number; ltv: string; avg: string }>(getDb(), sql`
     WITH c AS (

@@ -1,4 +1,4 @@
-// Tests for the shared catalog rules — real imports, no mirrored copies.
+
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {

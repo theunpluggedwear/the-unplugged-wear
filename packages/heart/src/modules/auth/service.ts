@@ -89,7 +89,7 @@ async function issueSession(userId: string, app: AuthApp, meta: Pick<RequestMeta
   return { access, refresh: { token: refresh, exp: refreshExp }, claims: { ...claims, iat: access.exp - 900, exp: access.exp } };
 }
 
-// ---------------------------------------------------------------- register
+
 
 export interface RegisterInput {
   email: string;
@@ -126,7 +126,7 @@ export async function register(input: RegisterInput, meta: RequestMeta): Promise
   }
 }
 
-// ------------------------------------------------------------------- login
+
 
 export interface LoginInput {
   email: string;
@@ -144,7 +144,7 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<Sessi
   if (user?.locked) {
     throw new AppError('AUTH_LOCKED', `Too many attempts. Try again in ${LOCKOUT_MINUTES} minutes or reset your password.`);
   }
-  // Always run one bcrypt compare, so unknown emails take as long as real ones.
+  
   const ok = await verifyPassword(input.password, user?.password_hash ?? (await timingDummyHash()));
   const valid = Boolean(user && user.password_hash && ok);
 
@@ -179,12 +179,12 @@ export async function login(input: LoginInput, meta: RequestMeta): Promise<Sessi
   });
 }
 
-// ----------------------------------------------------------------- refresh
+
 
 export async function refresh(refreshToken: string, app: AuthApp, meta: Pick<RequestMeta, 'userAgent'>): Promise<SessionTokens> {
   const tokenHash = hashSecret(refreshToken);
-  // Revocations must COMMIT before we refuse the request, so the transaction
-  // returns an outcome instead of throwing (a throw would roll them back).
+  
+  
   const outcome = await withTransaction(async (tx): Promise<{ ok: SessionTokens } | { error: AppError }> => {
     const row = await one<{ id: string; user_id: string; family_id: string; app: string; expired: boolean; revoked: boolean; rotated_recently: boolean; rotated: boolean; status: string }>(
       tx,
@@ -198,7 +198,7 @@ export async function refresh(refreshToken: string, app: AuthApp, meta: Pick<Req
     if (!row || row.app !== app) return { error: new AppError('UNAUTHENTICATED', 'Please sign in again.') };
     if (row.revoked || row.expired) return { error: new AppError('UNAUTHENTICATED', 'Your session has ended. Please sign in again.') };
     if (row.rotated) {
-      // Two tabs refreshing at once is normal; an old token replayed later is theft.
+      
       if (!row.rotated_recently) {
         await tx.execute(sql`UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = ${row.family_id} AND revoked_at IS NULL`);
       }
@@ -217,7 +217,7 @@ export async function refresh(refreshToken: string, app: AuthApp, meta: Pick<Req
   return outcome.ok;
 }
 
-/** Sign out this browser: revoke the token's whole family. Unknown tokens are ignored. */
+
 export async function logout(refreshToken: string | null | undefined): Promise<void> {
   if (!refreshToken) return;
   await getDb().execute(sql`UPDATE refresh_tokens SET revoked_at = now()
@@ -229,9 +229,9 @@ export async function logoutEverywhere(userId: string, tx?: Transaction): Promis
   await (tx ?? getDb()).execute(sql`UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = ${userId} AND revoked_at IS NULL`);
 }
 
-// ----------------------------------------------------- reset / verify email
 
-/** Always succeeds from the caller's view: never reveals whether the email exists. */
+
+
 export async function requestPasswordReset(rawEmail: string, meta: RequestMeta, app: AuthApp = 'storefront'): Promise<{ devLink?: string }> {
   const email = normalizeEmail(rawEmail);
   const user = await one<{ id: string; status: string }>(getDb(), sql`SELECT id, status FROM users WHERE email = ${email}`);
@@ -259,7 +259,7 @@ export async function resetPassword(token: string, password: string): Promise<{ 
     await tx.execute(sql`UPDATE users SET password_hash = ${passwordHash}, status = CASE WHEN status = 'pending' THEN 'active' ELSE status END,
                                          locked_until = NULL, email_verified_at = COALESCE(email_verified_at, now())
                           WHERE id = ${row.user_id}`);
-    // Other outstanding reset links die with the password change.
+    
     await tx.execute(sql`UPDATE password_reset_tokens SET used_at = now() WHERE user_id = ${row.user_id} AND used_at IS NULL`);
     await logoutEverywhere(row.user_id, tx);
     return { userId: row.user_id };
@@ -280,11 +280,7 @@ export async function verifyEmail(token: string): Promise<{ userId: string }> {
   });
 }
 
-/**
- * Signed-in customer asks for a fresh confirmation link (legacy guest orders
- * can only be claimed once the account email is proven). Mirrors register():
- * one short-lived token per attempt, older unused links stop working.
- */
+
 export async function resendVerificationEmail(userId: string, meta: RequestMeta): Promise<{ alreadyVerified: boolean; devLink?: string; delivered: boolean }> {
   const account = await accountEmail(userId);
   if (!account) throw new AppError('UNAUTHENTICATED', 'Please sign in again.');
@@ -318,7 +314,7 @@ export async function changePassword(userId: string, current: string, next: stri
   });
 }
 
-// ----------------------------------------------------------- staff + team
+
 
 export interface StaffMember {
   userId: string;
@@ -336,13 +332,13 @@ export interface PendingInvite {
   expiresAt: string;
 }
 
-/** A user's sign-in email and whether they proved they own it (claiming guest orders needs that). */
+
 export async function accountEmail(userId: string): Promise<{ email: string; verified: boolean } | null> {
   const { rows } = await getDb().execute<{ email: string; verified: boolean }>(sql`SELECT email, email_verified_at IS NOT NULL AS verified FROM users WHERE id = ${userId}`);
   return rows[0] ?? null;
 }
 
-/** Active users holding a permission through any role. */
+
 export async function usersWithPermission(permission: string, db: Pick<Database, 'execute'> = getDb()): Promise<string[]> {
   const { rows } = await db.execute<{ id: string }>(sql`
     SELECT DISTINCT u.id FROM users u
@@ -416,7 +412,7 @@ export async function acceptInvite(input: { token: string; password: string; fir
     const existing = await one<{ id: string; password_hash: string | null }>(tx, sql`SELECT id, password_hash FROM users WHERE email = ${invite.email}`);
     let userId: string;
     if (existing) {
-      // An existing customer account becomes staff only by proving it owns the password.
+      
       if (existing.password_hash && !(await verifyPassword(input.password, existing.password_hash))) {
         throw new AppError('VALIDATION_FAILED', 'This email already has an account. Enter that account\'s password to accept.', [{ field: 'password', message: 'Use your existing password' }]);
       }
@@ -440,7 +436,7 @@ export async function setStaffRole(userId: string, role: StaffRole, actorId: str
     await tx.execute(sql`DELETE FROM user_roles ur USING roles r WHERE ur.role_id = r.id AND ur.user_id = ${userId} AND r.slug <> 'customer'`);
     await tx.execute(sql`INSERT INTO user_roles (user_id, role_id) SELECT ${userId}, id FROM roles WHERE slug = ${role}`);
     await assertAnAdminRemains(tx);
-    await logoutEverywhere(userId, tx); // new role takes effect on next sign-in
+    await logoutEverywhere(userId, tx); 
   });
 }
 
@@ -472,7 +468,7 @@ async function assertAnAdminRemains(tx: Transaction): Promise<void> {
   if (!row || row.n < 1) throw new AppError('RULE_VIOLATION', 'At least one active admin must remain.');
 }
 
-/** First admin from env (no password hashes in SQL seeds — DOC/backend/03 §4). Idempotent. */
+
 export async function bootstrapAdmin(
   input: { email: string; password: string; firstName: string; lastName: string },
   opts?: { updatePassword?: boolean },
@@ -497,7 +493,7 @@ export async function bootstrapAdmin(
   });
 }
 
-/** Invitation details for the accept page (token holder only; no secrets returned). */
+
 export async function describeInvite(token: string): Promise<{ email: string; role: string } | null> {
   if (!token || token.length < 20 || token.length > 200) return null;
   return one<{ email: string; role: string }>(
@@ -507,8 +503,7 @@ export async function describeInvite(token: string): Promise<{ email: string; ro
   );
 }
 
-/** Staff-created customer (DOC/backend/13 POST /invite): pending account, no
- *  password; the customer sets one through a 7-day "set your password" link. */
+
 export async function createCustomerAccount(
   input: { email: string; firstName: string; lastName: string; phone?: string | null },
   meta: Pick<RequestMeta, 'origin'>,

@@ -90,7 +90,7 @@ async function exchangeVariants(productIds: string[]): Promise<{ variants: Map<s
   return { variants: byProduct, values: valuesOf };
 }
 
-/** The order, if this account may see it (placed by them, or for their household). */
+
 async function loadOrder(userId: string, orderNumber: string) {
   const profileId = await profileIdForUser(userId);
   const { rows: [order] } = await getDb().execute<{
@@ -162,7 +162,7 @@ export async function returnEligibility(userId: string, orderNumber: string): Pr
   };
 }
 
-/** Every delivered order of this account that still has something to ask for. */
+
 export async function returnableOrders(userId: string): Promise<{ orderNumber: string; deliveredAt: string; deadline: string | null; itemCount: number }[]> {
   const { rows } = await getDb().execute<{ order_number: string; delivered_at: string; deadline: string | null; items: number }>(sql`
     SELECT d.order_number, d.delivered_at,

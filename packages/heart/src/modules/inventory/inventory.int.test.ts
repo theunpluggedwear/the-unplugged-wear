@@ -34,7 +34,7 @@ async function product(stocks: Record<string, number>, over: Record<string, unkn
   const id = (size: string) => p.variants.find((v) => v.size === size)!.id;
   return { p, id };
 }
-/** A real order with one row per line, so the ledger's foreign keys hold. */
+
 async function order(lines: { variantId: string; productId: string; qty: number }[]) {
   const id = uuidv7();
   await db().execute(sql`INSERT INTO orders (id, placed_by_user_id, for_profile_id, for_household_id, order_number, status, subtotal, grand_total, shipping_address, billing_address)
@@ -85,7 +85,7 @@ test('one short line refuses the whole order and moves nothing', { skip }, async
   assert.equal(await code(reserve(o)), 'STOCK_INSUFFICIENT');
   assert.equal(await stockOf(id('S')), 5);
   assert.equal(await count(sql`SELECT count(*)::int AS n FROM stock_movements WHERE order_id = ${o.orderId}`), 0);
-  // Two lines that fit alone but not together.
+  
   const both = await order([{ variantId: id('S'), productId: p.id, qty: 3 }, { variantId: id('S'), productId: p.id, qty: 3 }]);
   assert.equal(await code(reserve(both)), 'STOCK_INSUFFICIENT');
   assert.equal(await stockOf(id('S')), 5);
@@ -120,7 +120,7 @@ test('parallel orders never oversell the last units', { skip, timeout: 240_000 }
 test('parallel orders across variants keep the product total right, without deadlocks', { skip, timeout: 240_000 }, async () => {
   const a = await product({ S: 10, M: 10 });
   const b = await product({ S: 10 });
-  // Opposite line order is the classic deadlock.
+  
   const orders = await Promise.all([0, 1, 2, 3].map((i) => order(i % 2
     ? [{ variantId: a.id('S'), productId: a.p.id, qty: 1 }, { variantId: b.id('S'), productId: b.p.id, qty: 1 }]
     : [{ variantId: b.id('S'), productId: b.p.id, qty: 1 }, { variantId: a.id('M'), productId: a.p.id, qty: 1 }])));
@@ -172,14 +172,14 @@ test('a sale made while the editor is open survives the save', { skip }, async (
   assert.equal(await stockOf(id('S')), 9, 'saving unrelated fields must not undo the sale');
   assert.equal(await count(sql`SELECT count(*)::int AS n FROM stock_movements WHERE variant_id = ${id('S')} AND reason = 'admin_adjustment' AND order_id IS NULL AND created_at > now() - interval '1 minute' AND qty_change <> 10`), 0, 'no phantom adjustment');
 
-  // Staff add 5 to what they saw: the change applies to the live balance.
+  
   const add = await c.adminGetProduct(p.id);
   await reserve(await order([{ variantId: id('S'), productId: p.id, qty: 2 }]));
   await c.adminUpdateProduct(p.id, asInput(add, { variants: add.variants.map((v) => ({ ...v, stock: v.stock + 5 })) }), actor);
   assert.equal(await stockOf(id('S')), 12);
   assert.equal(await totalOf(p.id), 12);
 
-  // A cut larger than what is left stops at zero and records what moved.
+  
   const cut = await c.adminGetProduct(p.id);
   await reserve(await order([{ variantId: id('S'), productId: p.id, qty: 11 }]));
   await c.adminUpdateProduct(p.id, asInput(cut, { variants: cut.variants.map((v) => ({ ...v, stock: 0 })) }), actor);

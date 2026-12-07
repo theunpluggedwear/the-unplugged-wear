@@ -31,7 +31,7 @@ function secretFor(app: AuthApp, env: NodeJS.ProcessEnv = process.env): Buffer {
   return createHmac('sha256', secret).update(`tuw:${app}`).digest();
 }
 
-/** Proof that whoever holds it placed this order: lets a guest see their own receipt. */
+
 export const signReceipt = (orderId: string): string => b64url(createHmac('sha256', secretFor('storefront')).update(`receipt:${orderId}`).digest()).slice(0, 32);
 
 export function verifyReceipt(orderId: string, token: string | undefined | null): boolean {
@@ -41,7 +41,7 @@ export function verifyReceipt(orderId: string, token: string | undefined | null)
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
-/** A new guest session: random id plus its signature, so a cookie cannot be guessed or forged. */
+
 export function newGuestCookie(): { id: string; value: string } {
   const id = randomBytes(16).toString('hex');
   return { id, value: `${id}.${guestSignature(id)}` };
@@ -49,7 +49,7 @@ export function newGuestCookie(): { id: string; value: string } {
 
 const guestSignature = (id: string) => b64url(createHmac('sha256', secretFor('storefront')).update(`guest:${id}`).digest()).slice(0, 32);
 
-/** The guest id inside a cookie, or null when it is missing, malformed or not ours. */
+
 export function verifyGuestCookie(value: string | undefined | null): string | null {
   const match = /^([0-9a-f]{32})\.([A-Za-z0-9_-]{32})$/.exec(value ?? '');
   if (!match) return null;
@@ -89,8 +89,8 @@ export function verifyAccessToken(token: string | undefined | null, app: AuthApp
   return { ok: true, claims };
 }
 
-/** 256-bit random secret, URL-safe (refresh tokens, reset/verify/invite links, guest ids). */
+
 export const randomSecret = (bytes = 32): string => randomBytes(bytes).toString('base64url');
 
-/** Only the SHA-256 of a secret is ever stored. */
+
 export const hashSecret = (secret: string): string => createHash('sha256').update(secret).digest('hex');

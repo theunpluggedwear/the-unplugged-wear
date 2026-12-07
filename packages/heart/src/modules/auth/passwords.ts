@@ -15,13 +15,13 @@ export const hashPassword = (password: string): Promise<string> => bcrypt.hash(p
 
 export const verifyPassword = (password: string, hash: string): Promise<boolean> => bcrypt.compare(password, hash);
 
-/** True when a stored hash used an older cost and should be upgraded at login. */
+
 export function needsRehash(hash: string): boolean {
   const cost = Number(hash.split('$')[2]);
   return !Number.isFinite(cost) || cost < BCRYPT_COST;
 }
 
-// A real hash of a random string: comparing against it when the email is
-// unknown keeps login timing the same for real and unknown accounts.
+
+
 let dummyHash: Promise<string> | undefined;
 export const timingDummyHash = (): Promise<string> => (dummyHash ??= hashPassword(`dummy-${Math.random()}`));

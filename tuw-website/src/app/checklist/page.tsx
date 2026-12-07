@@ -43,7 +43,7 @@ export interface ChecklistItem {
 
 export const HOSTED_BASE_URL = 'https://tuw-storefront.vercel.app';
 
-// Exactly matches all routes listed in ENDPOINTS.md (1 to 40)
+
 export const DEFAULT_CHECKLIST: ChecklistItem[] = [
   {
     "index": 1,
@@ -540,9 +540,9 @@ export const DEFAULT_CHECKLIST: ChecklistItem[] = [
 
 const STORAGE_KEY = 'tuw_website_v2_roadmap_checklist_v6';
 
-// Coerce an imported backup into well-formed checklist items. Invalid entries
-// are skipped and missing fields fall back to defaults/route matches so a
-// malformed backup can never white-screen the table renderer (CLN-WEB-013).
+
+
+
 function normalizeImportedItems(raw: unknown): ChecklistItem[] | null {
   if (!Array.isArray(raw) || raw.length === 0) return null;
 
@@ -608,14 +608,14 @@ export default function ChecklistPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Monotonic revision counter: a save may clear the dirty flag only if no edit
-  // landed while its request was in flight (CLN-WEB-012).
+
+
   const revisionRef = useRef(0);
-  // Remembers the status a page had before a quick-check marked it complete so
-  // un-checking can restore it instead of always falling back to pending (CLN-WEB-015).
+
+
   const quickCheckPreviousStatusRef = useRef<Record<string, PageStatus>>({});
-  // One timer per transient UI flag, cleared before a new one is scheduled, so
-  // an older timer cannot clear a newer toast/copy state (CLN-WEB-016).
+
+
   const saveToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -669,7 +669,7 @@ export default function ChecklistPage() {
         });
       };
 
-      // 1. Try local storage first
+
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -684,7 +684,7 @@ export default function ChecklistPage() {
         // Ignore parse error
       }
 
-      // 2. Try backend API
+
       try {
         const res = await fetch('/api/checklist');
         if (res.ok) {
@@ -702,7 +702,7 @@ export default function ChecklistPage() {
         console.warn('Could not fetch from /api/checklist, using defaults', err);
       }
 
-      // 3. Fallback to bundled defaults
+
       setItems(DEFAULT_CHECKLIST);
       setLoading(false);
     }
@@ -710,7 +710,7 @@ export default function ChecklistPage() {
     loadChecklist();
   }, []);
 
-  // Warn before navigating away or closing the tab with unsaved edits (CLN-WEB-014).
+
   useEffect(() => {
     if (!hasUnsavedChanges) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -721,7 +721,7 @@ export default function ChecklistPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  // Clear any pending transient timers when the page unmounts (CLN-WEB-016).
+
   useEffect(() => {
     return () => {
       if (saveToastTimerRef.current) clearTimeout(saveToastTimerRef.current);
@@ -735,7 +735,7 @@ export default function ChecklistPage() {
     setIsSaving(true);
     const nowTime = new Date().toLocaleTimeString();
 
-    // Only clear the dirty flag when nothing changed while the save was in flight.
+
     const finishSave = (message: string) => {
       if (revisionRef.current === revisionAtStart) {
         setHasUnsavedChanges(false);
@@ -745,10 +745,10 @@ export default function ChecklistPage() {
     };
 
     try {
-      // 1. Save to browser localStorage (always works on both localhost and hosted domains)
+
       localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
 
-      // 2. Save via API (persists to disk in node, safely acknowledged on edge)
+
       const res = await fetch('/api/checklist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -815,8 +815,8 @@ export default function ChecklistPage() {
     markDirty();
   };
 
-  // Quick 1-click check: marks Complete, and restores the exact prior status
-  // (pending OR in_progress) when un-checked (CLN-WEB-015).
+
+
   const handleQuickCheck = (id: string) => {
     const updated = items.map((item) => {
       if (item.id !== id) return item;

@@ -22,7 +22,7 @@ const availableSql = (variantRef: string) => `
 
 export interface BackInStockRequest { productId: string; variantId: string | null; email: string; userId?: string | null }
 
-/** The answer is the same whether or not this address was already waiting. */
+
 export async function requestBackInStock(input: BackInStockRequest): Promise<void> {
   const db = getDb();
   const email = input.email.trim().toLowerCase();

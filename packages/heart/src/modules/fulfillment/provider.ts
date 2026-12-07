@@ -42,7 +42,7 @@ export async function providerBySlug(slug: string, db: Db = getDb()): Promise<Pr
 export interface PlannedLine extends FulfillmentOrderLine {
   orderItemId: string;
   productName: string;
-  /** Qikink was sent our own SKU because the simulator has no mapping. */
+  
   usedFallbackSku: boolean;
 }
 
@@ -79,10 +79,7 @@ type LineSql = {
   personalization: Record<string, unknown> | null; preview_image_url: string | null; product_type: string | null;
 };
 
-/**
- * Everything one order needs to go to its partner(s). Throws when the order is
- * not paid (prepaid) — COD orders are submitted unpaid by design.
- */
+
 export async function planOrder(orderId: string, db: Db = getDb()): Promise<PlannedOrder> {
   const { rows: [order] } = await db.execute<OrderSql>(sql`
     SELECT o.id, o.order_number, o.payment_status, o.grand_total, o.shipping_address,
@@ -163,7 +160,7 @@ export async function planOrder(orderId: string, db: Db = getDb()): Promise<Plan
   };
 }
 
-/** Qikink order_number ≤ 15 chars, no dashes (DOC/backend/16 §6). */
+
 export function externalRef(orderNumber: string, attempt = 0): string {
   const base = orderNumber.replace(/[^A-Za-z0-9]/g, '');
   if (attempt === 0) return base.slice(0, 15);
