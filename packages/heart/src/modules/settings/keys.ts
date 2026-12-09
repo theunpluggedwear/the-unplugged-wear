@@ -69,7 +69,7 @@ export const SETTING_KEYS = {
   'brand.tagline': def({ group: 'brand', public: true, schema: z.string().trim().max(160, 'Keep the tagline under 160 characters'), fallback: '' }),
   
   'brand.color': def({ group: 'brand', public: false, schema: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour, e.g. #7539FF').transform((v) => v.toUpperCase()), fallback: '#7539FF' }),
-  'shipping.free_threshold': money('3000'),
+  'shipping.free_threshold': money('999'),
   'shipping.standard_fee': money('150'),
   'shipping.cod_fee': money('0'),
   'shipping.express_fee': money('250'),

@@ -87,7 +87,7 @@
 - **Endpoint**: `/api/checkout`
 - **Method**: `POST`
 - **Source**: `src/app/api/checkout/route.ts`
-- **Description**: Validates stock availability, calculates integer minor unit prices (paise), computes discounts (e.g. promo `UNPLUG10`), and verifies free shipping thresholds (threshold: ₹3,000 / 300,000 paise).
+- **Description**: Validates stock availability, calculates integer minor unit prices (paise), computes discounts (e.g. promo `UNPLUG10`), and verifies free shipping thresholds (threshold: ₹999 / 99,900 paise).
 - **Request Body**:
 ```json
 {

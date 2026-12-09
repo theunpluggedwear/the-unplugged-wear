@@ -182,7 +182,7 @@
       "area": "Purchase",
       "name": "Shopping Bag",
       "route": "/cart",
-      "purpose": "Full-page shopping cart with free-shipping threshold tracker (₹3,000 threshold), item quantity controls, and coupon code entry.",
+      "purpose": "Full-page shopping cart with free-shipping threshold tracker (₹999 threshold), item quantity controls, and coupon code entry.",
       "status": "pending"
     },
     {

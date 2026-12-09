@@ -175,7 +175,7 @@ describe('Qikink POD Integration Invariants', () => {
 describe('Server-Side Checkout Arithmetic in Integer Minor Units (Paise)', () => {
   const computeServerTotals = (items, promoCode) => {
     const subtotalMinorINR = items.reduce((acc, it) => acc + it.priceMinorINR * it.quantity, 0);
-    const FREE_SHIPPING_THRESHOLD_PAISE = 300000; // ₹3,000
+    const FREE_SHIPPING_THRESHOLD_PAISE = 99900; // ₹999
     const STANDARD_SHIPPING_PAISE = 15000; // ₹150
 
     const shippingFeeMinorINR = subtotalMinorINR >= FREE_SHIPPING_THRESHOLD_PAISE ? 0 : STANDARD_SHIPPING_PAISE;
@@ -195,20 +195,20 @@ describe('Server-Side Checkout Arithmetic in Integer Minor Units (Paise)', () =>
     };
   };
 
-  test('calculates correct minor units with shipping fee applied below ₹3,000 threshold', () => {
+  test('calculates correct minor units with shipping fee applied below ₹999 threshold', () => {
     const items = [
-      { productId: 'tshirt-01', priceMinorINR: 189900, quantity: 1 } // ₹1,899
+      { productId: 'tshirt-01', priceMinorINR: 89900, quantity: 1 } // ₹899
     ];
 
     const totals = computeServerTotals(items, '');
-    assert.equal(totals.subtotalMinorINR, 189900);
+    assert.equal(totals.subtotalMinorINR, 89900);
     assert.equal(totals.shippingFeeMinorINR, 15000); // ₹150 shipping
     assert.equal(totals.discountMinorINR, 0);
-    assert.equal(totals.totalMinorINR, 204900); // ₹2,049.00
+    assert.equal(totals.totalMinorINR, 104900); // ₹1,049.00
     assert.equal(Number.isInteger(totals.totalMinorINR), true);
   });
 
-  test('calculates correct minor units with free shipping and 10% promo discount above ₹3,000', () => {
+  test('calculates correct minor units with free shipping and 10% promo discount above ₹999', () => {
     const items = [
       { productId: 'hoodie-01', priceMinorINR: 389900, quantity: 1 } // ₹3,899
     ];

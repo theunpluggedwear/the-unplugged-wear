@@ -17,15 +17,15 @@ describe('Storefront Business Logic & Currency Rules', () => {
   });
 
   // Free shipping threshold calculation
-  test('calculates shipping fee based on ₹3,000 threshold', () => {
+  test('calculates shipping fee based on ₹999 threshold', () => {
     const calculateShipping = (subtotalINR) => {
-      const FREE_SHIPPING_THRESHOLD = 3000;
+      const FREE_SHIPPING_THRESHOLD = 999;
       const STANDARD_SHIPPING_FEE = 150;
       return subtotalINR >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE;
     };
 
-    assert.equal(calculateShipping(2999), 150);
-    assert.equal(calculateShipping(3000), 0);
+    assert.equal(calculateShipping(998), 150);
+    assert.equal(calculateShipping(999), 0);
     assert.equal(calculateShipping(7500), 0);
   });
 
@@ -289,10 +289,10 @@ describe('Demo sign-in and checkout flow', () => {
     const checkout = read('src/app/checkout/useCheckoutTotals.ts');
     assert.ok(checkout.includes("deliverySpeed === 'express' ? EXPRESS_FEE : shippingFee"), 'one delivery fee is chosen');
     assert.ok(!/total \+ \(deliverySpeed/.test(checkout), 'express must not be added on top of the total');
-    // Same arithmetic as the page: ₹2,399 tee below the free-shipping threshold.
-    const total = (subtotal, discount, speed) => subtotal - discount + (speed === 'express' ? 250 : subtotal - discount >= 3000 ? 0 : 150);
-    assert.equal(total(2399, 0, 'standard'), 2549);
-    assert.equal(total(2399, 0, 'express'), 2649);
+    // Same arithmetic as the page: ₹899 tee below the free-shipping threshold.
+    const total = (subtotal, discount, speed) => subtotal - discount + (speed === 'express' ? 250 : subtotal - discount >= 999 ? 0 : 150);
+    assert.equal(total(899, 0, 'standard'), 1049);
+    assert.equal(total(899, 0, 'express'), 1149);
   });
 
   test('order amounts stored in rupees are converted to paise before formatting', () => {

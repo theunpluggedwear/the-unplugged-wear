@@ -235,7 +235,7 @@ INSERT INTO store_settings (key, value) VALUES
   -- Shipping fees are NOT final: placeholders, edited in admin Settings
   -- (one row each; checkout reads them through one function).
   -- Money as rupee decimal strings, never JSON floats (017-settings-registry).
-  ('shipping.free_threshold',    to_jsonb('3000.00'::text)),
+  ('shipping.free_threshold',    to_jsonb('999.00'::text)),
   ('shipping.standard_fee',      to_jsonb('150.00'::text)),
   ('shipping.cod_fee',           to_jsonb('0.00'::text)),
   ('shipping.express_fee',       to_jsonb('250.00'::text)),

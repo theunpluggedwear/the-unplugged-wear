@@ -32,7 +32,7 @@ test('seed and registry agree: every seeded key is known and valid, every key is
     assert.ok(parsed.success, `seeded value for ${r.key} must parse`);
   }
   const pub = await s.getPublicSettings();
-  assert.equal(pub.shipping.freeThresholdPaise, 300000);
+  assert.equal(pub.shipping.freeThresholdPaise, 99900);
   assert.equal(pub.shipping.standardFeePaise, 15000);
   assert.equal(pub.currency, 'INR');
   assert.equal(pub.analyticsEnabled, false, 'analytics consent is opt-in, off in a fresh seed');
@@ -120,5 +120,5 @@ test('reads survive a corrupt or missing row (fallback, never a crash)', { skip 
   const pub = await s.getPublicSettings();
   assert.equal(pub.exchangeWindowDays, 7);
   assert.equal(pub.timezone, 'Asia/Kolkata');
-  assert.deepEqual(s.fallbackPublicSettings().shipping, { freeThresholdPaise: 300000, standardFeePaise: 15000, codFeePaise: 0, expressFeePaise: 25000 });
+  assert.deepEqual(s.fallbackPublicSettings().shipping, { freeThresholdPaise: 99900, standardFeePaise: 15000, codFeePaise: 0, expressFeePaise: 25000 });
 });

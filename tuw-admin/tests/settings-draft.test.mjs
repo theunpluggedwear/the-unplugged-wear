@@ -6,7 +6,7 @@ const values = {
   'store.name': 'The Unplugged Wear',
   'store.currency': 'INR',
   'features.personalization': false,
-  'shipping.free_threshold': 300000,
+  'shipping.free_threshold': 99900,
 };
 
 test('fixed settings are never sent back to the save action', () => {
@@ -19,7 +19,7 @@ test('fixed settings are never sent back to the save action', () => {
   assert.deepEqual(toDraft(fields, values), {
     'store.name': 'The Unplugged Wear',
     'features.personalization': false,
-    'shipping.free_threshold': '3000.00',
+    'shipping.free_threshold': '999.00',
   });
   assert.equal(Object.hasOwn(toDraft(fields, values), 'store.currency'), false);
 });

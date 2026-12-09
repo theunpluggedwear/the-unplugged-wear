@@ -76,7 +76,7 @@ Qikink fulfillment integration (/api/fulfillment/qikink)
    - **Yes**: Package complete variant object (`productId`, `title`, `color`, `size`, `priceINR`, `quantity`, `image`).
 
 7. **Cart Drawer or Cart Page**:
-   - Adding a variant must automatically open the slide-out `CartDrawer` with free-shipping threshold calculations (`₹3,000`), quantity increment/decrement, and item removal.
+   - Adding a variant must automatically open the slide-out `CartDrawer` with free-shipping threshold calculations (`₹999`), quantity increment/decrement, and item removal.
    - `/cart` page must mirror the exact same cart state and calculations.
 
 8. **Checkout (`/checkout`)**:

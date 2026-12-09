@@ -14,7 +14,7 @@
 | Gift cards | `gift_cards` + `gift_card_transactions`; sold as a `products.product_kind = 'gift_card'` product | Bought on the storefront; separate from discount codes; balance + append-only ledger; redeemable at checkout; never sent to a fulfilment provider |
 | Back-in-stock alerts | `stock_alert_subscriptions` | Guests or customers ask to be emailed when a product/variant returns |
 | Low / out-of-stock alerts for staff | `notifications` (kind `inventory`) + `products.low_stock_threshold` + `store_settings.inventory.low_stock_threshold` | No new table: the existing bell + dedupe key covers it |
-| Free-shipping threshold | `store_settings.shipping.free_threshold` (₹3,000 seed) | Editable in admin settings, no deploy needed |
+| Free-shipping threshold | `store_settings.shipping.free_threshold` (₹999 seed) | Editable in admin settings, no deploy needed |
 | Exchange window | `store_settings.exchange.window_days` (7 seed) | Rule lives in data; enforcement in the order service (file 06) |
 | Guest checkout | `orders.guest_email` / `guest_name` / `guest_phone` (004) | File 06 |
 | Store credit, loyalty, cart-level promotions | — | Not part of the product |

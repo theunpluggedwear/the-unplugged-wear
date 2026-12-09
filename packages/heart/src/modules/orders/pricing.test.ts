@@ -2,25 +2,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { priceOrder, type PricingInput } from './pricing.ts';
 
-const rates = { freeThresholdPaise: 300_000, standardFeePaise: 15_000, expressFeePaise: 25_000, codFeePaise: 4_000 };
-const base = (over: Partial<PricingInput> = {}): PricingInput => ({ lines: [{ unitPaise: 99_900, qty: 2, taxRate: 5 }], discount: null, rates, speed: 'standard', cashOnDelivery: false, taxIncluded: true, ...over });
+const rates = { freeThresholdPaise: 99_900, standardFeePaise: 15_000, expressFeePaise: 25_000, codFeePaise: 4_000 };
+const base = (over: Partial<PricingInput> = {}): PricingInput => ({ lines: [{ unitPaise: 49_900, qty: 2, taxRate: 5 }], discount: null, rates, speed: 'standard', cashOnDelivery: false, taxIncluded: true, ...over });
 
 test('subtotal, standard delivery below the free threshold, free at or above it', () => {
-  assert.deepEqual(priceOrder(base()), { subtotalPaise: 199_800, discountPaise: 0, shippingPaise: 15_000, taxPaise: 0, giftCardPaise: 0, grandTotalPaise: 214_800 });
-  assert.equal(priceOrder(base({ lines: [{ unitPaise: 150_000, qty: 2, taxRate: 5 }] })).shippingPaise, 0, 'exactly the threshold ships free');
-  assert.equal(priceOrder(base({ lines: [{ unitPaise: 149_999, qty: 2, taxRate: 5 }] })).shippingPaise, 15_000, 'one paisa short pays');
+  assert.deepEqual(priceOrder(base()), { subtotalPaise: 99_800, discountPaise: 0, shippingPaise: 15_000, taxPaise: 0, giftCardPaise: 0, grandTotalPaise: 114_800 });
+  assert.equal(priceOrder(base({ lines: [{ unitPaise: 99_900, qty: 1, taxRate: 5 }] })).shippingPaise, 0, 'exactly the threshold ships free');
+  assert.equal(priceOrder(base({ lines: [{ unitPaise: 99_899, qty: 1, taxRate: 5 }] })).shippingPaise, 15_000, 'one paisa short pays');
 });
 
 test('the discount comes first and can take an order back under the free threshold', () => {
-  const t = priceOrder(base({ lines: [{ unitPaise: 160_000, qty: 2, taxRate: 5 }], discount: { type: 'percent', percent: 10 } }));
-  assert.deepEqual([t.subtotalPaise, t.discountPaise, t.shippingPaise, t.grandTotalPaise], [320_000, 32_000, 15_000, 303_000]);
+  const t = priceOrder(base({ lines: [{ unitPaise: 55_000, qty: 2, taxRate: 5 }], discount: { type: 'percent', percent: 10 } }));
+  assert.deepEqual([t.subtotalPaise, t.discountPaise, t.shippingPaise, t.grandTotalPaise], [110_000, 11_000, 15_000, 114_000]);
 });
 
 test('percent rounds to the paisa; fixed never exceeds the subtotal; nothing goes negative', () => {
   assert.equal(priceOrder(base({ lines: [{ unitPaise: 333, qty: 1, taxRate: null }], discount: { type: 'percent', percent: 10 } })).discountPaise, 33);
-  assert.equal(priceOrder(base({ discount: { type: 'percent', percent: 150 } })).discountPaise, 199_800, 'a bad percent is clamped');
+  assert.equal(priceOrder(base({ discount: { type: 'percent', percent: 150 } })).discountPaise, 99_800, 'a bad percent is clamped');
   const all = priceOrder(base({ discount: { type: 'fixed', paise: 10_000_000 } }));
-  assert.deepEqual([all.discountPaise, all.grandTotalPaise], [199_800, 15_000]);
+  assert.deepEqual([all.discountPaise, all.grandTotalPaise], [99_800, 15_000]);
 });
 
 test('express is a flat fee; cash on delivery adds its fee', () => {
@@ -30,7 +30,7 @@ test('express is a flat fee; cash on delivery adds its fee', () => {
 
 test('tax-exclusive prices: each line pays its own rate on its share after the discount', () => {
   const t = priceOrder(base({ taxIncluded: false, lines: [{ unitPaise: 100_000, qty: 1, taxRate: 5 }, { unitPaise: 100_000, qty: 1, taxRate: 12 }], discount: { type: 'fixed', paise: 20_000 } }));
-  assert.deepEqual([t.taxPaise, t.grandTotalPaise], [4_500 + 10_800, 180_000 + 15_000 + 15_300]);
+  assert.deepEqual([t.taxPaise, t.grandTotalPaise], [4_500 + 10_800, 180_000 + 15_300]);
 });
 
 test('money stays in whole paise: floats, negatives and empty orders are refused', () => {
