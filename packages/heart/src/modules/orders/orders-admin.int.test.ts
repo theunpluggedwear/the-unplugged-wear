@@ -30,8 +30,8 @@ const can = { canRefund: true };
 let seq = 0;
 async function product(stock = 50) {
   seq += 1;
-  return c.adminCreateProduct(S.productFields.parse({ name: `Staff Tee ${seq}`, slug: `staff-tee-${seq}`, category: 'Tees', price: 999, colors: ['Black'], sizes: ['M'], partner: 'Custom Atelier', publicationStatus: 'published', description: 'd',
-    variants: [{ color: 'Black', size: 'M', price: 999, stock }] }), actor());
+  return c.adminCreateProduct(S.productFields.parse({ name: `Staff Tee ${seq}`, slug: `staff-tee-${seq}`, category: 'Tees', price: 899, colors: ['Black'], sizes: ['M'], partner: 'Custom Atelier', publicationStatus: 'published', description: 'd',
+    variants: [{ color: 'Black', size: 'M', price: 899, stock }] }), actor());
 }
 const actor = () => staff;
 async function buy(p: { id: string }, opts: { email?: string; userId?: string; method?: 'card' | 'cod' } = {}) {
@@ -73,7 +73,7 @@ test('list: filters, search and paging run in SQL; stats count every order', { s
   assert.deepEqual((await orders.adminListOrders({ q: 'meera' })).rows.map((r) => r.orderNumber), [mine.orderNumber], 'account orders search by name');
   assert.equal((await orders.adminListOrders({ q: '%' })).total, 0, 'a % in the search is a character, not a wildcard');
   const row = (await orders.adminListOrders({ q: a.orderNumber })).rows[0]!;
-  assert.deepEqual([row.customerEmail, row.paymentStatus, row.paidPaise, row.refundedPaise], ['list.one@example.com', 'refunded', 114_900, 114_900], '₹999 + ₹150 delivery, all of it refunded');
+  assert.deepEqual([row.customerEmail, row.paymentStatus, row.paidPaise, row.refundedPaise], ['list.one@example.com', 'refunded', 104_900, 104_900], '₹899 + ₹150 delivery, all of it refunded');
 });
 
 test('status: only allowed moves, once under parallel clicks, every move in the history', { skip, timeout: 240_000 }, async () => {
@@ -107,7 +107,7 @@ test('staff cancel: stock back, payment refunded, and refunding needs the refund
   assert.equal(await code(orders.adminSetOrderStatus({ orderNumber: paid.orderNumber, to: 'cancelled' }, staff, { canRefund: false })), 'FORBIDDEN');
   assert.equal(await stockOf(p.id), 9, 'a refused cancel changes nothing');
   const d = await orders.adminSetOrderStatus({ orderNumber: paid.orderNumber, to: 'cancelled', note: 'Out of blanks' }, staff, can);
-  assert.deepEqual([d.status, d.paymentStatus, d.refundedPaise], ['cancelled', 'refunded', 114_900], 'the whole payment, delivery included');
+  assert.deepEqual([d.status, d.paymentStatus, d.refundedPaise], ['cancelled', 'refunded', 104_900], 'the whole payment, delivery included');
   assert.match(d.history.at(-1)!.note ?? '', /Out of blanks; payment refunded/);
   assert.equal(await stockOf(p.id), 10);
   const cod = await buy(p, { method: 'cod' });
