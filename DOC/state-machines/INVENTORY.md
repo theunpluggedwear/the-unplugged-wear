@@ -61,10 +61,37 @@ documented in `DOC/backend/26-State-Machines.md`.
   relation exists only implicitly in sync/submit code + provider mapping.
   Candidate: add `FULFILLMENT_TRANSITIONS` to `platform/status` (Phase 3
   decision, needs care: provider words arrive out of order by design).
+  Verdict: not added — provider words arrive out of order by design, so an
+  enforced table would need a dedicated sync-semantics decision first.
+- **F4 (M13 editor):** `OPEN_EDIT_DONE`/`OPEN_EDIT_FAIL` guard on sequence/id
+  but not on status, so a DONE carrying the current sequence transitions
+  `closed → edit`. The host (ProductsView) only dispatches DONE/FAIL from its
+  sequenced load flow, so this is unreachable in host traces; pinned as a
+  characterization test in `tuw-admin/tests/machine-check.test.mjs`. The
+  sequence-optional API is also pinned by `editor-machines.test.mjs`
+  (DONE from `create`), so restricting it was judged an API change beyond
+  dead-branch removal — kept, documented.
+- **F5 (M13 async):** `asyncMachine`'s optional-id branches (START id
+  derivation, FINISH clear-all) were dead in the host — the only dispatcher
+  (`useSaveGuards`) always passes ids. Removed: `id` is now required in both
+  events (−2 branches, −2 lines net after test updates). Host traces
+  unchanged by construction.
 
-## Verdicts so far
+## Verdicts
 
-Keep (already minimal, table/DU-shaped): M1–M4, M8–M14. Audit continues per
-group: payments/jobs/idempotency modelling (M7/M15/M16), UI-timing checks
-(M10–M12, M14), editor composition (M13/I6), implicit extractions only where
-the matrix proves dead branches (I2/I3/I4/I5).
+- Keep, already minimal (table/DU-shaped, checks green): M1–M4, M6, M8–M12,
+  M14. Purchase machine's RESET-from-buying → preset error is host-reachable
+  by design (VariantSelector timeout path), not dead.
+- Simplified: M13 async (F5).
+- Modelled and clean: M15 jobs (two-runner claim interleavings settle every
+  row exactly once), M16 idempotency (completed absorbing; only the live
+  lease owner can settle; takeover only from failed/expired).
+- Intentional non-extractions: I2/I3/I4/I5 stay inline — their host tests and
+  the M13/M14 checks cover the reachable behaviour, and extraction would move
+  code without removing branches (checklist save guards CLN-WEB-012…016 are
+  already lease-like revision checks, modelled implicitly by M16's pattern).
+- Sensors added (Phase 4): `sonarjs/no-duplicated-branches` and
+  `sonarjs/no-identical-expressions` enabled in all three workspace configs
+  and ratcheted at 0. `@typescript-eslint/consistent-type-definitions` was
+  measured (79 pre-existing violations vs `interface`) and rejected — mass
+  churn for zero behavioural gain.

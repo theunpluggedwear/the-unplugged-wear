@@ -62,10 +62,10 @@ test('open-create after an in-flight edit removes creating state', () => {
 
 test('async machine records which save action is busy and always returns to idle', () => {
   for (const action of ['create', 'update', 'bulk-status', 'bulk-delete']) {
-    const busy = asyncReducer(initialAsyncState, { type: 'START', action });
+    const busy = asyncReducer(initialAsyncState, { type: 'START', action, id: 1 });
     assert.equal(isAsyncBusy(busy), true);
     assert.equal(busy.action, action);
-    assert.equal(isAsyncBusy(asyncReducer(busy, { type: 'FINISH' })), false);
+    assert.equal(isAsyncBusy(asyncReducer(busy, { type: 'FINISH', id: 1 })), false);
   }
   assert.equal(isAsyncBusy(initialAsyncState), false);
 });

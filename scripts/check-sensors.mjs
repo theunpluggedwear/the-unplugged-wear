@@ -18,6 +18,8 @@ const sensorRules = [
   '@typescript-eslint/no-unnecessary-condition',
   '@typescript-eslint/no-floating-promises',
   '@typescript-eslint/switch-exhaustiveness-check',
+  'sonarjs/no-duplicated-branches',
+  'sonarjs/no-identical-expressions',
 ];
 const newFileLocCap = 250;
 

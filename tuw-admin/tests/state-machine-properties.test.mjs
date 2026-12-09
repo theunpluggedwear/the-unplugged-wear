@@ -189,7 +189,6 @@ const asyncRules = [
   { name: 'FINISH_1', next: (s) => [asyncReducer(s, { type: 'FINISH', id: 1 })] },
   { name: 'FINISH_2', next: (s) => [asyncReducer(s, { type: 'FINISH', id: 2 })] },
   { name: 'FINISH_3', next: (s) => [asyncReducer(s, { type: 'FINISH', id: 3 })] },
-  { name: 'FINISH_ALL', next: (s) => [asyncReducer(s, { type: 'FINISH' })] },
 ];
 
 test('async: one FINISH cannot clear another request that is still running', () => {

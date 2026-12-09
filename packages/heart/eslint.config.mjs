@@ -12,6 +12,8 @@ const coreRules = {
   'max-lines-per-function': ['error', { max: 50, skipBlankLines: true, skipComments: true }],
   'no-nested-ternary': 'error',
   'sonarjs/cognitive-complexity': ['error', 12],
+  'sonarjs/no-duplicated-branches': 'error',
+  'sonarjs/no-identical-expressions': 'error',
 };
 
 export default tseslint.config(
