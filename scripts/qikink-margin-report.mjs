@@ -75,7 +75,7 @@ try {
         })
       );
       const headline = costs[HEADLINE];
-      const rawTarget = (blank + 80) / (1 - TARGET_MARGIN);
+      const rawTarget = ((blank + 80) / (1 - TARGET_MARGIN)) * (1 + tax / 100);
       const suggested = Math.max(299, Math.ceil(rawTarget / 100) * 100 - 1);
       records.push({
         product: product.name,
